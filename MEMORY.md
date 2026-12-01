@@ -1,0 +1,32 @@
+# MEMORY — Handoff Context (2026-12-02)
+
+## 1. Trạng thái triển khai hiện tại
+- **GitHub Repo (Public):** `https://github.com/SkidRow-creator/khoanoisoitieuhoabd.git` (nhánh `main`, commit mới nhất trước handoff: `bd2bcc1`).
+- **GitHub Pages (Live):** `https://skidrow-creator.github.io/khoanoisoitieuhoabd/` (`https_enforced: true`, `status: built`).
+- **Local Dev Server:** Chạy thử nghiệm bằng `E:\python\python.exe -m http.server 8080 -d "d:\alldevneeds\Lich-khoa-nsth"` tại `http://localhost:8080/`.
+- **Apps Script Web App URL đang dùng:** `https://script.google.com/macros/s/AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw/exec` (đã xác nhận `action=ping` trả về `ok: true, authRequired: true, clientIdConfigured: true`).
+- **Google OAuth Client ID (Web):** `409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com`
+  - File `client_secret_*.json` nằm cục bộ trên máy, **đã được chặn bởi `.gitignore` (`client_secret*.json`)** và chưa bao giờ commit lên Git.
+- **Email được phép đăng nhập (`ALLOWED_EMAILS`):** `nhanthu0165@gmail.com`, `nsth.bvbd@gmail.com` (có thể ghi đè qua `ScriptProperties` trên Apps Script với key `ALLOWED_EMAILS`).
+
+## 2. Kiến trúc & Quy tắc dữ liệu quan trọng
+- **Xác thực (`auth`):**
+  - Toàn bộ giao diện bị khóa sau `#auth-gate` trong `index.html`; chỉ tải dữ liệu sau khi `loginWithGoogle` hoặc `verifySession` trả về `sessionToken` HMAC-SHA256 hợp lệ (thời hạn 12 giờ, bí mật tự sinh trong `ScriptProperties` `AUTH_SESSION_SECRET`).
+  - Lịch thủ thuật không còn đọc qua `gviz/tq` công khai; mọi request đi qua `Code.gs` kèm `token`.
+- **Nhập liệu 5 phân hệ ca bệnh (`submitCase`):**
+  - 5 thẻ thủ thuật mở Modal `#case-modal` ngay trên web, vẫn giữ link `Form gốc ↗` dự phòng.
+  - `Code.gs` map cột theo tiêu đề dòng 1 (`buildHeaderIndexMap_` có `trim()`, hỗ trợ `"Hình ảnh "` có khoảng trắng cuối ở ESD/Nong), dùng `LockService`, tìm dòng cuối qua cột dữ liệu chính (`findLastDataRow_`) để không nhảy qua công thức cột `Tuổi` (`=2026-E...`) ở sheet ERCP.
+- **Bảng theo dõi 3 tab (`KHỐI 3`):**
+  - Đã bỏ `Danh sách chi tiết`, bỏ lọc phương pháp, bỏ ô tìm kiếm, bỏ nút `Nhập ca` trên thẻ lịch tuần.
+  - Tab 1: `Lịch thủ thuật (T2–T6)` | Tab 2: `Lịch công tác Bác sĩ` (11 hàng × 7 ngày) | Tab 3: `Lịch công tác Điều dưỡng` (14 tiểu mục × 7 ngày).
+  - Seed mặc định tuần `2026-11-30` (`30/11 - 06/12/2026`) trong `DEFAULT_DUTY_SEED`; chỉnh sửa/sao chép tuần lưu vào Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` trong thư mục `11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F`.
+  - Màu sắc `.duty-table` đã đồng bộ palette slate/blue/cream/teal của portal.
+
+## 3. Bộ kiểm thử hiện có
+- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs`
+- Kết quả lần chạy cuối: **13/13 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`).
+
+## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
+1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.
+2. Nếu người dùng deploy lại `Code.gs` bằng **Tạo bản triển khai mới** (thay vì *Quản lý các bản triển khai > Edit > Phiên bản mới*), URL `/exec` sẽ đổi và cần cập nhật `DEFAULT_APPS_SCRIPT_URL` trong `index.html`.
+3. Tuyệt đối không commit `client_secret*.json`, `.env*`, hoặc file `.pptx` chứa dữ liệu bệnh nhân thật.
