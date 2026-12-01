@@ -11,6 +11,8 @@
  */
 
 const CONFIG = {
+  SCHEDULE_SPREADSHEET_ID: '1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA',
+  SCHEDULE_SHEET_NAME: 'Câu trả lời biểu mẫu 3',
   ERCP_SPREADSHEET_ID: '1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys',
   ENDO_EMERGENCY_SPREADSHEET_ID: '15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc',
   DATA_SHEET_NAME: 'Câu trả lời biểu mẫu 1',
@@ -36,6 +38,10 @@ function doGet(e) {
     if (action === 'getShiftData') {
       const shiftDate = params.shiftDate || formatYmd_(new Date());
       return jsonResponse(getShiftData_(shiftDate));
+    }
+
+    if (action === 'getSchedule') {
+      return jsonResponse(getScheduleData_());
     }
 
     return jsonResponse({ ok: false, error: 'Unsupported GET action: ' + action });
@@ -468,4 +474,51 @@ function appendLabeledLine_(body, label, value) {
   const text = p.editAsText();
   text.setBold(false);
   text.setBold(0, label.length - 1, true);
+}
+
+/**
+ * Đọc toàn bộ lịch thủ thuật từ tab "Câu trả lời biểu mẫu 3" để hiển thị bảng trên web
+ */
+function getScheduleData_() {
+  const ss = SpreadsheetApp.openById(CONFIG.SCHEDULE_SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(CONFIG.SCHEDULE_SHEET_NAME) || ss.getSheets()[0];
+  const values = sheet.getDataRange().getValues();
+  if (!values || values.length < 2) {
+    return { ok: true, items: [] };
+  }
+
+  const headers = values[0];
+  const col = {
+    ngayHen: findColumnIndex_(headers, ['ngày hẹn', 'ngày']),
+    ten: findColumnIndex_(headers, ['họ và tên', 'tên bệnh nhân', 'họ tên']),
+    namsinh: findColumnIndex_(headers, ['năm sinh']),
+    mahs: findColumnIndex_(headers, ['mã số hồ sơ', 'mã hồ sơ', 'mã số']),
+    khoa: findColumnIndex_(headers, ['khoa']),
+    phuongPhap: findColumnIndex_(headers, ['phương pháp']),
+    bacSi: findColumnIndex_(headers, ['bác sĩ', 'bs thực hiện'])
+  };
+
+  const items = [];
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    const ten = cellText_(row, col.ten, '');
+    if (!ten) continue;
+
+    const rawDate = col.ngayHen !== -1 ? parseDateValue_(row[col.ngayHen]) : null;
+    const ngayYmd = rawDate ? Utilities.formatDate(rawDate, CONFIG.TIMEZONE, 'yyyy-MM-dd') : '';
+    if (!ngayYmd) continue;
+
+    items.push({
+      ngayYmd,
+      ngayDmy: Utilities.formatDate(rawDate, CONFIG.TIMEZONE, 'dd/MM/yyyy'),
+      ten: ten.toUpperCase(),
+      namsinh: cellText_(row, col.namsinh, '').replace(/\.0$/, ''),
+      mahs: cellText_(row, col.mahs, '').replace(/\.0$/, ''),
+      khoa: cellText_(row, col.khoa, ''),
+      phuongPhap: cellText_(row, col.phuongPhap, ''),
+      bacSi: cellText_(row, col.bacSi, '')
+    });
+  }
+
+  return { ok: true, items };
 }

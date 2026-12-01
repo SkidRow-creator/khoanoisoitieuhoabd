@@ -6,6 +6,9 @@
 - **Backend API:** Google Apps Script Web App ([apps-script/Code.gs](apps-script/Code.gs)) deployed under the department Google account to read private/internal Google Sheets, generate ERCP Google Docs/DOCX exports, and save generated `.pptx` files to Google Drive.
 
 ## 2. Data Sources & Shift Filtering
+- **Procedure Schedule (`1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA`, tab `Câu trả lời biểu mẫu 3`):**
+  - Rendered natively inside `index.html` in two synchronized views (Weekly T2–T6 matrix grouped by method `ERCP`, `ESD`, `Nong`, `EUS`, and searchable detailed list).
+  - Loaded via Google Visualization JSONP (`gviz/tq`) with automatic fallback to Apps Script `action=getSchedule` so it works across `file://`, Google Sites, and static hosting without CORS issues.
 - **Shift window:** `07:00:00` on selected date `D` to `06:59:59.999` (exclusive of `07:00:00`) on `D + 1`, timezone `Asia/Ho_Chi_Minh`.
 - **ERCP Source (`1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys`, tab `Câu trả lời biểu mẫu 1`):**
   - Filter emergency shift cases where `Chương trình hay cấp cứu` contains `"cấp cứu"` and `Dấu thời gian` falls inside `[07:00 D, 07:00 D+1)`.
