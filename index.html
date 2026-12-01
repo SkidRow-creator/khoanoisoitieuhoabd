@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0b5ed7;
+    --primary-soft: #e7f1ff;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --indigo: #4f46e5;
+    --indigo-soft: #e0e7ff;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --crimson: #dc2626;
+    --crimson-soft: #fee2e2;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 20px -4px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: transparent;
+    color: var(--text-main);
+    line-height: 1.55;
+    padding: 4px 8px;
+    overflow-x: hidden;
+  }
+
+  .portal-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  /* --- 1. BANNER TIÊU ĐỀ KHOA --- */
+  .portal-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 24px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .header-info .badge-unit {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .header-info h1 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+
+  .header-info p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: var(--radius-md);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-hero-primary {
+    background-color: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  .btn-hero-primary:hover {
+    background-color: #f1f5f9;
+    transform: translateY(-2px);
+  }
+
+  .btn-hero-secondary {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .btn-hero-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+    transform: translateY(-2px);
+  }
+
+  /* --- 2. PHÂN KHU NHẬP LIỆU THỦ THUẬT (5 CỘT) --- */
+  .section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label h2 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .section-label span {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .procedure-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 1200px) {
+    .procedure-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .procedure-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .procedure-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .proc-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .proc-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--card-accent, var(--primary));
+  }
+
+  .proc-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: #cbd5e1;
+  }
+
+  .proc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .proc-code {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--card-soft, var(--primary-soft));
+    color: var(--card-accent, var(--primary));
+    letter-spacing: 0.04em;
+  }
+
+  .proc-arrow {
+    color: #94a3b8;
+    font-weight: 700;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .proc-card:hover .proc-arrow {
+    transform: translateX(4px);
+    color: var(--card-accent, var(--primary));
+  }
+
+  .proc-title {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+
+  .proc-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .proc-action {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--card-accent, var(--primary));
+  }
+
+  /* --- 3. KHUNG XEM TRƯỚC TRỰC TIẾP --- */
+  .preview-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .preview-toolbar {
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tab-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    background: #e2e8f0;
+    color: var(--text-main);
+  }
+
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    border-color: var(--border);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-open-full {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--primary-soft);
+    transition: background 0.2s ease;
+  }
+
+  .btn-open-full:hover {
+    background: #cfe2ff;
+  }
+
+  .preview-frame-wrap {
+    position: relative;
+    width: 100%;
+    height: 560px;
+    background: #f1f5f9;
+  }
+
+  .preview-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: none;
+  }
+
+  .preview-frame.active {
+    display: block;
+  }
+
+  /* --- 4. GHI CHÚ CHÂN TRANG --- */
+  .academic-footer {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .academic-footer strong {
+    color: var(--text-main);
+  }
+</style>
+</head>
+<body>
+
+<div class="portal-container">
+
+  <!-- KHỐI 1: BANNER KHOA NỘI SOI TIÊU HÓA -->
+  <div class="portal-header">
+    <div class="header-info">
+      <div class="badge-unit">Khoa Nội soi Tiêu hóa</div>
+      <h1>HỆ THỐNG NHẬP LIỆU & THEO DÕI THỦ THUẬT</h1>
+      <p>Cổng thông tin chuyên môn • Quản lý lịch can thiệp và dữ liệu nghiên cứu lâm sàng</p>
+    </div>
+    <div class="header-actions">
+      <a href="https://docs.google.com/forms/d/1t7C7mM0fSZeEbYLcP-pSesn_siHJG_GuYPwEn8ggwlI/viewform" target="_blank" class="btn-hero btn-hero-primary">
+        ➕ Đăng ký Lịch thủ thuật
+      </a>
+      <a href="https://drive.google.com/drive/folders/1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy" target="_blank" class="btn-hero btn-hero-secondary">
+        📁 Thư mục Báo cáo ngày
+      </a>
+    </div>
+  </div>
+
+  <!-- KHỐI 2: 5 THẺ NHẬP LIỆU THỦ THUẬT (CẤP CỨU & ERCP LÊN ĐẦU) -->
+  <div class="section-label">
+    <h2>Phân hệ nhập liệu ca bệnh</h2>
+    <span>Chọn kỹ thuật can thiệp để mở biểu mẫu ghi nhận</span>
+  </div>
+
+  <div class="procedure-grid">
+    <!-- 1. NỘI SOI CAN THIỆP CẤP CỨU -->
+    <a href="https://docs.google.com/forms/d/1CYPUkDSrOGeGnV_rI7GafKcdThUoreTu2mGD1X4iMwQ/viewform" target="_blank" class="proc-card" style="--card-accent: #dc2626; --card-soft: #fee2e2;">
+      <div>
+        <div class="proc-top">
+          <span class="proc-code">CẤP CỨU</span>
+          <span class="proc-arrow">→</span>
+        </div>
+        <h3 class="proc-title">CAN THIỆP CẤP CỨU</h3>
+        <p class="proc-desc">Ghi nhận các ca nội soi can thiệp cấp cứu: cầm máu tiêu hóa, lấy dị vật, giải áp cấp cứu.</p>
+      </div>
+      <div class="proc-action">Mở phiếu cấp cứu →</div>
+    </a>
+
+    <!-- 2. ERCP -->
+    <a href="https://docs.google.com/forms/d/1dUkDFxf9OfcSbvAVA1oiGolI3abMv63gPOpIDIem7Dc/viewform" target="_blank" class="proc-card" style="--card-accent: #0b5ed7; --card-soft: #e7f1ff;">
+      <div>
+        <div class="proc-top">
+          <span class="proc-code">MẬT - TỤY</span>
+          <span class="proc-arrow">→</span>
+        </div>
+        <h3 class="proc-title">NHẬP CA ERCP</h3>
+        <p class="proc-desc">Nội soi mật tụy ngược dòng: lấy sỏi, đặt stent đường mật/tụy, can thiệp nhú Vater.</p>
+      </div>
+      <div class="proc-action">Mở phiếu nhập ERCP →</div>
+    </a>
+
+    <!-- 3. ESD -->
+    <a href="https://docs.google.com/forms/d/1UV3GHeEILzQbGjDG-nqp3Jai_A3TLuNI1bkSZdfaDcI/viewform" target="_blank" class="proc-card" style="--card-accent: #0d9488; --card-soft: #ccfbf1;">
+      <div>
+        <div class="proc-top">
+          <span class="proc-code">CAN THIỆP SỚM</span>
+          <span class="proc-arrow">→</span>
+        </div>
+        <h3 class="proc-title">NHẬP CA ESD</h3>
+        <p class="proc-desc">Cắt tách dưới niêm mạc qua nội soi điều trị tổn thương tiền ung thư & ung thư sớm.</p>
+      </div>
+      <div class="proc-action">Mở phiếu nhập ESD →</div>
+    </a>
+
+    <!-- 4. NONG (NỘI SOI CAN THIỆP) -->
+    <a href="https://docs.google.com/forms/d/1NIbCFzcT4NEccKxkeetLEtMzeC8qe26IuJe3f1TGdic/viewform" target="_blank" class="proc-card" style="--card-accent: #d97706; --card-soft: #fef3c7;">
+      <div>
+        <div class="proc-top">
+          <span class="proc-code">NỘI SOI CAN THIỆP</span>
+          <span class="proc-arrow">→</span>
+        </div>
+        <h3 class="proc-title">NHẬP CA NONG</h3>
+        <p class="proc-desc">Nong hẹp thực quản, môn vị, đại trực tràng bằng bóng hoặc que nong Savary-Gilliard.</p>
+      </div>
+      <div class="proc-action">Mở phiếu nhập Nong →</div>
+    </a>
+
+    <!-- 5. EUS -->
+    <a href="https://docs.google.com/forms/d/1JSwHbBd5_k5697aTU9k5gdWGJJ1tHM6J7S-kJbBno2E/viewform" target="_blank" class="proc-card" style="--card-accent: #4f46e5; --card-soft: #e0e7ff;">
+      <div>
+        <div class="proc-top">
+          <span class="proc-code">SIÊU ÂM NỘI SOI</span>
+          <span class="proc-arrow">→</span>
+        </div>
+        <h3 class="proc-title">NHẬP CA EUS</h3>
+        <p class="proc-desc">Siêu âm nội soi chẩn đoán, chọc hút kim nhỏ (FNA/FNB) và dẫn lưu dưới hướng dẫn EUS.</p>
+      </div>
+      <div class="proc-action">Mở phiếu nhập EUS →</div>
+    </a>
+  </div>
+
+  <!-- KHỐI 3: KHUNG XEM TRƯỚC TRỰC TIẾP -->
+  <div id="preview-section" class="section-label">
+    <h2>Bảng theo dõi & Dữ liệu trực tuyến</h2>
+    <span>Chuyển đổi giữa Lịch thủ thuật, Báo cáo ERCP, Can thiệp cấp cứu và Bảng nghiên cứu</span>
+  </div>
+
+  <div class="preview-box">
+    <div class="preview-toolbar">
+      <div class="tab-group">
+        <button id="btn-tab-lich" class="tab-btn active" onclick="switchTab('lich')">📅 Lịch thủ thuật</button>
+        <button id="btn-tab-capcuu" class="tab-btn" onclick="switchTab('capcuu')">🚨 Nội soi cấp cứu</button>
+        <button id="btn-tab-baocao" class="tab-btn" onclick="switchTab('baocao')">📊 Báo cáo ERCP</button>
+        <button id="btn-tab-nghiencuu" class="tab-btn" onclick="switchTab('nghiencuu')">🔬 Bảng nghiên cứu khoa</button>
+      </div>
+      <div class="preview-actions">
+        <a id="link-open-full" href="https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/edit" target="_blank" class="btn-open-full">
+          Mở Google Sheets ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="preview-frame-wrap">
+      <!-- Iframe 1: Lịch thủ thuật -->
+      <iframe 
+        id="frame-lich" 
+        class="preview-frame active" 
+        src="https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/preview"
+        loading="lazy">
+      </iframe>
+
+      <!-- Iframe 2: Nội soi can thiệp cấp cứu -->
+      <iframe 
+        id="frame-capcuu" 
+        class="preview-frame" 
+        src="https://docs.google.com/spreadsheets/d/15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc/preview"
+        loading="lazy">
+      </iframe>
+
+      <!-- Iframe 3: Báo cáo ERCP -->
+      <iframe 
+        id="frame-baocao" 
+        class="preview-frame" 
+        src="https://docs.google.com/spreadsheets/d/1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys/preview"
+        loading="lazy">
+      </iframe>
+
+      <!-- Iframe 4: Bảng nghiên cứu các thủ thuật của khoa -->
+      <iframe 
+        id="frame-nghiencuu" 
+        class="preview-frame" 
+        src="https://docs.google.com/spreadsheets/d/1Kt2zkrdaNA4FDjebgijhH6zBVpUv69lcImAIeU0oyj8/preview"
+        loading="lazy">
+      </iframe>
+    </div>
+  </div>
+
+  <!-- KHỐI 4: GHI CHÚ -->
+  <div class="academic-footer">
+    <div><strong>Quy chuẩn dữ liệu:</strong> Kiểm tra chính xác mã hồ sơ bệnh án và phân loại tổn thương trước khi gửi phiếu.</div>
+    <div>Khoa Nội soi Tiêu hóa</div>
+  </div>
+
+</div>
+
+<script>
+  const tabs = ['lich', 'capcuu', 'baocao', 'nghiencuu'];
+  const fullLinks = {
+    lich: "https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/edit",
+    capcuu: "https://docs.google.com/spreadsheets/d/15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc/edit",
+    baocao: "https://docs.google.com/spreadsheets/d/1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys/edit",
+    nghiencuu: "https://docs.google.com/spreadsheets/d/1Kt2zkrdaNA4FDjebgijhH6zBVpUv69lcImAIeU0oyj8/edit"
+  };
+
+  function switchTab(selected) {
+    tabs.forEach(tab => {
+      document.getElementById('btn-tab-' + tab).classList.toggle('active', tab === selected);
+      document.getElementById('frame-' + tab).classList.toggle('active', tab === selected);
+    });
+    document.getElementById('link-open-full').href = fullLinks[selected];
+  }
+</script>
+
+</body>
+</html>
