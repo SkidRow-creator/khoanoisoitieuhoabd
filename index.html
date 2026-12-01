@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
   :root {
     --primary: #0b5ed7;
@@ -362,6 +363,224 @@
   .academic-footer strong {
     color: var(--text-main);
   }
+
+  /* --- 5. NÚT BÁO CÁO & MODAL --- */
+  .btn-hero-accent {
+    background-color: #f59e0b;
+    color: #0f172a;
+    border: none;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  }
+  .btn-hero-accent:hover {
+    background-color: #fbbf24;
+    transform: translateY(-2px);
+  }
+
+  .btn-hero-ercp {
+    background-color: rgba(13, 148, 136, 0.9);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .btn-hero-ercp:hover {
+    background-color: #0d9488;
+    transform: translateY(-2px);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 600px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .modal-head {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-head h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .modal-close {
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #ffffff;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .modal-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .modal-tabs {
+    display: flex;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 18px 0;
+    gap: 8px;
+  }
+  .modal-tab {
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .modal-tab.active {
+    background: #ffffff;
+    color: var(--primary);
+    border-color: var(--border);
+  }
+
+  .modal-body {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 78vh;
+    overflow-y: auto;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-row label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .form-input, .form-select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    background: #ffffff;
+  }
+  .form-input:focus, .form-select:focus {
+    outline: 2px solid var(--primary-soft);
+    border-color: var(--primary);
+  }
+
+  .shift-hint {
+    font-size: 0.8rem;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .summary-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 0.84rem;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-action {
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    border: none;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+  }
+  .btn-action:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .btn-teal {
+    background: var(--teal);
+    color: #ffffff;
+  }
+  .btn-outline {
+    background: #ffffff;
+    color: var(--text-main);
+    border: 1px solid #cbd5e1;
+  }
+
+  .status-box {
+    font-size: 0.84rem;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    display: none;
+    line-height: 1.5;
+  }
+  .status-box.show { display: block; }
+  .status-box.info { background: var(--primary-soft); color: #1e3a8a; }
+  .status-box.ok { background: #dcfce7; color: #166534; }
+  .status-box.err { background: var(--crimson-soft); color: #991b1b; }
+
+  .status-box a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .config-details {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .config-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
 </style>
 </head>
 <body>
@@ -379,6 +598,12 @@
       <a href="https://docs.google.com/forms/d/1t7C7mM0fSZeEbYLcP-pSesn_siHJG_GuYPwEn8ggwlI/viewform" target="_blank" class="btn-hero btn-hero-primary">
         ➕ Đăng ký Lịch thủ thuật
       </a>
+      <button type="button" class="btn-hero btn-hero-accent" onclick="openReportModal('shift')">
+        📊 Xuất báo cáo trực
+      </button>
+      <button type="button" class="btn-hero btn-hero-ercp" onclick="openReportModal('ercp')">
+        📄 Xuất báo cáo ERCP
+      </button>
       <a href="https://drive.google.com/drive/folders/1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy" target="_blank" class="btn-hero btn-hero-secondary">
         📁 Thư mục Báo cáo ngày
       </a>
@@ -522,6 +747,87 @@
 
 </div>
 
+<!-- MODAL XUẤT BÁO CÁO TRỰC & BÁO CÁO ERCP -->
+<div id="report-modal" class="modal-backdrop" onclick="if (event.target === this) closeReportModal()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h3 id="modal-title">Xuất báo cáo trực &amp; ERCP</h3>
+      <button type="button" class="modal-close" onclick="closeReportModal()" aria-label="Đóng">×</button>
+    </div>
+
+    <div class="modal-tabs">
+      <button type="button" id="mtab-shift" class="modal-tab active" onclick="switchReportMode('shift')">Báo cáo trực (.pptx)</button>
+      <button type="button" id="mtab-ercp" class="modal-tab" onclick="switchReportMode('ercp')">Báo cáo ERCP (Docs / .docx)</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="report-shift-date">Ngày bắt đầu tua trực (07:00 hôm trước → 07:00 hôm sau)</label>
+        <div class="btn-row">
+          <input type="date" id="report-shift-date" class="form-input" style="flex: 1;" onchange="onShiftDateChange()">
+          <button type="button" class="btn-action btn-outline" onclick="loadShiftPreview()">Tải lại dữ liệu</button>
+        </div>
+        <div id="shift-window-hint" class="shift-hint"></div>
+      </div>
+
+      <!-- PANEL 1: BÁO CÁO TRỰC PPTX -->
+      <div id="panel-shift" style="display: flex; flex-direction: column; gap: 12px;">
+        <div id="shift-summary-box" class="summary-box">
+          <div>Đang chờ tải dữ liệu tua trực...</div>
+        </div>
+
+        <div class="form-row">
+          <label for="doctor-on-call">BS trực (tự động lấy từ BS làm ERCP cấp cứu trong tua, có thể sửa)</label>
+          <input type="text" id="doctor-on-call" class="form-input" placeholder="Ví dụ: BS Nguyễn Văn A">
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-export-pptx" class="btn-action btn-primary" onclick="handleExportPptx()">
+            Xuất báo cáo trực (.pptx) &amp; Lưu Drive
+          </button>
+          <a href="https://drive.google.com/drive/folders/11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F" target="_blank" class="btn-open-full">
+            Mở thư mục Drive dự án ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- PANEL 2: BÁO CÁO ERCP -->
+      <div id="panel-ercp" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="form-row">
+          <label for="ercp-export-mode">Phạm vi xuất báo cáo ERCP</label>
+          <select id="ercp-export-mode" class="form-select">
+            <option value="all">Cả hai (ERCP Cấp cứu theo tua 07h-07h + Chương trình trong ngày)</option>
+            <option value="capcuu">Chỉ ERCP Cấp cứu (tua trực 07h → 07h)</option>
+            <option value="chuongtrinh">Chỉ ERCP Chương trình (trong ngày đã chọn)</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-export-ercp" class="btn-action btn-teal" onclick="handleExportErcp()">
+            Xuất báo cáo ERCP (Google Docs / .docx)
+          </button>
+          <a href="https://drive.google.com/drive/folders/1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy" target="_blank" class="btn-open-full">
+            Mở thư mục Báo cáo ERCP ↗
+          </a>
+        </div>
+      </div>
+
+      <div id="report-status" class="status-box"></div>
+
+      <details class="config-details">
+        <summary>Cấu hình Google Apps Script Web App URL</summary>
+        <div class="form-row">
+          <label for="gas-url-input">Dán URL Web App (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+          <div class="btn-row">
+            <input type="url" id="gas-url-input" class="form-input" style="flex: 1;" placeholder="https://script.google.com/macros/s/.../exec">
+            <button type="button" class="btn-action btn-outline" onclick="saveGasUrl()">Lưu URL</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
 <script>
   const tabs = ['lich', 'capcuu', 'baocao', 'nghiencuu'];
   const fullLinks = {
@@ -531,12 +837,493 @@
     nghiencuu: "https://docs.google.com/spreadsheets/d/1Kt2zkrdaNA4FDjebgijhH6zBVpUv69lcImAIeU0oyj8/edit"
   };
 
+  // Sau khi deploy Apps Script (apps-script/Code.gs), có thể điền trực tiếp URL Web App vào đây
+  const DEFAULT_APPS_SCRIPT_URL = "";
+  const GAS_URL_STORAGE_KEY = "nsth_apps_script_url";
+  const TEMPLATE_PPTX_PATH = "template-bao-cao-truc.pptx";
+
+  let currentReportMode = "shift";
+  let cachedShiftData = null;
+
   function switchTab(selected) {
     tabs.forEach(tab => {
       document.getElementById('btn-tab-' + tab).classList.toggle('active', tab === selected);
       document.getElementById('frame-' + tab).classList.toggle('active', tab === selected);
     });
     document.getElementById('link-open-full').href = fullLinks[selected];
+  }
+
+  function getGasUrl() {
+    return (localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_APPS_SCRIPT_URL || "").trim();
+  }
+
+  function saveGasUrl() {
+    const val = document.getElementById("gas-url-input").value.trim();
+    if (val && !val.startsWith("https://script.google.com/")) {
+      showReportStatus("err", "URL Apps Script phải bắt đầu bằng https://script.google.com/");
+      return;
+    }
+    localStorage.setItem(GAS_URL_STORAGE_KEY, val);
+    showReportStatus("ok", val ? "Đã lưu URL Apps Script. Đang tải lại dữ liệu..." : "Đã xóa URL đã lưu.");
+    if (val) loadShiftPreview();
+  }
+
+  function formatYmd(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatDmyFromYmd(ymd) {
+    const [y, m, d] = ymd.split("-");
+    return `${d}/${m}/${y}`;
+  }
+
+  function addDaysYmd(ymd, deltaDays) {
+    const [y, m, d] = ymd.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + deltaDays);
+    return formatYmd(dt);
+  }
+
+  function getDefaultShiftYmd() {
+    const now = new Date();
+    const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // Trước 11h sáng: mặc định chọn tua trực bắt đầu từ 07h sáng hôm qua -> 07h sáng hôm nay
+    if (now.getHours() < 11) {
+      base.setDate(base.getDate() - 1);
+    }
+    return formatYmd(base);
+  }
+
+  function updateShiftWindowHint() {
+    const ymd = document.getElementById("report-shift-date").value;
+    if (!ymd) return;
+    const nextYmd = addDaysYmd(ymd, 1);
+    document.getElementById("shift-window-hint").textContent =
+      `Khung lọc tự động: 07:00 ${formatDmyFromYmd(ymd)} → 07:00 ${formatDmyFromYmd(nextYmd)}`;
+  }
+
+  function openReportModal(mode) {
+    const modal = document.getElementById("report-modal");
+    modal.classList.add("open");
+    const dateInput = document.getElementById("report-shift-date");
+    if (!dateInput.value) {
+      dateInput.value = getDefaultShiftYmd();
+    }
+    document.getElementById("gas-url-input").value = getGasUrl();
+    updateShiftWindowHint();
+    switchReportMode(mode || "shift");
+    loadShiftPreview();
+  }
+
+  function closeReportModal() {
+    document.getElementById("report-modal").classList.remove("open");
+  }
+
+  function switchReportMode(mode) {
+    currentReportMode = mode;
+    document.getElementById("mtab-shift").classList.toggle("active", mode === "shift");
+    document.getElementById("mtab-ercp").classList.toggle("active", mode === "ercp");
+    document.getElementById("panel-shift").style.display = mode === "shift" ? "flex" : "none";
+    document.getElementById("panel-ercp").style.display = mode === "ercp" ? "flex" : "none";
+    hideReportStatus();
+  }
+
+  function onShiftDateChange() {
+    cachedShiftData = null;
+    updateShiftWindowHint();
+    loadShiftPreview();
+  }
+
+  function showReportStatus(kind, htmlMessage) {
+    const box = document.getElementById("report-status");
+    box.className = "status-box show " + kind;
+    box.innerHTML = htmlMessage;
+  }
+
+  function hideReportStatus() {
+    const box = document.getElementById("report-status");
+    box.className = "status-box";
+    box.innerHTML = "";
+  }
+
+  async function callGasGet(params) {
+    const baseUrl = getGasUrl();
+    if (!baseUrl) {
+      throw new Error("Chưa cấu hình URL Google Apps Script Web App. Mở mục 'Cấu hình Google Apps Script Web App URL' bên dưới để dán link triển khai.");
+    }
+    const url = new URL(baseUrl);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    const res = await fetch(url.toString(), { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status} từ Apps Script`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Apps Script trả về lỗi");
+    return data;
+  }
+
+  async function callGasPost(payload) {
+    const baseUrl = getGasUrl();
+    if (!baseUrl) {
+      throw new Error("Chưa cấu hình URL Google Apps Script Web App.");
+    }
+    // Dùng text/plain để tránh CORS preflight OPTIONS khi gọi từ GitHub Pages
+    const res = await fetch(baseUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} từ Apps Script`);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Apps Script trả về lỗi");
+    return data;
+  }
+
+  async function loadShiftPreview() {
+    const summaryBox = document.getElementById("shift-summary-box");
+    const ymd = document.getElementById("report-shift-date").value;
+    if (!getGasUrl()) {
+      summaryBox.innerHTML = "<div>Chưa có URL Apps Script. Mở phần cấu hình bên dưới để dán URL sau khi Deploy <code>apps-script/Code.gs</code>.</div>";
+      return;
+    }
+    summaryBox.innerHTML = "<div>Đang tải dữ liệu từ Google Sheets...</div>";
+    hideReportStatus();
+    try {
+      const data = await callGasGet({ action: "getShiftData", shiftDate: ymd });
+      cachedShiftData = data;
+      const docInput = document.getElementById("doctor-on-call");
+      docInput.value = data.suggestedDoctor || "";
+      summaryBox.innerHTML = `
+        <div><strong>Tua trực:</strong> ${escapeHtml(data.shiftRangePpt)}</div>
+        <div><strong>ERCP cấp cứu:</strong> ${data.ercpEmergency.length} ca (mỗi ca 1 slide riêng)</div>
+        <div><strong>Nội soi can thiệp cấp cứu:</strong> ${data.endoEmergency.length} ca (${Math.max(1, Math.ceil(data.endoEmergency.length / 5))} slide bảng)</div>
+        <div><strong>BS thực hiện ERCP cấp cứu:</strong> ${escapeHtml(data.suggestedDoctor || "Chưa ghi nhận")}</div>
+      `;
+    } catch (err) {
+      cachedShiftData = null;
+      summaryBox.innerHTML = "<div>Không tải được dữ liệu tua trực.</div>";
+      showReportStatus("err", escapeHtml(err.message));
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeXml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function replacePlaceholders(xmlText, replacements) {
+    let out = xmlText;
+    for (const [key, val] of Object.entries(replacements)) {
+      out = out.split(key).join(escapeXml(val ?? ""));
+    }
+    return out;
+  }
+
+  function chunkArray(arr, size) {
+    if (!arr.length) return [[]];
+    const chunks = [];
+    for (let i = 0; i < arr.length; i += size) {
+      chunks.push(arr.slice(i, i + size));
+    }
+    return chunks;
+  }
+
+  async function buildPptxFromTemplate(templateBuf, shiftData, doctorOnCall) {
+    const zip = await JSZip.loadAsync(templateBuf);
+    const parser = new DOMParser();
+    const serializer = new XMLSerializer();
+
+    const presPath = "ppt/presentation.xml";
+    const presRelsPath = "ppt/_rels/presentation.xml.rels";
+    const ctPath = "[Content_Types].xml";
+
+    const presDoc = parser.parseFromString(await zip.file(presPath).async("string"), "application/xml");
+    const presRelsDoc = parser.parseFromString(await zip.file(presRelsPath).async("string"), "application/xml");
+    const ctDoc = parser.parseFromString(await zip.file(ctPath).async("string"), "application/xml");
+
+    const relTargets = {};
+    Array.from(presRelsDoc.documentElement.children).forEach(rel => {
+      relTargets[rel.getAttribute("Id")] = rel.getAttribute("Target");
+    });
+
+    const sldIdLst = presDoc.getElementsByTagNameNS("*", "sldIdLst")[0];
+    const templateSlides = [];
+    for (const sldId of Array.from(sldIdLst.children)) {
+      const rId = sldId.getAttribute("r:id") || sldId.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+      const target = relTargets[rId];
+      const slidePath = target.startsWith("ppt/") ? target : "ppt/" + target;
+      const slideFileName = slidePath.split("/").pop();
+      const relsPath = `ppt/slides/_rels/${slideFileName}.rels`;
+      templateSlides.push({
+        xml: await zip.file(slidePath).async("string"),
+        rels: zip.file(relsPath) ? await zip.file(relsPath).async("string") : null
+      });
+    }
+
+    if (templateSlides.length < 4) {
+      throw new Error("Template PPTX không đúng cấu trúc 4 slide chuẩn.");
+    }
+
+    const [coverTpl, tableTpl, ercpTpl, thanksTpl] = templateSlides;
+    const outputSlides = [];
+
+    // 1. Slide bìa
+    outputSlides.push({
+      xml: replacePlaceholders(coverTpl.xml, {
+        "{{SHIFT_RANGE}}": shiftData.shiftRangePpt,
+        "{{DOCTOR_ON_CALL}}": doctorOnCall || "Chưa phân công"
+      }),
+      rels: coverTpl.rels
+    });
+
+    // 2. Slide bảng Nội soi can thiệp cấp cứu (5 ca / slide)
+    const endoPages = chunkArray(shiftData.endoEmergency, 5);
+    endoPages.forEach((pageRows, pageIdx) => {
+      const map = {
+        "{{SHIFT_DATE}}": shiftData.shiftDate,
+        "{{TABLE_TITLE}}": `NỘI SOI CAN THIỆP CẤP CỨU : ${shiftData.endoEmergency.length} TH`
+      };
+      for (let r = 1; r <= 5; r++) {
+        const item = pageRows[r - 1];
+        let cols = ["", "", "", "", "", ""];
+        if (item) {
+          cols = [
+            String(pageIdx * 5 + r),
+            item.ten || "",
+            item.mahs || "",
+            item.namsinh || "",
+            item.chandoan || "",
+            item.dieutri || ""
+          ];
+        } else if (pageIdx === 0 && r === 1 && shiftData.endoEmergency.length === 0) {
+          cols = ["", "Không có ca nội soi can thiệp cấp cứu trong tua trực", "", "", "", ""];
+        }
+        for (let c = 1; c <= 6; c++) {
+          map[`{{R${r}_C${c}}}`] = cols[c - 1];
+        }
+      }
+      outputSlides.push({
+        xml: replacePlaceholders(tableTpl.xml, map),
+        rels: tableTpl.rels
+      });
+    });
+
+    // 3. Slide riêng cho từng ca ERCP cấp cứu
+    shiftData.ercpEmergency.forEach((ca, idx) => {
+      const labs = [
+        ca.wbc ? `WBC: ${ca.wbc}` : "",
+        ca.bili ? `Bilirubin TP/TT: ${ca.bili}` : "",
+        ca.clskhac || ""
+      ].filter(Boolean).join(" | ") || "Chưa ghi nhận";
+
+      const agePart = ca.tuoi ? ` (${ca.tuoi} tuổi)` : "";
+      const timePart = ca.thoiGian ? ` [Lúc ${ca.thoiGian}]` : "";
+      const patientLine = `${ca.ten} — ${ca.namsinh}${agePart} — Mã HS: ${ca.mahs || "Chưa có"}${timePart}`;
+
+      outputSlides.push({
+        xml: replacePlaceholders(ercpTpl.xml, {
+          "{{SHIFT_DATE}}": shiftData.shiftDate,
+          "{{ERCP_CASE_TITLE}}": `ERCP CẤP CỨU - TRƯỜNG HỢP ${idx + 1}`,
+          "{{ERCP_PATIENT_LINE}}": patientLine,
+          "{{ERCP_CLINICAL}}": ca.lamsang || "Không ghi nhận",
+          "{{ERCP_HISTORY}}": ca.tiencan || "Chưa ghi nhận",
+          "{{ERCP_LABS}}": labs,
+          "{{ERCP_IMAGING}}": ca.hinhanh || "Chưa có",
+          "{{ERCP_DIAGNOSIS}}": ca.chandoan || "",
+          "{{ERCP_TREATMENT}}": ca.dieutri || "",
+          "{{ERCP_DOCTOR}}": ca.bacsi || "Chưa ghi nhận"
+        }),
+        rels: ercpTpl.rels
+      });
+    });
+
+    // 4. Slide cảm ơn
+    outputSlides.push({ xml: thanksTpl.xml, rels: thanksTpl.rels });
+
+    // Xóa các slide cũ trong zip
+    Object.keys(zip.files).forEach(name => {
+      if (/^ppt\/slides\/(_rels\/)?slide\d+\.xml(\.rels)?$/.test(name)) {
+        zip.remove(name);
+      }
+    });
+
+    // Cập nhật [Content_Types].xml
+    const ctRoot = ctDoc.documentElement;
+    const ctNs = ctRoot.namespaceURI;
+    Array.from(ctRoot.children).forEach(node => {
+      if (node.localName === "Override" && /^\/ppt\/slides\/slide\d+\.xml$/.test(node.getAttribute("PartName") || "")) {
+        ctRoot.removeChild(node);
+      }
+    });
+
+    // Cập nhật presentation.xml.rels & presentation.xml
+    const relsRoot = presRelsDoc.documentElement;
+    const relsNs = relsRoot.namespaceURI;
+    const slideRelType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
+    let maxRelNum = 0;
+    Array.from(relsRoot.children).forEach(rel => {
+      const m = (rel.getAttribute("Id") || "").match(/^rId(\d+)$/);
+      if (m) maxRelNum = Math.max(maxRelNum, parseInt(m[1], 10));
+      if (rel.getAttribute("Type") === slideRelType) {
+        relsRoot.removeChild(rel);
+      }
+    });
+
+    while (sldIdLst.firstChild) sldIdLst.removeChild(sldIdLst.firstChild);
+    const pNs = presDoc.documentElement.namespaceURI;
+    const rNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+    outputSlides.forEach((slideObj, i) => {
+      const slideNum = i + 1;
+      const relId = "rId" + (++maxRelNum);
+      zip.file(`ppt/slides/slide${slideNum}.xml`, slideObj.xml);
+      if (slideObj.rels) {
+        zip.file(`ppt/slides/_rels/slide${slideNum}.xml.rels`, slideObj.rels);
+      }
+
+      const ov = ctDoc.createElementNS(ctNs, "Override");
+      ov.setAttribute("PartName", `/ppt/slides/slide${slideNum}.xml`);
+      ov.setAttribute("ContentType", "application/vnd.openxmlformats-officedocument.presentationml.slide+xml");
+      ctRoot.appendChild(ov);
+
+      const rel = presRelsDoc.createElementNS(relsNs, "Relationship");
+      rel.setAttribute("Id", relId);
+      rel.setAttribute("Type", slideRelType);
+      rel.setAttribute("Target", `slides/slide${slideNum}.xml`);
+      relsRoot.appendChild(rel);
+
+      const sldId = presDoc.createElementNS(pNs, "p:sldId");
+      sldId.setAttribute("id", String(256 + slideNum));
+      sldId.setAttributeNS(rNs, "r:id", relId);
+      sldIdLst.appendChild(sldId);
+    });
+
+    zip.file(ctPath, serializer.serializeToString(ctDoc));
+    zip.file(presRelsPath, serializer.serializeToString(presRelsDoc));
+    zip.file(presPath, serializer.serializeToString(presDoc));
+
+    return zip.generateAsync({
+      type: "uint8array",
+      mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    });
+  }
+
+  function uint8ToBase64(bytes) {
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+    }
+    return btoa(binary);
+  }
+
+  function triggerDownload(bytes, mimeType, fileName) {
+    const blob = new Blob([bytes], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  async function handleExportPptx() {
+    const btn = document.getElementById("btn-export-pptx");
+    btn.disabled = true;
+    try {
+      const ymd = document.getElementById("report-shift-date").value;
+      if (!cachedShiftData || cachedShiftData.shiftDateYmd !== ymd) {
+        showReportStatus("info", "Đang tải dữ liệu tua trực...");
+        cachedShiftData = await callGasGet({ action: "getShiftData", shiftDate: ymd });
+      }
+      const doctorOnCall = document.getElementById("doctor-on-call").value.trim() || cachedShiftData.suggestedDoctor || "";
+      showReportStatus("info", "Đang nạp template PowerPoint và tạo slide...");
+
+      const tplRes = await fetch(TEMPLATE_PPTX_PATH);
+      if (!tplRes.ok) throw new Error(`Không tải được file template (${TEMPLATE_PPTX_PATH})`);
+      const tplBuf = await tplRes.arrayBuffer();
+
+      const pptxBytes = await buildPptxFromTemplate(tplBuf, cachedShiftData, doctorOnCall);
+      const fileName = `${cachedShiftData.shiftDate.replace(/\//g, "-")} - Bao cao truc NSTH.pptx`;
+
+      // Tải ngay về máy
+      triggerDownload(
+        pptxBytes,
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        fileName
+      );
+
+      // Lưu lên Google Drive qua Apps Script
+      showReportStatus("info", "Đã tải file về máy. Đang lưu bản sao lên Google Drive...");
+      const saved = await callGasPost({
+        action: "savePptx",
+        fileName,
+        base64Data: uint8ToBase64(pptxBytes)
+      });
+
+      showReportStatus(
+        "ok",
+        `Đã xuất thành công <strong>${escapeHtml(saved.fileName)}</strong> (` +
+        `ERCP: ${cachedShiftData.ercpEmergency.length} ca, Nội soi CC: ${cachedShiftData.endoEmergency.length} ca).<br>` +
+        `<a href="${escapeHtml(saved.fileUrl)}" target="_blank">Mở file trên Drive ↗</a> • ` +
+        `<a href="${escapeHtml(saved.folderUrl)}" target="_blank">Mở thư mục "${escapeHtml(saved.folderName)}" ↗</a>`
+      );
+    } catch (err) {
+      showReportStatus("err", escapeHtml(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function handleExportErcp() {
+    const btn = document.getElementById("btn-export-ercp");
+    btn.disabled = true;
+    try {
+      const ymd = document.getElementById("report-shift-date").value;
+      const mode = document.getElementById("ercp-export-mode").value;
+      showReportStatus("info", "Đang tổng hợp ca ERCP và tạo báo cáo trên Google Drive...");
+
+      const res = await callGasPost({
+        action: "exportErcp",
+        shiftDate: ymd,
+        mode
+      });
+
+      if (!res.files || res.files.length === 0) {
+        showReportStatus("info", `Không có ca ERCP nào phù hợp cho tua/ngày ${escapeHtml(res.shiftDate)}.`);
+        return;
+      }
+
+      const linksHtml = res.files.map(f =>
+        `<div>• <strong>${escapeHtml(f.title)}</strong> (${f.count} ca): ` +
+        `<a href="${escapeHtml(f.docUrl)}" target="_blank">Mở Google Doc ↗</a> | ` +
+        `<a href="${escapeHtml(f.docxDownloadUrl)}" target="_blank">Tải .docx ⬇</a></div>`
+      ).join("");
+
+      showReportStatus(
+        "ok",
+        `Đã xuất báo cáo ERCP ngày ${escapeHtml(res.shiftDate)}:<br>${linksHtml}` +
+        `<div style="margin-top:6px;"><a href="${escapeHtml(res.folderUrl)}" target="_blank">Mở thư mục Báo cáo ERCP theo ngày ↗</a></div>`
+      );
+    } catch (err) {
+      showReportStatus("err", escapeHtml(err.message));
+    } finally {
+      btn.disabled = false;
+    }
   }
 </script>
 
