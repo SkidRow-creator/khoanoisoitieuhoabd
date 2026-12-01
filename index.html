@@ -1540,7 +1540,10 @@
 
 <script>
   // Sau khi deploy Apps Script (apps-script/Code.gs), có thể điền trực tiếp URL Web App vào đây
-  const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwyhvt9NaSxnwGmE7HXhW4jHcL5XjRtzuY7LFpBPX6kaYWbiHsqH01r1MTyzxmzjQBY/exec";
+  const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw/exec";
+  const LEGACY_APPS_SCRIPT_URLS = new Set([
+    "https://script.google.com/macros/s/AKfycbwyhvt9NaSxnwGmE7HXhW4jHcL5XjRtzuY7LFpBPX6kaYWbiHsqH01r1MTyzxmzjQBY/exec"
+  ]);
   const DEFAULT_GOOGLE_CLIENT_ID = "409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com";
   const GAS_URL_STORAGE_KEY = "nsth_apps_script_url";
   const GOOGLE_CLIENT_ID_STORAGE_KEY = "nsth_google_client_id";
@@ -1555,7 +1558,12 @@
   let currentAuthUser = null;
 
   function getGasUrl() {
-    return (localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_APPS_SCRIPT_URL || "").trim();
+    const saved = (localStorage.getItem(GAS_URL_STORAGE_KEY) || "").trim();
+    if (saved && LEGACY_APPS_SCRIPT_URLS.has(saved)) {
+      try { localStorage.removeItem(GAS_URL_STORAGE_KEY); } catch {}
+      return DEFAULT_APPS_SCRIPT_URL;
+    }
+    return (saved || DEFAULT_APPS_SCRIPT_URL || "").trim();
   }
 
   function getGoogleClientId() {
