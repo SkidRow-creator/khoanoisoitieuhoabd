@@ -685,17 +685,14 @@
 
   <!-- KHỐI 3: KHUNG XEM TRƯỚC TRỰC TIẾP -->
   <div id="preview-section" class="section-label">
-    <h2>Bảng theo dõi & Dữ liệu trực tuyến</h2>
-    <span>Chuyển đổi giữa Lịch thủ thuật, Báo cáo ERCP, Can thiệp cấp cứu và Bảng nghiên cứu</span>
+    <h2>Bảng theo dõi &amp; Lịch thủ thuật</h2>
+    <span>Theo dõi trực tuyến Lịch thủ thuật của khoa</span>
   </div>
 
   <div class="preview-box">
     <div class="preview-toolbar">
       <div class="tab-group">
-        <button id="btn-tab-lich" class="tab-btn active" onclick="switchTab('lich')">📅 Lịch thủ thuật</button>
-        <button id="btn-tab-capcuu" class="tab-btn" onclick="switchTab('capcuu')">🚨 Nội soi cấp cứu</button>
-        <button id="btn-tab-baocao" class="tab-btn" onclick="switchTab('baocao')">📊 Báo cáo ERCP</button>
-        <button id="btn-tab-nghiencuu" class="tab-btn" onclick="switchTab('nghiencuu')">🔬 Bảng nghiên cứu khoa</button>
+        <button id="btn-tab-lich" class="tab-btn active" type="button">📅 Lịch thủ thuật</button>
       </div>
       <div class="preview-actions">
         <a id="link-open-full" href="https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/edit" target="_blank" class="btn-open-full">
@@ -705,35 +702,11 @@
     </div>
 
     <div class="preview-frame-wrap">
-      <!-- Iframe 1: Lịch thủ thuật -->
-      <iframe 
-        id="frame-lich" 
-        class="preview-frame active" 
+      <!-- Iframe: Lịch thủ thuật -->
+      <iframe
+        id="frame-lich"
+        class="preview-frame active"
         src="https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/preview"
-        loading="lazy">
-      </iframe>
-
-      <!-- Iframe 2: Nội soi can thiệp cấp cứu -->
-      <iframe 
-        id="frame-capcuu" 
-        class="preview-frame" 
-        src="https://docs.google.com/spreadsheets/d/15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc/preview"
-        loading="lazy">
-      </iframe>
-
-      <!-- Iframe 3: Báo cáo ERCP -->
-      <iframe 
-        id="frame-baocao" 
-        class="preview-frame" 
-        src="https://docs.google.com/spreadsheets/d/1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys/preview"
-        loading="lazy">
-      </iframe>
-
-      <!-- Iframe 4: Bảng nghiên cứu các thủ thuật của khoa -->
-      <iframe 
-        id="frame-nghiencuu" 
-        class="preview-frame" 
-        src="https://docs.google.com/spreadsheets/d/1Kt2zkrdaNA4FDjebgijhH6zBVpUv69lcImAIeU0oyj8/preview"
         loading="lazy">
       </iframe>
     </div>
@@ -829,14 +802,6 @@
 </div>
 
 <script>
-  const tabs = ['lich', 'capcuu', 'baocao', 'nghiencuu'];
-  const fullLinks = {
-    lich: "https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/edit",
-    capcuu: "https://docs.google.com/spreadsheets/d/15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc/edit",
-    baocao: "https://docs.google.com/spreadsheets/d/1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys/edit",
-    nghiencuu: "https://docs.google.com/spreadsheets/d/1Kt2zkrdaNA4FDjebgijhH6zBVpUv69lcImAIeU0oyj8/edit"
-  };
-
   // Sau khi deploy Apps Script (apps-script/Code.gs), có thể điền trực tiếp URL Web App vào đây
   const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwyhvt9NaSxnwGmE7HXhW4jHcL5XjRtzuY7LFpBPX6kaYWbiHsqH01r1MTyzxmzjQBY/exec";
   const GAS_URL_STORAGE_KEY = "nsth_apps_script_url";
@@ -844,14 +809,6 @@
 
   let currentReportMode = "shift";
   let cachedShiftData = null;
-
-  function switchTab(selected) {
-    tabs.forEach(tab => {
-      document.getElementById('btn-tab-' + tab).classList.toggle('active', tab === selected);
-      document.getElementById('frame-' + tab).classList.toggle('active', tab === selected);
-    });
-    document.getElementById('link-open-full').href = fullLinks[selected];
-  }
 
   function getGasUrl() {
     return (localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_APPS_SCRIPT_URL || "").trim();
