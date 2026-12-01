@@ -2,3 +2,4 @@
 *.gdoc
 *.pptx
 !template-bao-cao-truc.pptx
+backup/
