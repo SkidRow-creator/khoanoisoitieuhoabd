@@ -588,14 +588,14 @@
     color: var(--text-main);
   }
   .duty-table thead th {
-    background: #fed7aa;
-    color: #0f172a;
-    border-bottom: 2px solid #fdba74;
+    background: #f1f5f9;
+    color: var(--text-main);
+    border-bottom: 2px solid #cbd5e1;
   }
   .duty-table thead th.today-col {
-    background: #fb923c;
-    color: #ffffff;
-    border-bottom-color: #ea580c;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-bottom-color: var(--primary);
   }
   .duty-table td.duty-label-cell {
     background: var(--bg-subtle);
@@ -607,16 +607,23 @@
     font-weight: 700;
     text-align: center;
   }
+  .duty-table tbody tr:hover td:not(.duty-label-cell):not(.duty-sub-cell) {
+    background: #f8fafc;
+  }
   .duty-red {
-    color: #dc2626 !important;
+    color: #b91c1c !important;
   }
   .duty-row-yellow td:not(.duty-group-keep),
   .duty-row-yellow td.duty-sub-cell,
   .duty-row-yellow td.duty-label-cell.duty-fill-row {
-    background: #fef08a !important;
+    background: #fffbeb !important;
+  }
+  .duty-row-yellow td.today-col {
+    background: #fef3c7 !important;
   }
   .duty-row-green td {
-    background: #dcfce7 !important;
+    background: #f0fdfa !important;
+    color: #0f766e;
   }
   .duty-edit-input {
     width: 100%;
