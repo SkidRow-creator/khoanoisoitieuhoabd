@@ -9,9 +9,10 @@
 - [x] Cập nhật `CONFIG`, `PROCEDURE_CONFIGS` và thêm `submitCase_` (có `LockService`, validate, tìm dòng dữ liệu cuối bỏ qua công thức phụ, map header dòng 1, lưu ảnh vào Drive cho ESD/Nong) trong `apps-script/Code.gs`
 - [x] Xây dựng Modal nhập liệu 5 phân hệ trong `index.html` (hỗ trợ `[Mục khác]`, checkbox, upload ảnh cho ESD/Nong, lưu nháp `localStorage`, nút mở Google Form gốc dự phòng)
 - [x] Tích hợp chọn ca từ Lịch thủ thuật để auto-fill (trong Modal và nút `Nhập ca` trực tiếp trên bảng Lịch tuần & Danh sách chi tiết)
-- [x] Tích hợp cổng đăng nhập Google Sign-In vào `index.html` + xác thực ID token & HMAC session token trên `Code.gs` (allowlist ban đầu: `nhanthu0165@gmail.com`)
+- [x] Tích hợp cổng đăng nhập Google Sign-In vào `index.html` + xác thực ID token & HMAC session token trên `Code.gs` (allowlist ban đầu: `nhanthu0165@gmail.com`, `nsth.bvbd@gmail.com`)
 - [x] Cấu hình Google OAuth 2.0 Web Client ID vào `Code.gs` và `index.html`
-- [x] Viết và chạy vượt qua unit tests (`tests/case-entry.test.mjs`, `tests/auth.test.mjs`)
+- [x] Chuyển bảng theo dõi sang 3 tab (`Lịch thủ thuật (T2–T6)`, `Lịch công tác Bác sĩ`, `Lịch công tác Điều dưỡng`), bỏ `Danh sách chi tiết`/lọc/tìm kiếm/nút `Nhập ca`, thêm chỉnh sửa và sao chép lịch công tác theo tuần lưu Google Sheets
+- [x] Viết và chạy vượt qua unit tests (`tests/case-entry.test.mjs`, `tests/auth.test.mjs`, `tests/duty-schedule.test.mjs`)
 
 ## Việc cần làm tiếp (Triển khai thực tế)
 - [ ] Cập nhật & Deploy phiên bản mới cho `apps-script/Code.gs` trên Google Apps Script Web App

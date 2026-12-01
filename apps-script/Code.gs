@@ -11,125 +11,128 @@
  */
 
 const CONFIG = {
-  SCHEDULE_SPREADSHEET_ID: '1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA',
-  SCHEDULE_SHEET_NAME: 'Câu trả lời biểu mẫu 3',
-  ERCP_SPREADSHEET_ID: '1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys',
-  ENDO_EMERGENCY_SPREADSHEET_ID: '15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc',
-  ESD_SPREADSHEET_ID: '1Z2-kFCybN22QJTc8TmvW7HfRXG1ZP-QVYcN075bSRcc',
-  NONG_SPREADSHEET_ID: '12e52ZXHJ-X8078gonAc-lBNq-_hf1PQccC0LkWJe1R0',
-  EUS_SPREADSHEET_ID: '1OmxmI6SgvIhiLjfnAJQ_lfrjVSFiRsRoPggxx08F3fA',
-  DATA_SHEET_NAME: 'Câu trả lời biểu mẫu 1',
-  PROJECT_ROOT_FOLDER_ID: '11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F',
-  PPTX_SUBFOLDER_NAME: 'Báo cáo trực PPTX theo ngày',
-  ERCP_DOCS_FOLDER_ID: '1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy',
-  ESD_FILES_FOLDER_ID: '11RUYtn-0kXDc_yaxyqbsa7ESi_o7eTgxBQ2dixtTAVMiMI4gH-IJlyR7JS9IRg6-XMcsuRme',
-  NONG_FILES_FOLDER_ID: '12s2SA9Ml3TuTgpzbfpE27gSUsSGwjA3HkVgm9SLWkm91wDj1UE_ThyB4ACal1rRbIaaR-S1q',
-  TIMEZONE: 'Asia/Ho_Chi_Minh',
-  GOOGLE_CLIENT_ID: '409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com',
-  ALLOWED_EMAILS: ['nhanthu0165@gmail.com'],
-  SESSION_TTL_MS: 12 * 60 * 60 * 1000
+  SCHEDULE_SPREADSHEET_ID: "1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA",
+  SCHEDULE_SHEET_NAME: "Câu trả lời biểu mẫu 3",
+  ERCP_SPREADSHEET_ID: "1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys",
+  ENDO_EMERGENCY_SPREADSHEET_ID: "15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc",
+  ESD_SPREADSHEET_ID: "1Z2-kFCybN22QJTc8TmvW7HfRXG1ZP-QVYcN075bSRcc",
+  NONG_SPREADSHEET_ID: "12e52ZXHJ-X8078gonAc-lBNq-_hf1PQccC0LkWJe1R0",
+  EUS_SPREADSHEET_ID: "1OmxmI6SgvIhiLjfnAJQ_lfrjVSFiRsRoPggxx08F3fA",
+  DATA_SHEET_NAME: "Câu trả lời biểu mẫu 1",
+  PROJECT_ROOT_FOLDER_ID: "11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F",
+  PPTX_SUBFOLDER_NAME: "Báo cáo trực PPTX theo ngày",
+  ERCP_DOCS_FOLDER_ID: "1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy",
+  ESD_FILES_FOLDER_ID:
+    "11RUYtn-0kXDc_yaxyqbsa7ESi_o7eTgxBQ2dixtTAVMiMI4gH-IJlyR7JS9IRg6-XMcsuRme",
+  NONG_FILES_FOLDER_ID:
+    "12s2SA9Ml3TuTgpzbfpE27gSUsSGwjA3HkVgm9SLWkm91wDj1UE_ThyB4ACal1rRbIaaR-S1q",
+  TIMEZONE: "Asia/Ho_Chi_Minh",
+  GOOGLE_CLIENT_ID:
+    "409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com",
+  ALLOWED_EMAILS: ["nhanthu0165@gmail.com", "nsth.bvbd@gmail.com"],
+  SESSION_TTL_MS: 12 * 60 * 60 * 1000,
 };
 
 const PROCEDURE_CONFIGS = {
   capcuu: {
-    label: 'Can thiệp cấp cứu',
+    label: "Can thiệp cấp cứu",
     spreadsheetId: CONFIG.ENDO_EMERGENCY_SPREADSHEET_ID,
     sheetName: CONFIG.DATA_SHEET_NAME,
     requiredFields: [
-      'Ngày làm thủ thuật',
-      'Họ và Tên bệnh nhân',
-      'Năm sinh',
-      'Mã số hồ sơ/ Mã bệnh nhân',
-      'Chẩn đoán',
-      'Phương pháp điều trị'
-    ]
+      "Ngày làm thủ thuật",
+      "Họ và Tên bệnh nhân",
+      "Năm sinh",
+      "Mã số hồ sơ/ Mã bệnh nhân",
+      "Chẩn đoán",
+      "Phương pháp điều trị",
+    ],
   },
   ercp: {
-    label: 'ERCP',
+    label: "ERCP",
     spreadsheetId: CONFIG.ERCP_SPREADSHEET_ID,
     sheetName: CONFIG.DATA_SHEET_NAME,
     requiredFields: [
-      'Ngày làm thủ thuật',
-      'Chương trình hay cấp cứu',
-      'Họ và Tên bệnh nhân',
-      'Năm sinh',
-      'Mã số hồ sơ/ Mã bệnh nhân',
-      'Triệu chứng lâm sàng',
-      'Tiền căn',
-      'Bạch cầu',
-      'Bili TP/TT',
-      'Kết quả MSCT/Siêu âm/MRI',
-      'Chẩn đoán',
-      'Phương pháp điều trị'
-    ]
+      "Ngày làm thủ thuật",
+      "Chương trình hay cấp cứu",
+      "Họ và Tên bệnh nhân",
+      "Năm sinh",
+      "Mã số hồ sơ/ Mã bệnh nhân",
+      "Triệu chứng lâm sàng",
+      "Tiền căn",
+      "Bạch cầu",
+      "Bili TP/TT",
+      "Kết quả MSCT/Siêu âm/MRI",
+      "Chẩn đoán",
+      "Phương pháp điều trị",
+    ],
   },
   esd: {
-    label: 'ESD',
+    label: "ESD",
     spreadsheetId: CONFIG.ESD_SPREADSHEET_ID,
     sheetName: CONFIG.DATA_SHEET_NAME,
     filesFolderId: CONFIG.ESD_FILES_FOLDER_ID,
     requiredFields: [
-      'Ngày làm thủ thuật',
-      'Bác sĩ thực hiện',
-      'Họ và Tên bệnh nhân',
-      'Năm sinh',
-      'Mã số hồ sơ/ Mã bệnh nhân',
-      'Tiền căn',
-      'Kết quả nội soi tiêu hoá',
-      'Kết quả MSCT/Siêu âm/MRI',
-      'Chẩn đoán',
-      'Phương pháp điều trị'
-    ]
+      "Ngày làm thủ thuật",
+      "Bác sĩ thực hiện",
+      "Họ và Tên bệnh nhân",
+      "Năm sinh",
+      "Mã số hồ sơ/ Mã bệnh nhân",
+      "Tiền căn",
+      "Kết quả nội soi tiêu hoá",
+      "Kết quả MSCT/Siêu âm/MRI",
+      "Chẩn đoán",
+      "Phương pháp điều trị",
+    ],
   },
   nong: {
-    label: 'Nong nội soi',
+    label: "Nong nội soi",
     spreadsheetId: CONFIG.NONG_SPREADSHEET_ID,
     sheetName: CONFIG.DATA_SHEET_NAME,
     filesFolderId: CONFIG.NONG_FILES_FOLDER_ID,
     requiredFields: [
-      'Ngày làm thủ thuật',
-      'Bác sĩ thực hiện',
-      'Họ và Tên bệnh nhân',
-      'Năm sinh',
-      'Mã số hồ sơ/ Mã bệnh nhân',
-      'Tiền căn',
-      'Kết quả nội soi',
-      'Kết quả MSCT/Siêu âm/MRI',
-      'Chẩn đoán',
-      'Phương pháp điều trị'
-    ]
+      "Ngày làm thủ thuật",
+      "Bác sĩ thực hiện",
+      "Họ và Tên bệnh nhân",
+      "Năm sinh",
+      "Mã số hồ sơ/ Mã bệnh nhân",
+      "Tiền căn",
+      "Kết quả nội soi",
+      "Kết quả MSCT/Siêu âm/MRI",
+      "Chẩn đoán",
+      "Phương pháp điều trị",
+    ],
   },
   eus: {
-    label: 'EUS (Siêu âm nội soi)',
+    label: "EUS (Siêu âm nội soi)",
     spreadsheetId: CONFIG.EUS_SPREADSHEET_ID,
     sheetName: CONFIG.DATA_SHEET_NAME,
     requiredFields: [
-      'Ngày làm thủ thuật',
-      'Bác sĩ thực hiện',
-      'Họ và Tên bệnh nhân',
-      'Năm sinh',
-      'Mã số hồ sơ/ Mã bệnh nhân',
-      'Tiền căn',
-      'Kết quả nội soi',
-      'Kết quả MSCT/Siêu âm/MRI',
-      'Chẩn đoán',
-      'Phương pháp điều trị'
-    ]
-  }
+      "Ngày làm thủ thuật",
+      "Bác sĩ thực hiện",
+      "Họ và Tên bệnh nhân",
+      "Năm sinh",
+      "Mã số hồ sơ/ Mã bệnh nhân",
+      "Tiền căn",
+      "Kết quả nội soi",
+      "Kết quả MSCT/Siêu âm/MRI",
+      "Chẩn đoán",
+      "Phương pháp điều trị",
+    ],
+  },
 };
 
 function doGet(e) {
   try {
-    const params = (e && e.parameter) ? e.parameter : {};
-    const action = (params.action || 'ping').trim();
+    const params = e && e.parameter ? e.parameter : {};
+    const action = (params.action || "ping").trim();
 
-    if (action === 'ping') {
+    if (action === "ping") {
       return jsonResponse({
         ok: true,
-        service: 'khoanoisoitieuhoabd-apps-script',
+        service: "khoanoisoitieuhoabd-apps-script",
         timezone: CONFIG.TIMEZONE,
         authRequired: true,
-        clientIdConfigured: Boolean(getGoogleClientId_())
+        clientIdConfigured: Boolean(getGoogleClientId_()),
       });
     }
 
@@ -138,16 +141,24 @@ function doGet(e) {
       return jsonResponse(auth);
     }
 
-    if (action === 'getShiftData') {
+    if (action === "getShiftData") {
       const shiftDate = params.shiftDate || formatYmd_(new Date());
       return jsonResponse(getShiftData_(shiftDate));
     }
 
-    if (action === 'getSchedule') {
+    if (action === "getSchedule") {
       return jsonResponse(getScheduleData_());
     }
 
-    return jsonResponse({ ok: false, error: 'Unsupported GET action: ' + action });
+    if (action === "getDutySchedule") {
+      const weekMondayYmd = params.weekMondayYmd || "";
+      return jsonResponse(getDutySchedule_(weekMondayYmd));
+    }
+
+    return jsonResponse({
+      ok: false,
+      error: "Unsupported GET action: " + action,
+    });
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message || String(err) });
   }
@@ -156,22 +167,22 @@ function doGet(e) {
 function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
-      return jsonResponse({ ok: false, error: 'Empty request body' });
+      return jsonResponse({ ok: false, error: "Empty request body" });
     }
     const payload = JSON.parse(e.postData.contents);
-    const action = (payload.action || '').trim();
+    const action = (payload.action || "").trim();
 
-    if (action === 'loginWithGoogle') {
+    if (action === "loginWithGoogle") {
       return jsonResponse(loginWithGoogle_(payload.idToken));
     }
 
-    if (action === 'verifySession') {
+    if (action === "verifySession") {
       const auth = requireAuth_(payload.token);
       if (!auth.ok) return jsonResponse(auth);
       return jsonResponse({
         ok: true,
         user: { email: auth.email, name: auth.name || auth.email },
-        expiresAt: auth.exp
+        expiresAt: auth.exp,
       });
     }
 
@@ -180,26 +191,35 @@ function doPost(e) {
       return jsonResponse(auth);
     }
 
-    if (action === 'savePptx') {
-      return jsonResponse(savePptxToDrive_(payload.fileName, payload.base64Data));
+    if (action === "savePptx") {
+      return jsonResponse(
+        savePptxToDrive_(payload.fileName, payload.base64Data),
+      );
     }
 
-    if (action === 'exportErcp') {
+    if (action === "exportErcp") {
       const shiftDate = payload.shiftDate || formatYmd_(new Date());
-      const mode = payload.mode || 'all';
+      const mode = payload.mode || "all";
       return jsonResponse(exportErcpReports_(shiftDate, mode));
     }
 
-    if (action === 'getShiftData') {
+    if (action === "getShiftData") {
       const shiftDate = payload.shiftDate || formatYmd_(new Date());
       return jsonResponse(getShiftData_(shiftDate));
     }
 
-    if (action === 'submitCase') {
+    if (action === "submitCase") {
       return jsonResponse(submitCase_(payload));
     }
 
-    return jsonResponse({ ok: false, error: 'Unsupported POST action: ' + action });
+    if (action === "saveDutySchedule") {
+      return jsonResponse(saveDutySchedule_(payload, auth.email));
+    }
+
+    return jsonResponse({
+      ok: false,
+      error: "Unsupported POST action: " + action,
+    });
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message || String(err) });
   }
@@ -207,9 +227,9 @@ function doPost(e) {
 
 function getScriptProp_(key) {
   try {
-    return PropertiesService.getScriptProperties().getProperty(key) || '';
+    return PropertiesService.getScriptProperties().getProperty(key) || "";
   } catch {
-    return '';
+    return "";
   }
 }
 
@@ -218,35 +238,44 @@ function setScriptProp_(key, val) {
 }
 
 function getGoogleClientId_() {
-  return String(getScriptProp_('GOOGLE_CLIENT_ID') || CONFIG.GOOGLE_CLIENT_ID || '').trim();
+  return String(
+    getScriptProp_("GOOGLE_CLIENT_ID") || CONFIG.GOOGLE_CLIENT_ID || "",
+  ).trim();
 }
 
 function getAllowedEmails_() {
-  const fromProp = getScriptProp_('ALLOWED_EMAILS');
+  const fromProp = getScriptProp_("ALLOWED_EMAILS");
   const list = fromProp
-    ? fromProp.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
-    : (CONFIG.ALLOWED_EMAILS || []).map(s => String(s).trim().toLowerCase()).filter(Boolean);
+    ? fromProp
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+    : (CONFIG.ALLOWED_EMAILS || [])
+        .map((s) => String(s).trim().toLowerCase())
+        .filter(Boolean);
   return list;
 }
 
 function isEmailAllowed_(email) {
-  const normalized = String(email || '').trim().toLowerCase();
+  const normalized = String(email || "")
+    .trim()
+    .toLowerCase();
   if (!normalized) return false;
   return getAllowedEmails_().includes(normalized);
 }
 
 function getSessionSecret_() {
-  let secret = getScriptProp_('AUTH_SESSION_SECRET');
+  let secret = getScriptProp_("AUTH_SESSION_SECRET");
   if (!secret) {
-    secret = Utilities.getUuid() + '-' + Utilities.getUuid();
-    setScriptProp_('AUTH_SESSION_SECRET', secret);
+    secret = Utilities.getUuid() + "-" + Utilities.getUuid();
+    setScriptProp_("AUTH_SESSION_SECRET", secret);
   }
   return secret;
 }
 
 function constantTimeEquals_(a, b) {
-  const sa = String(a || '');
-  const sb = String(b || '');
+  const sa = String(a || "");
+  const sb = String(b || "");
   if (sa.length !== sb.length) return false;
   let diff = 0;
   for (let i = 0; i < sa.length; i++) {
@@ -257,42 +286,76 @@ function constantTimeEquals_(a, b) {
 
 function signSessionPayload_(payloadObj) {
   const payloadB64 = Utilities.base64EncodeWebSafe(JSON.stringify(payloadObj));
-  const sigBytes = Utilities.computeHmacSha256Signature(payloadB64, getSessionSecret_());
+  const sigBytes = Utilities.computeHmacSha256Signature(
+    payloadB64,
+    getSessionSecret_(),
+  );
   const sigB64 = Utilities.base64EncodeWebSafe(sigBytes);
   return `${payloadB64}.${sigB64}`;
 }
 
 function verifySessionToken_(token) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) {
-    return { ok: false, code: 'AUTH_REQUIRED', error: 'Vui lòng đăng nhập để tiếp tục.' };
+  if (!token || typeof token !== "string" || !token.includes(".")) {
+    return {
+      ok: false,
+      code: "AUTH_REQUIRED",
+      error: "Vui lòng đăng nhập để tiếp tục.",
+    };
   }
-  const parts = token.split('.');
+  const parts = token.split(".");
   if (parts.length !== 2) {
-    return { ok: false, code: 'AUTH_REQUIRED', error: 'Phiên đăng nhập không hợp lệ.' };
+    return {
+      ok: false,
+      code: "AUTH_REQUIRED",
+      error: "Phiên đăng nhập không hợp lệ.",
+    };
   }
   const [payloadB64, sigB64] = parts;
   const expectedSig = Utilities.base64EncodeWebSafe(
-    Utilities.computeHmacSha256Signature(payloadB64, getSessionSecret_())
+    Utilities.computeHmacSha256Signature(payloadB64, getSessionSecret_()),
   );
   if (!constantTimeEquals_(sigB64, expectedSig)) {
-    return { ok: false, code: 'AUTH_REQUIRED', error: 'Chữ ký phiên đăng nhập không hợp lệ.' };
+    return {
+      ok: false,
+      code: "AUTH_REQUIRED",
+      error: "Chữ ký phiên đăng nhập không hợp lệ.",
+    };
   }
 
   let payload;
   try {
-    const rawJson = Utilities.newBlob(Utilities.base64DecodeWebSafe(payloadB64)).getDataAsString('UTF-8');
+    const rawJson = Utilities.newBlob(
+      Utilities.base64DecodeWebSafe(payloadB64),
+    ).getDataAsString("UTF-8");
     payload = JSON.parse(rawJson);
   } catch {
-    return { ok: false, code: 'AUTH_REQUIRED', error: 'Dữ liệu phiên đăng nhập bị lỗi.' };
+    return {
+      ok: false,
+      code: "AUTH_REQUIRED",
+      error: "Dữ liệu phiên đăng nhập bị lỗi.",
+    };
   }
 
   if (!payload || !payload.exp || Date.now() > Number(payload.exp)) {
-    return { ok: false, code: 'AUTH_EXPIRED', error: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.' };
+    return {
+      ok: false,
+      code: "AUTH_EXPIRED",
+      error: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
+    };
   }
   if (!isEmailAllowed_(payload.email)) {
-    return { ok: false, code: 'AUTH_FORBIDDEN', error: 'Email không có quyền truy cập hệ thống.' };
+    return {
+      ok: false,
+      code: "AUTH_FORBIDDEN",
+      error: "Email không có quyền truy cập hệ thống.",
+    };
   }
-  return { ok: true, email: payload.email, name: payload.name || payload.email, exp: payload.exp };
+  return {
+    ok: true,
+    email: payload.email,
+    name: payload.name || payload.email,
+    exp: payload.exp,
+  };
 }
 
 function requireAuth_(token) {
@@ -300,95 +363,134 @@ function requireAuth_(token) {
 }
 
 function loginWithGoogle_(idToken) {
-  if (!idToken || typeof idToken !== 'string') {
-    return { ok: false, code: 'AUTH_REQUIRED', error: 'Thiếu mã xác thực Google ID Token.' };
+  if (!idToken || typeof idToken !== "string") {
+    return {
+      ok: false,
+      code: "AUTH_REQUIRED",
+      error: "Thiếu mã xác thực Google ID Token.",
+    };
   }
 
   const expectedClientId = getGoogleClientId_();
   if (!expectedClientId) {
     return {
       ok: false,
-      code: 'AUTH_MISCONFIGURED',
-      error: 'Apps Script chưa cấu hình GOOGLE_CLIENT_ID trong ScriptProperties hoặc CONFIG.'
+      code: "AUTH_MISCONFIGURED",
+      error:
+        "Apps Script chưa cấu hình GOOGLE_CLIENT_ID trong ScriptProperties hoặc CONFIG.",
     };
   }
 
   const res = UrlFetchApp.fetch(
-    'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken),
-    { muteHttpExceptions: true }
+    "https://oauth2.googleapis.com/tokeninfo?id_token=" +
+      encodeURIComponent(idToken),
+    { muteHttpExceptions: true },
   );
   if (res.getResponseCode() !== 200) {
-    return { ok: false, code: 'AUTH_INVALID', error: 'Xác thực Google thất bại hoặc token đã hết hạn.' };
+    return {
+      ok: false,
+      code: "AUTH_INVALID",
+      error: "Xác thực Google thất bại hoặc token đã hết hạn.",
+    };
   }
 
-  const info = JSON.parse(res.getContentText() || '{}');
-  const validIss = info.iss === 'https://accounts.google.com' || info.iss === 'accounts.google.com';
+  const info = JSON.parse(res.getContentText() || "{}");
+  const validIss =
+    info.iss === "https://accounts.google.com" ||
+    info.iss === "accounts.google.com";
   if (!validIss) {
-    return { ok: false, code: 'AUTH_INVALID', error: 'Nguồn phát hành token Google không hợp lệ.' };
+    return {
+      ok: false,
+      code: "AUTH_INVALID",
+      error: "Nguồn phát hành token Google không hợp lệ.",
+    };
   }
-  if (String(info.aud || '').trim() !== expectedClientId) {
-    return { ok: false, code: 'AUTH_INVALID', error: 'Client ID của Google Token không khớp cấu hình.' };
+  if (String(info.aud || "").trim() !== expectedClientId) {
+    return {
+      ok: false,
+      code: "AUTH_INVALID",
+      error: "Client ID của Google Token không khớp cấu hình.",
+    };
   }
-  if (!(info.email_verified === true || info.email_verified === 'true')) {
-    return { ok: false, code: 'AUTH_INVALID', error: 'Email Google chưa được xác minh.' };
+  if (!(info.email_verified === true || info.email_verified === "true")) {
+    return {
+      ok: false,
+      code: "AUTH_INVALID",
+      error: "Email Google chưa được xác minh.",
+    };
   }
   if (Number(info.exp || 0) * 1000 <= Date.now()) {
-    return { ok: false, code: 'AUTH_EXPIRED', error: 'Token đăng nhập Google đã hết hạn.' };
+    return {
+      ok: false,
+      code: "AUTH_EXPIRED",
+      error: "Token đăng nhập Google đã hết hạn.",
+    };
   }
 
-  const email = String(info.email || '').trim().toLowerCase();
+  const email = String(info.email || "")
+    .trim()
+    .toLowerCase();
   if (!isEmailAllowed_(email)) {
     return {
       ok: false,
-      code: 'AUTH_FORBIDDEN',
-      error: `Tài khoản ${email} chưa được cấp quyền truy cập cổng thông tin khoa.`
+      code: "AUTH_FORBIDDEN",
+      error: `Tài khoản ${email} chưa được cấp quyền truy cập cổng thông tin khoa.`,
     };
   }
 
   const now = Date.now();
   const expiresAt = now + (CONFIG.SESSION_TTL_MS || 12 * 60 * 60 * 1000);
   const name = String(info.name || email);
-  const sessionToken = signSessionPayload_({ email, name, iat: now, exp: expiresAt });
+  const sessionToken = signSessionPayload_({
+    email,
+    name,
+    iat: now,
+    exp: expiresAt,
+  });
 
   return {
     ok: true,
     sessionToken,
     expiresAt,
-    user: { email, name, picture: info.picture || '' }
+    user: { email, name, picture: info.picture || "" },
   };
 }
 
 function jsonResponse(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
+    ContentService.MimeType.JSON,
+  );
 }
 
 /**
  * Chuẩn hóa chuỗi ngày (YYYY-MM-DD hoặc dd/MM/yyyy) về mốc tua trực 07:00 D -> 07:00 D+1 (+07:00)
  */
 function buildShiftWindow_(dateInput) {
-  const s = (dateInput || '').toString().trim();
+  const s = (dateInput || "").toString().trim();
   let y, m, d;
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
-    const parts = s.split('-');
-    y = parts[0]; m = parts[1]; d = parts[2];
+    const parts = s.split("-");
+    y = parts[0];
+    m = parts[1];
+    d = parts[2];
   } else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s)) {
-    const parts = s.split('/');
-    d = parts[0].padStart(2, '0');
-    m = parts[1].padStart(2, '0');
+    const parts = s.split("/");
+    d = parts[0].padStart(2, "0");
+    m = parts[1].padStart(2, "0");
     y = parts[2];
   } else {
-    const today = formatYmd_(new Date()).split('-');
-    y = today[0]; m = today[1]; d = today[2];
+    const today = formatYmd_(new Date()).split("-");
+    y = today[0];
+    m = today[1];
+    d = today[2];
   }
 
   const start = new Date(`${y}-${m}-${d}T07:00:00+07:00`);
   const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
 
-  const startDmy = Utilities.formatDate(start, CONFIG.TIMEZONE, 'dd/MM/yyyy');
-  const endDmy = Utilities.formatDate(end, CONFIG.TIMEZONE, 'dd/MM/yyyy');
-  const startDash = Utilities.formatDate(start, CONFIG.TIMEZONE, 'dd-MM-yyyy');
+  const startDmy = Utilities.formatDate(start, CONFIG.TIMEZONE, "dd/MM/yyyy");
+  const endDmy = Utilities.formatDate(end, CONFIG.TIMEZONE, "dd/MM/yyyy");
+  const startDash = Utilities.formatDate(start, CONFIG.TIMEZONE, "dd-MM-yyyy");
 
   return {
     ymd: `${y}-${m}-${d}`,
@@ -398,28 +500,30 @@ function buildShiftWindow_(dateInput) {
     endDmy,
     startDash,
     shiftRangePpt: `07H ${startDmy} - 07H ${endDmy}`,
-    shiftRangeDoc: `07h ${startDmy} - 07h ${endDmy}`
+    shiftRangeDoc: `07h ${startDmy} - 07h ${endDmy}`,
   };
 }
 
 function formatYmd_(date) {
-  return Utilities.formatDate(date, CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  return Utilities.formatDate(date, CONFIG.TIMEZONE, "yyyy-MM-dd");
 }
 
 function parseDateValue_(val) {
   if (val instanceof Date && !isNaN(val.getTime())) return val;
-  if (typeof val === 'string') {
+  if (typeof val === "string") {
     const s = val.trim();
     if (!s) return null;
     // dd/MM/yyyy HH:mm:ss hoặc dd/MM/yyyy
-    const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+    const m = s.match(
+      /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/,
+    );
     if (m) {
-      const dd = m[1].padStart(2, '0');
-      const mm = m[2].padStart(2, '0');
+      const dd = m[1].padStart(2, "0");
+      const mm = m[2].padStart(2, "0");
       const yyyy = m[3];
-      const hh = (m[4] || '00').padStart(2, '0');
-      const mi = (m[5] || '00').padStart(2, '0');
-      const ss = (m[6] || '00').padStart(2, '0');
+      const hh = (m[4] || "00").padStart(2, "0");
+      const mi = (m[5] || "00").padStart(2, "0");
+      const ss = (m[6] || "00").padStart(2, "0");
       return new Date(`${yyyy}-${mm}-${dd}T${hh}:${mi}:${ss}+07:00`);
     }
     const parsed = new Date(s);
@@ -430,7 +534,7 @@ function parseDateValue_(val) {
 
 function findColumnIndex_(headers, keywords) {
   for (let i = 0; i < headers.length; i++) {
-    const h = (headers[i] || '').toString().trim().toLowerCase();
+    const h = (headers[i] || "").toString().trim().toLowerCase();
     for (let k = 0; k < keywords.length; k++) {
       if (h.includes(keywords[k])) return i;
     }
@@ -440,42 +544,63 @@ function findColumnIndex_(headers, keywords) {
 
 function mapColumns_(headers) {
   return {
-    timestamp: findColumnIndex_(headers, ['dấu thời gian', 'timestamp']),
-    ngay: findColumnIndex_(headers, ['ngày làm thủ thuật', 'ngày']),
-    loai: findColumnIndex_(headers, ['chương trình hay cấp cứu', 'phân loại', 'loại ca']),
-    ten: findColumnIndex_(headers, ['họ và tên', 'tên bệnh nhân', 'họ tên']),
-    namsinh: findColumnIndex_(headers, ['năm sinh']),
-    tuoi: findColumnIndex_(headers, ['tuổi']),
-    mahs: findColumnIndex_(headers, ['mã số hồ sơ', 'mã hồ sơ', 'mã bn', 'mã số']),
-    lamsang: findColumnIndex_(headers, ['triệu chứng', 'lâm sàng']),
-    tiencan: findColumnIndex_(headers, ['tiền căn']),
-    wbc: findColumnIndex_(headers, ['bạch cầu', 'wbc']),
-    bili: findColumnIndex_(headers, ['bili', 'bilirubin']),
-    clskhac: findColumnIndex_(headers, ['kết quả khác', 'xét nghiệm khác']),
-    hinhanh: findColumnIndex_(headers, ['msct', 'siêu âm', 'mri', 'hình ảnh']),
-    chandoan: findColumnIndex_(headers, ['chẩn đoán']),
-    dieutri: findColumnIndex_(headers, ['phương pháp', 'điều trị', 'can thiệp']),
-    bacsi: findColumnIndex_(headers, ['bác sĩ', 'bs thực hiện', 'người thực hiện'])
+    timestamp: findColumnIndex_(headers, ["dấu thời gian", "timestamp"]),
+    ngay: findColumnIndex_(headers, ["ngày làm thủ thuật", "ngày"]),
+    loai: findColumnIndex_(headers, [
+      "chương trình hay cấp cứu",
+      "phân loại",
+      "loại ca",
+    ]),
+    ten: findColumnIndex_(headers, ["họ và tên", "tên bệnh nhân", "họ tên"]),
+    namsinh: findColumnIndex_(headers, ["năm sinh"]),
+    tuoi: findColumnIndex_(headers, ["tuổi"]),
+    mahs: findColumnIndex_(headers, [
+      "mã số hồ sơ",
+      "mã hồ sơ",
+      "mã bn",
+      "mã số",
+    ]),
+    lamsang: findColumnIndex_(headers, ["triệu chứng", "lâm sàng"]),
+    tiencan: findColumnIndex_(headers, ["tiền căn"]),
+    wbc: findColumnIndex_(headers, ["bạch cầu", "wbc"]),
+    bili: findColumnIndex_(headers, ["bili", "bilirubin"]),
+    clskhac: findColumnIndex_(headers, ["kết quả khác", "xét nghiệm khác"]),
+    hinhanh: findColumnIndex_(headers, ["msct", "siêu âm", "mri", "hình ảnh"]),
+    chandoan: findColumnIndex_(headers, ["chẩn đoán"]),
+    dieutri: findColumnIndex_(headers, [
+      "phương pháp",
+      "điều trị",
+      "can thiệp",
+    ]),
+    bacsi: findColumnIndex_(headers, [
+      "bác sĩ",
+      "bs thực hiện",
+      "người thực hiện",
+    ]),
   };
 }
 
 function cellText_(row, idx, fallback) {
-  if (idx === -1 || idx >= row.length) return fallback || '';
+  if (idx === -1 || idx >= row.length) return fallback || "";
   const v = row[idx];
-  if (v === null || v === undefined) return fallback || '';
-  if (v instanceof Date) return Utilities.formatDate(v, CONFIG.TIMEZONE, 'dd/MM/yyyy');
+  if (v === null || v === undefined) return fallback || "";
+  if (v instanceof Date)
+    return Utilities.formatDate(v, CONFIG.TIMEZONE, "dd/MM/yyyy");
   const s = v.toString().trim();
-  return s || (fallback || '');
+  return s || fallback || "";
 }
 
 function computeAge_(namSinhStr, tuoiStr) {
   if (tuoiStr) return tuoiStr;
   const yr = parseInt(namSinhStr, 10);
   if (!isNaN(yr) && yr > 1900 && yr <= 2100) {
-    const curYear = parseInt(Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy'), 10);
+    const curYear = parseInt(
+      Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy"),
+      10,
+    );
     return String(curYear - yr);
   }
-  return '';
+  return "";
 }
 
 function readSheetRows_(spreadsheetId) {
@@ -485,27 +610,32 @@ function readSheetRows_(spreadsheetId) {
   if (!values || values.length < 2) return { col: {}, rows: [] };
   return {
     col: mapColumns_(values[0]),
-    rows: values.slice(1)
+    rows: values.slice(1),
   };
 }
 
 function isInShiftWindow_(row, col, win) {
   const ts = col.timestamp !== -1 ? parseDateValue_(row[col.timestamp]) : null;
   if (ts) {
-    return ts.getTime() >= win.start.getTime() && ts.getTime() < win.end.getTime();
+    return (
+      ts.getTime() >= win.start.getTime() && ts.getTime() < win.end.getTime()
+    );
   }
   // Fallback nếu không có Timestamp: kiểm tra cột Ngày làm thủ thuật trùng ngày bắt đầu tua
   const procDate = col.ngay !== -1 ? parseDateValue_(row[col.ngay]) : null;
   if (procDate) {
-    return Utilities.formatDate(procDate, CONFIG.TIMEZONE, 'dd/MM/yyyy') === win.startDmy;
+    return (
+      Utilities.formatDate(procDate, CONFIG.TIMEZONE, "dd/MM/yyyy") ===
+      win.startDmy
+    );
   }
   return false;
 }
 
 function formatTimeHmDm_(row, col) {
   const ts = col.timestamp !== -1 ? parseDateValue_(row[col.timestamp]) : null;
-  if (!ts) return '';
-  return Utilities.formatDate(ts, CONFIG.TIMEZONE, 'HH:mm dd/MM');
+  if (!ts) return "";
+  return Utilities.formatDate(ts, CONFIG.TIMEZONE, "HH:mm dd/MM");
 }
 
 function getShiftData_(shiftDateInput) {
@@ -517,17 +647,17 @@ function getShiftData_(shiftDateInput) {
   const doctorSet = {};
   const ercpDoctors = [];
 
-  ercpData.rows.forEach(row => {
-    const ten = cellText_(row, ercpData.col.ten, '');
+  ercpData.rows.forEach((row) => {
+    const ten = cellText_(row, ercpData.col.ten, "");
     if (!ten) return;
     if (!isInShiftWindow_(row, ercpData.col, win)) return;
 
-    const loai = cellText_(row, ercpData.col.loai, '').toLowerCase();
-    if (!loai.includes('cấp cứu')) return;
+    const loai = cellText_(row, ercpData.col.loai, "").toLowerCase();
+    if (!loai.includes("cấp cứu")) return;
 
-    const namsinh = cellText_(row, ercpData.col.namsinh, '');
-    const tuoi = computeAge_(namsinh, cellText_(row, ercpData.col.tuoi, ''));
-    const bacsi = cellText_(row, ercpData.col.bacsi, '');
+    const namsinh = cellText_(row, ercpData.col.namsinh, "");
+    const tuoi = computeAge_(namsinh, cellText_(row, ercpData.col.tuoi, ""));
+    const bacsi = cellText_(row, ercpData.col.bacsi, "");
     if (bacsi && !doctorSet[bacsi]) {
       doctorSet[bacsi] = true;
       ercpDoctors.push(bacsi);
@@ -538,16 +668,16 @@ function getShiftData_(shiftDateInput) {
       ten: ten.toUpperCase(),
       namsinh,
       tuoi,
-      mahs: cellText_(row, ercpData.col.mahs, ''),
-      lamsang: cellText_(row, ercpData.col.lamsang, 'Không ghi nhận'),
-      tiencan: cellText_(row, ercpData.col.tiencan, 'Chưa ghi nhận'),
-      wbc: cellText_(row, ercpData.col.wbc, 'Chưa có'),
-      bili: cellText_(row, ercpData.col.bili, 'Chưa có'),
-      clskhac: cellText_(row, ercpData.col.clskhac, ''),
-      hinhanh: cellText_(row, ercpData.col.hinhanh, 'Chưa có'),
-      chandoan: cellText_(row, ercpData.col.chandoan, ''),
-      dieutri: cellText_(row, ercpData.col.dieutri, ''),
-      bacsi
+      mahs: cellText_(row, ercpData.col.mahs, ""),
+      lamsang: cellText_(row, ercpData.col.lamsang, "Không ghi nhận"),
+      tiencan: cellText_(row, ercpData.col.tiencan, "Chưa ghi nhận"),
+      wbc: cellText_(row, ercpData.col.wbc, "Chưa có"),
+      bili: cellText_(row, ercpData.col.bili, "Chưa có"),
+      clskhac: cellText_(row, ercpData.col.clskhac, ""),
+      hinhanh: cellText_(row, ercpData.col.hinhanh, "Chưa có"),
+      chandoan: cellText_(row, ercpData.col.chandoan, ""),
+      dieutri: cellText_(row, ercpData.col.dieutri, ""),
+      bacsi,
     });
   });
 
@@ -555,19 +685,19 @@ function getShiftData_(shiftDateInput) {
   const endoData = readSheetRows_(CONFIG.ENDO_EMERGENCY_SPREADSHEET_ID);
   const endoEmergency = [];
 
-  endoData.rows.forEach(row => {
-    const ten = cellText_(row, endoData.col.ten, '');
+  endoData.rows.forEach((row) => {
+    const ten = cellText_(row, endoData.col.ten, "");
     if (!ten) return;
     if (!isInShiftWindow_(row, endoData.col, win)) return;
 
     endoEmergency.push({
       thoiGian: formatTimeHmDm_(row, endoData.col),
       ten: ten.toUpperCase(),
-      mahs: cellText_(row, endoData.col.mahs, ''),
-      namsinh: cellText_(row, endoData.col.namsinh, ''),
-      chandoan: cellText_(row, endoData.col.chandoan, ''),
-      dieutri: cellText_(row, endoData.col.dieutri, ''),
-      bacsi: cellText_(row, endoData.col.bacsi, '')
+      mahs: cellText_(row, endoData.col.mahs, ""),
+      namsinh: cellText_(row, endoData.col.namsinh, ""),
+      chandoan: cellText_(row, endoData.col.chandoan, ""),
+      dieutri: cellText_(row, endoData.col.dieutri, ""),
+      bacsi: cellText_(row, endoData.col.bacsi, ""),
     });
   });
 
@@ -577,29 +707,33 @@ function getShiftData_(shiftDateInput) {
     shiftDateYmd: win.ymd,
     shiftRangePpt: win.shiftRangePpt,
     shiftRangeDoc: win.shiftRangeDoc,
-    suggestedDoctor: ercpDoctors.join(', '),
+    suggestedDoctor: ercpDoctors.join(", "),
     ercpEmergency,
-    endoEmergency
+    endoEmergency,
   };
 }
 
 function getOrCreatePptxSubfolder_() {
   const rootFolder = DriveApp.getFolderById(CONFIG.PROJECT_ROOT_FOLDER_ID);
   const existing = rootFolder.getFoldersByName(CONFIG.PPTX_SUBFOLDER_NAME);
-  return existing.hasNext() ? existing.next() : rootFolder.createFolder(CONFIG.PPTX_SUBFOLDER_NAME);
+  return existing.hasNext()
+    ? existing.next()
+    : rootFolder.createFolder(CONFIG.PPTX_SUBFOLDER_NAME);
 }
 
 function savePptxToDrive_(fileName, base64Data) {
   if (!base64Data) {
-    return { ok: false, error: 'Thiếu dữ liệu file PPTX' };
+    return { ok: false, error: "Thiếu dữ liệu file PPTX" };
   }
-  const safeName = (fileName || ('Bao-cao-truc-' + formatYmd_(new Date()) + '.pptx')).replace(/[\\/:*?"<>|]/g, '-');
+  const safeName = (
+    fileName || "Bao-cao-truc-" + formatYmd_(new Date()) + ".pptx"
+  ).replace(/[\\/:*?"<>|]/g, "-");
   const folder = getOrCreatePptxSubfolder_();
   const bytes = Utilities.base64Decode(base64Data);
   const blob = Utilities.newBlob(
     bytes,
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    safeName
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    safeName,
   );
   const file = folder.createFile(blob);
 
@@ -609,7 +743,7 @@ function savePptxToDrive_(fileName, base64Data) {
     fileName: file.getName(),
     fileUrl: file.getUrl(),
     folderName: folder.getName(),
-    folderUrl: folder.getUrl()
+    folderUrl: folder.getUrl(),
   };
 }
 
@@ -624,28 +758,28 @@ function exportErcpReports_(shiftDateInput, mode) {
   const capCuuList = [];
   const chuongTrinhList = [];
 
-  ercpData.rows.forEach(row => {
-    const ten = cellText_(row, col.ten, '');
+  ercpData.rows.forEach((row) => {
+    const ten = cellText_(row, col.ten, "");
     if (!ten) return;
 
-    const loai = cellText_(row, col.loai, '').toLowerCase();
-    const isEmergency = loai.includes('cấp cứu');
+    const loai = cellText_(row, col.loai, "").toLowerCase();
+    const isEmergency = loai.includes("cấp cứu");
 
-    const namsinh = cellText_(row, col.namsinh, '');
+    const namsinh = cellText_(row, col.namsinh, "");
     const caInfo = {
       thoiGian: formatTimeHmDm_(row, col),
       ten: ten.toUpperCase(),
       namsinh,
-      tuoi: computeAge_(namsinh, cellText_(row, col.tuoi, '')),
-      mahs: cellText_(row, col.mahs, ''),
-      lamsang: cellText_(row, col.lamsang, 'Không ghi nhận'),
-      tiencan: cellText_(row, col.tiencan, 'Chưa ghi nhận'),
-      wbc: cellText_(row, col.wbc, 'Chưa có'),
-      bili: cellText_(row, col.bili, 'Chưa có'),
-      clskhac: cellText_(row, col.clskhac, ''),
-      hinhanh: cellText_(row, col.hinhanh, 'Chưa có'),
-      chandoan: cellText_(row, col.chandoan, ''),
-      dieutri: cellText_(row, col.dieutri, '')
+      tuoi: computeAge_(namsinh, cellText_(row, col.tuoi, "")),
+      mahs: cellText_(row, col.mahs, ""),
+      lamsang: cellText_(row, col.lamsang, "Không ghi nhận"),
+      tiencan: cellText_(row, col.tiencan, "Chưa ghi nhận"),
+      wbc: cellText_(row, col.wbc, "Chưa có"),
+      bili: cellText_(row, col.bili, "Chưa có"),
+      clskhac: cellText_(row, col.clskhac, ""),
+      hinhanh: cellText_(row, col.hinhanh, "Chưa có"),
+      chandoan: cellText_(row, col.chandoan, ""),
+      dieutri: cellText_(row, col.dieutri, ""),
     };
 
     if (isEmergency) {
@@ -654,7 +788,9 @@ function exportErcpReports_(shiftDateInput, mode) {
       }
     } else {
       const procDate = col.ngay !== -1 ? parseDateValue_(row[col.ngay]) : null;
-      const strNgay = procDate ? Utilities.formatDate(procDate, CONFIG.TIMEZONE, 'dd/MM/yyyy') : cellText_(row, col.ngay, '');
+      const strNgay = procDate
+        ? Utilities.formatDate(procDate, CONFIG.TIMEZONE, "dd/MM/yyyy")
+        : cellText_(row, col.ngay, "");
       if (strNgay === win.startDmy) {
         chuongTrinhList.push(caInfo);
       }
@@ -664,29 +800,46 @@ function exportErcpReports_(shiftDateInput, mode) {
   const folder = DriveApp.getFolderById(CONFIG.ERCP_DOCS_FOLDER_ID);
   const createdFiles = [];
 
-  if ((mode === 'all' || mode === 'capcuu') && capCuuList.length > 0) {
+  if ((mode === "all" || mode === "capcuu") && capCuuList.length > 0) {
     const docTitle = `${win.startDash} - ERCP CẤP CỨU (TUA TRỰC)`;
-    const doc = createErcpDoc_(docTitle, 'ERCP CẤP CỨU', `TUA TRỰC: ${win.shiftRangeDoc}`, capCuuList, folder, true);
+    const doc = createErcpDoc_(
+      docTitle,
+      "ERCP CẤP CỨU",
+      `TUA TRỰC: ${win.shiftRangeDoc}`,
+      capCuuList,
+      folder,
+      true,
+    );
     createdFiles.push({
       title: docTitle,
-      type: 'Cấp cứu (tua trực)',
+      type: "Cấp cứu (tua trực)",
       count: capCuuList.length,
       docId: doc.getId(),
       docUrl: doc.getUrl(),
-      docxDownloadUrl: `https://docs.google.com/document/d/${doc.getId()}/export?format=docx`
+      docxDownloadUrl: `https://docs.google.com/document/d/${doc.getId()}/export?format=docx`,
     });
   }
 
-  if ((mode === 'all' || mode === 'chuongtrinh') && chuongTrinhList.length > 0) {
+  if (
+    (mode === "all" || mode === "chuongtrinh") &&
+    chuongTrinhList.length > 0
+  ) {
     const docTitle = `${win.startDash} - ERCP CHƯƠNG TRÌNH`;
-    const doc = createErcpDoc_(docTitle, 'ERCP CHƯƠNG TRÌNH', `NGÀY ${win.startDmy}`, chuongTrinhList, folder, false);
+    const doc = createErcpDoc_(
+      docTitle,
+      "ERCP CHƯƠNG TRÌNH",
+      `NGÀY ${win.startDmy}`,
+      chuongTrinhList,
+      folder,
+      false,
+    );
     createdFiles.push({
       title: docTitle,
-      type: 'Chương trình',
+      type: "Chương trình",
       count: chuongTrinhList.length,
       docId: doc.getId(),
       docUrl: doc.getUrl(),
-      docxDownloadUrl: `https://docs.google.com/document/d/${doc.getId()}/export?format=docx`
+      docxDownloadUrl: `https://docs.google.com/document/d/${doc.getId()}/export?format=docx`,
     });
   }
 
@@ -695,11 +848,18 @@ function exportErcpReports_(shiftDateInput, mode) {
     shiftDate: win.startDmy,
     shiftRangeDoc: win.shiftRangeDoc,
     folderUrl: folder.getUrl(),
-    files: createdFiles
+    files: createdFiles,
   };
 }
 
-function createErcpDoc_(docTitle, headerTitle, subTitle, danhSachCa, folder, includeTimestamp) {
+function createErcpDoc_(
+  docTitle,
+  headerTitle,
+  subTitle,
+  danhSachCa,
+  folder,
+  includeTimestamp,
+) {
   const doc = DocumentApp.create(docTitle);
   const body = doc.getBody();
 
@@ -707,39 +867,42 @@ function createErcpDoc_(docTitle, headerTitle, subTitle, danhSachCa, folder, inc
   pTitle.setFontSize(16);
   pTitle.setBold(true);
   pTitle.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  pTitle.setFontFamily('Arial');
+  pTitle.setFontFamily("Arial");
 
   const pSub = body.appendParagraph(subTitle);
   pSub.setFontSize(12);
   pSub.setBold(true);
   pSub.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  pSub.setFontFamily('Arial');
-  body.appendParagraph('');
+  pSub.setFontFamily("Arial");
+  body.appendParagraph("");
 
   danhSachCa.forEach((ca, idx) => {
-    const timeSuffix = (includeTimestamp && ca.thoiGian) ? `   [Lúc ${ca.thoiGian}]` : '';
+    const timeSuffix =
+      includeTimestamp && ca.thoiGian ? `   [Lúc ${ca.thoiGian}]` : "";
     const pHeader = body.appendParagraph(
-      `${idx + 1}. ${ca.ten}    ${ca.namsinh} (${ca.tuoi} tuổi) - Mã HS: ${ca.mahs}${timeSuffix}`
+      `${idx + 1}. ${ca.ten}    ${ca.namsinh} (${ca.tuoi} tuổi) - Mã HS: ${ca.mahs}${timeSuffix}`,
     );
     pHeader.setFontSize(11);
     pHeader.editAsText().setBold(true);
 
-    appendLabeledLine_(body, '   Triệu chứng lâm sàng: ', ca.lamsang);
-    appendLabeledLine_(body, '   Tiền căn: ', ca.tiencan);
+    appendLabeledLine_(body, "   Triệu chứng lâm sàng: ", ca.lamsang);
+    appendLabeledLine_(body, "   Tiền căn: ", ca.tiencan);
 
-    const pCls = body.appendParagraph('   Cận lâm sàng:');
+    const pCls = body.appendParagraph("   Cận lâm sàng:");
     pCls.editAsText().setBold(true);
-    appendLabeledLine_(body, '      - WBC: ', ca.wbc);
-    appendLabeledLine_(body, '      - Bilirubin TP/TT: ', ca.bili);
+    appendLabeledLine_(body, "      - WBC: ", ca.wbc);
+    appendLabeledLine_(body, "      - Bilirubin TP/TT: ", ca.bili);
     if (ca.clskhac) {
-      appendLabeledLine_(body, '      - Kết quả khác: ', ca.clskhac);
+      appendLabeledLine_(body, "      - Kết quả khác: ", ca.clskhac);
     }
-    appendLabeledLine_(body, '      - MSCT / Siêu âm: ', ca.hinhanh);
+    appendLabeledLine_(body, "      - MSCT / Siêu âm: ", ca.hinhanh);
 
-    appendLabeledLine_(body, '   Chẩn đoán: ', ca.chandoan);
-    appendLabeledLine_(body, '   Phương pháp điều trị: ', ca.dieutri);
+    appendLabeledLine_(body, "   Chẩn đoán: ", ca.chandoan);
+    appendLabeledLine_(body, "   Phương pháp điều trị: ", ca.dieutri);
 
-    const pDiv = body.appendParagraph('--------------------------------------------------------------------------------');
+    const pDiv = body.appendParagraph(
+      "--------------------------------------------------------------------------------",
+    );
     pDiv.editAsText().setBold(false);
   });
 
@@ -760,7 +923,8 @@ function appendLabeledLine_(body, label, value) {
  */
 function getScheduleData_() {
   const ss = SpreadsheetApp.openById(CONFIG.SCHEDULE_SPREADSHEET_ID);
-  const sheet = ss.getSheetByName(CONFIG.SCHEDULE_SHEET_NAME) || ss.getSheets()[0];
+  const sheet =
+    ss.getSheetByName(CONFIG.SCHEDULE_SHEET_NAME) || ss.getSheets()[0];
   const values = sheet.getDataRange().getValues();
   if (!values || values.length < 2) {
     return { ok: true, items: [] };
@@ -768,34 +932,37 @@ function getScheduleData_() {
 
   const headers = values[0];
   const col = {
-    ngayHen: findColumnIndex_(headers, ['ngày hẹn', 'ngày']),
-    ten: findColumnIndex_(headers, ['họ và tên', 'tên bệnh nhân', 'họ tên']),
-    namsinh: findColumnIndex_(headers, ['năm sinh']),
-    mahs: findColumnIndex_(headers, ['mã số hồ sơ', 'mã hồ sơ', 'mã số']),
-    khoa: findColumnIndex_(headers, ['khoa']),
-    phuongPhap: findColumnIndex_(headers, ['phương pháp']),
-    bacSi: findColumnIndex_(headers, ['bác sĩ', 'bs thực hiện'])
+    ngayHen: findColumnIndex_(headers, ["ngày hẹn", "ngày"]),
+    ten: findColumnIndex_(headers, ["họ và tên", "tên bệnh nhân", "họ tên"]),
+    namsinh: findColumnIndex_(headers, ["năm sinh"]),
+    mahs: findColumnIndex_(headers, ["mã số hồ sơ", "mã hồ sơ", "mã số"]),
+    khoa: findColumnIndex_(headers, ["khoa"]),
+    phuongPhap: findColumnIndex_(headers, ["phương pháp"]),
+    bacSi: findColumnIndex_(headers, ["bác sĩ", "bs thực hiện"]),
   };
 
   const items = [];
   for (let i = 1; i < values.length; i++) {
     const row = values[i];
-    const ten = cellText_(row, col.ten, '');
+    const ten = cellText_(row, col.ten, "");
     if (!ten) continue;
 
-    const rawDate = col.ngayHen !== -1 ? parseDateValue_(row[col.ngayHen]) : null;
-    const ngayYmd = rawDate ? Utilities.formatDate(rawDate, CONFIG.TIMEZONE, 'yyyy-MM-dd') : '';
+    const rawDate =
+      col.ngayHen !== -1 ? parseDateValue_(row[col.ngayHen]) : null;
+    const ngayYmd = rawDate
+      ? Utilities.formatDate(rawDate, CONFIG.TIMEZONE, "yyyy-MM-dd")
+      : "";
     if (!ngayYmd) continue;
 
     items.push({
       ngayYmd,
-      ngayDmy: Utilities.formatDate(rawDate, CONFIG.TIMEZONE, 'dd/MM/yyyy'),
+      ngayDmy: Utilities.formatDate(rawDate, CONFIG.TIMEZONE, "dd/MM/yyyy"),
       ten: ten.toUpperCase(),
-      namsinh: cellText_(row, col.namsinh, '').replace(/\.0$/, ''),
-      mahs: cellText_(row, col.mahs, '').replace(/\.0$/, ''),
-      khoa: cellText_(row, col.khoa, ''),
-      phuongPhap: cellText_(row, col.phuongPhap, ''),
-      bacSi: cellText_(row, col.bacSi, '')
+      namsinh: cellText_(row, col.namsinh, "").replace(/\.0$/, ""),
+      mahs: cellText_(row, col.mahs, "").replace(/\.0$/, ""),
+      khoa: cellText_(row, col.khoa, ""),
+      phuongPhap: cellText_(row, col.phuongPhap, ""),
+      bacSi: cellText_(row, col.bacSi, ""),
     });
   }
 
@@ -803,7 +970,9 @@ function getScheduleData_() {
 }
 
 function normalizeHeaderKey_(headerText) {
-  return String(headerText || '').trim().toLowerCase();
+  return String(headerText || "")
+    .trim()
+    .toLowerCase();
 }
 
 function buildHeaderIndexMap_(headers) {
@@ -819,7 +988,7 @@ function buildHeaderIndexMap_(headers) {
 
 function colIndexToLetter_(colIndex) {
   let col = colIndex;
-  let letter = '';
+  let letter = "";
   while (col > 0) {
     const rem = (col - 1) % 26;
     letter = String.fromCharCode(65 + rem) + letter;
@@ -833,18 +1002,18 @@ function findLastDataRow_(sheet, headerMap) {
   if (maxRow <= 1) return 1;
 
   const anchorCols = [
-    headerMap['dấu thời gian'],
-    headerMap['họ và tên bệnh nhân'],
-    headerMap['ngày làm thủ thuật'],
-    headerMap['mã số hồ sơ/ mã bệnh nhân']
+    headerMap["dấu thời gian"],
+    headerMap["họ và tên bệnh nhân"],
+    headerMap["ngày làm thủ thuật"],
+    headerMap["mã số hồ sơ/ mã bệnh nhân"],
   ].filter(Boolean);
 
   const values = sheet.getDataRange().getValues();
   for (let r = values.length - 1; r >= 1; r--) {
     const row = values[r];
     const hasAnchorData = anchorCols.length
-      ? anchorCols.some(colIdx => String(row[colIdx - 1] || '').trim() !== '')
-      : row.some(cell => String(cell || '').trim() !== '');
+      ? anchorCols.some((colIdx) => String(row[colIdx - 1] || "").trim() !== "")
+      : row.some((cell) => String(cell || "").trim() !== "");
     if (hasAnchorData) {
       return r + 1;
     }
@@ -862,36 +1031,40 @@ function parseSheetDateOnly_(val) {
 }
 
 function saveCaseAttachments_(folderId, attachments, dateYmd, mahs) {
-  if (!folderId || !Array.isArray(attachments) || !attachments.length) return [];
+  if (!folderId || !Array.isArray(attachments) || !attachments.length)
+    return [];
   if (attachments.length > 5) {
-    throw new Error('Chỉ hỗ trợ tối đa 5 tệp đính kèm mỗi lần gửi.');
+    throw new Error("Chỉ hỗ trợ tối đa 5 tệp đính kèm mỗi lần gửi.");
   }
 
   const allowedMime = {
-    'image/jpeg': true,
-    'image/jpg': true,
-    'image/png': true,
-    'image/webp': true,
-    'image/gif': true,
-    'application/pdf': true
+    "image/jpeg": true,
+    "image/jpg": true,
+    "image/png": true,
+    "image/webp": true,
+    "image/gif": true,
+    "application/pdf": true,
   };
 
   const folder = DriveApp.getFolderById(folderId);
-  const safeMahs = String(mahs || 'BN').replace(/[^a-zA-Z0-9_-]/g, '');
-  const prefix = `${dateYmd || formatYmd_(new Date())}_${safeMahs || 'BN'}`;
+  const safeMahs = String(mahs || "BN").replace(/[^a-zA-Z0-9_-]/g, "");
+  const prefix = `${dateYmd || formatYmd_(new Date())}_${safeMahs || "BN"}`;
   const urls = [];
 
   attachments.forEach((att, idx) => {
     if (!att || !att.base64Data) return;
-    const mimeType = String(att.mimeType || 'image/jpeg').toLowerCase();
+    const mimeType = String(att.mimeType || "image/jpeg").toLowerCase();
     if (!allowedMime[mimeType]) {
-      throw new Error('Định dạng tệp không được hỗ trợ: ' + mimeType);
+      throw new Error("Định dạng tệp không được hỗ trợ: " + mimeType);
     }
     const bytes = Utilities.base64Decode(att.base64Data);
     if (bytes.length > 5 * 1024 * 1024) {
-      throw new Error('Tệp vượt quá giới hạn 5MB: ' + (att.name || idx + 1));
+      throw new Error("Tệp vượt quá giới hạn 5MB: " + (att.name || idx + 1));
     }
-    const safeName = String(att.name || `anh-${idx + 1}.jpg`).replace(/[\\/:*?"<>|]/g, '-');
+    const safeName = String(att.name || `anh-${idx + 1}.jpg`).replace(
+      /[\\/:*?"<>|]/g,
+      "-",
+    );
     const blob = Utilities.newBlob(bytes, mimeType, `${prefix}_${safeName}`);
     const file = folder.createFile(blob);
     urls.push(`https://drive.google.com/open?id=${file.getId()}`);
@@ -901,29 +1074,40 @@ function saveCaseAttachments_(folderId, attachments, dateYmd, mahs) {
 }
 
 function submitCase_(payload) {
-  const procedureKey = String((payload && payload.procedureKey) || '').trim().toLowerCase();
+  const procedureKey = String((payload && payload.procedureKey) || "")
+    .trim()
+    .toLowerCase();
   const proc = PROCEDURE_CONFIGS[procedureKey];
   if (!proc) {
-    return { ok: false, error: 'Phân hệ thủ thuật không hợp lệ: ' + procedureKey };
+    return {
+      ok: false,
+      error: "Phân hệ thủ thuật không hợp lệ: " + procedureKey,
+    };
   }
 
-  const rawFields = (payload && payload.fields && typeof payload.fields === 'object') ? payload.fields : {};
+  const rawFields =
+    payload && payload.fields && typeof payload.fields === "object"
+      ? payload.fields
+      : {};
   const fields = {};
-  Object.keys(rawFields).forEach(k => {
+  Object.keys(rawFields).forEach((k) => {
     const val = rawFields[k];
-    fields[k] = val === null || val === undefined ? '' : String(val).trim();
+    fields[k] = val === null || val === undefined ? "" : String(val).trim();
   });
 
   for (let i = 0; i < proc.requiredFields.length; i++) {
     const reqKey = proc.requiredFields[i];
     if (!fields[reqKey]) {
-      return { ok: false, error: `Vui lòng nhập đầy đủ trường bắt buộc: ${reqKey}` };
+      return {
+        ok: false,
+        error: `Vui lòng nhập đầy đủ trường bắt buộc: ${reqKey}`,
+      };
     }
   }
 
-  const procDate = parseSheetDateOnly_(fields['Ngày làm thủ thuật']);
+  const procDate = parseSheetDateOnly_(fields["Ngày làm thủ thuật"]);
   if (!procDate || isNaN(procDate.getTime())) {
-    return { ok: false, error: 'Ngày làm thủ thuật không hợp lệ.' };
+    return { ok: false, error: "Ngày làm thủ thuật không hợp lệ." };
   }
 
   const lock = LockService.getScriptLock();
@@ -933,39 +1117,43 @@ function submitCase_(payload) {
     const sheet = ss.getSheetByName(proc.sheetName) || ss.getSheets()[0];
     const lastCol = sheet.getLastColumn();
     if (lastCol < 1) {
-      return { ok: false, error: 'Bảng tính đích chưa có dòng tiêu đề.' };
+      return { ok: false, error: "Bảng tính đích chưa có dòng tiêu đề." };
     }
 
     const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
     const headerMap = buildHeaderIndexMap_(headers);
     const targetRow = findLastDataRow_(sheet, headerMap) + 1;
     const now = new Date();
-    const procYmd = Utilities.formatDate(procDate, CONFIG.TIMEZONE, 'yyyy-MM-dd');
+    const procYmd = Utilities.formatDate(
+      procDate,
+      CONFIG.TIMEZONE,
+      "yyyy-MM-dd",
+    );
 
     const attachmentUrls = saveCaseAttachments_(
       proc.filesFolderId,
       payload && payload.attachments,
       procYmd,
-      fields['Mã số hồ sơ/ Mã bệnh nhân']
+      fields["Mã số hồ sơ/ Mã bệnh nhân"],
     );
     if (attachmentUrls.length) {
-      const existingImg = fields['Hình ảnh'] || fields['Hình ảnh '] || '';
-      fields['Hình ảnh'] = existingImg
-        ? `${existingImg}, ${attachmentUrls.join(', ')}`
-        : attachmentUrls.join(', ');
+      const existingImg = fields["Hình ảnh"] || fields["Hình ảnh "] || "";
+      fields["Hình ảnh"] = existingImg
+        ? `${existingImg}, ${attachmentUrls.join(", ")}`
+        : attachmentUrls.join(", ");
     }
 
-    const tsCol = headerMap['dấu thời gian'];
+    const tsCol = headerMap["dấu thời gian"];
     if (tsCol) {
       sheet.getRange(targetRow, tsCol).setValue(now);
     }
 
-    Object.keys(fields).forEach(fieldName => {
+    Object.keys(fields).forEach((fieldName) => {
       const colIdx = headerMap[normalizeHeaderKey_(fieldName)];
       if (!colIdx) return;
       const cell = sheet.getRange(targetRow, colIdx);
       if (cell.getFormula()) return;
-      if (normalizeHeaderKey_(fieldName) === 'ngày làm thủ thuật') {
+      if (normalizeHeaderKey_(fieldName) === "ngày làm thủ thuật") {
         cell.setValue(procDate);
       } else {
         cell.setValue(fields[fieldName]);
@@ -973,14 +1161,20 @@ function submitCase_(payload) {
     });
 
     // Giữ công thức tính Tuổi nếu sheet có cột Tuổi trống
-    const tuoiCol = headerMap['tuổi'];
-    const birthCol = headerMap['năm sinh'];
-    if (tuoiCol && birthCol && !fields['Tuổi']) {
+    const tuoiCol = headerMap["tuổi"];
+    const birthCol = headerMap["năm sinh"];
+    if (tuoiCol && birthCol && !fields["Tuổi"]) {
       const tuoiCell = sheet.getRange(targetRow, tuoiCol);
       const existingFormula = tuoiCell.getFormula();
       const existingVal = tuoiCell.getValues()[0][0];
-      if (!existingFormula && existingVal === '' && /^\d{4}$/.test(fields['Năm sinh'] || '')) {
-        tuoiCell.setFormula(`=YEAR(TODAY())-${colIndexToLetter_(birthCol)}${targetRow}`);
+      if (
+        !existingFormula &&
+        existingVal === "" &&
+        /^\d{4}$/.test(fields["Năm sinh"] || "")
+      ) {
+        tuoiCell.setFormula(
+          `=YEAR(TODAY())-${colIndexToLetter_(birthCol)}${targetRow}`,
+        );
       }
     }
 
@@ -989,8 +1183,12 @@ function submitCase_(payload) {
       procedureKey,
       label: proc.label,
       rowNumber: targetRow,
-      timestamp: Utilities.formatDate(now, CONFIG.TIMEZONE, 'dd/MM/yyyy HH:mm:ss'),
-      attachmentUrls
+      timestamp: Utilities.formatDate(
+        now,
+        CONFIG.TIMEZONE,
+        "dd/MM/yyyy HH:mm:ss",
+      ),
+      attachmentUrls,
     };
   } finally {
     lock.releaseLock();
@@ -1003,8 +1201,140 @@ function submitCase_(payload) {
  */
 function authorizePermissions() {
   getSessionSecret_();
-  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', { muteHttpExceptions: true });
+  UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo", {
+    muteHttpExceptions: true,
+  });
   DriveApp.getFolderById(CONFIG.PROJECT_ROOT_FOLDER_ID).getName();
   SpreadsheetApp.openById(CONFIG.SCHEDULE_SPREADSHEET_ID).getName();
-  return 'OK - Đã đủ quyền cho toàn bộ ứng dụng';
+  return "OK - Đã đủ quyền cho toàn bộ ứng dụng";
+}
+
+const DUTY_SPREADSHEET_TITLE = "Lịch công tác Bác sĩ & Điều dưỡng";
+const DUTY_SHEET_HEADERS = [
+  "weekMondayYmd",
+  "dutyType",
+  "dataJson",
+  "updatedAt",
+  "updatedBy",
+];
+
+function getOrCreateDutySheet_() {
+  let ssId = getScriptProp_("DUTY_SPREADSHEET_ID");
+  if (!ssId) {
+    const folder = DriveApp.getFolderById(CONFIG.PROJECT_ROOT_FOLDER_ID);
+    const existing = folder.getFilesByName(DUTY_SPREADSHEET_TITLE);
+    while (existing.hasNext()) {
+      const f = existing.next();
+      if (f.getMimeType() === MimeType.GOOGLE_SHEETS) {
+        ssId = f.getId();
+        break;
+      }
+    }
+    if (!ssId) {
+      const created = SpreadsheetApp.create(DUTY_SPREADSHEET_TITLE);
+      ssId = created.getId();
+      DriveApp.getFileById(ssId).moveTo(folder);
+      const firstSheet = created.getSheets()[0];
+      firstSheet.getRange(1, 1, 1, DUTY_SHEET_HEADERS.length).setValues([DUTY_SHEET_HEADERS]);
+    }
+    setScriptProp_("DUTY_SPREADSHEET_ID", ssId);
+  }
+
+  const ss = SpreadsheetApp.openById(ssId);
+  const sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, DUTY_SHEET_HEADERS.length).setValues([DUTY_SHEET_HEADERS]);
+  }
+  return sheet;
+}
+
+function getDutySchedule_(weekMondayYmd) {
+  const weekKey = String(weekMondayYmd || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey)) {
+    return { ok: false, error: "Thiếu hoặc sai định dạng weekMondayYmd (YYYY-MM-DD)." };
+  }
+
+  const sheet = getOrCreateDutySheet_();
+  const values = sheet.getDataRange().getValues();
+  let doctors = null;
+  let nurses = null;
+  let updatedAt = "";
+  let updatedBy = "";
+
+  for (let i = 1; i < values.length; i++) {
+    const row = values[i];
+    if (String(row[0] || "").trim() !== weekKey) continue;
+    const dtype = String(row[1] || "").trim().toLowerCase();
+    try {
+      const parsed = JSON.parse(String(row[2] || "{}"));
+      if (dtype === "doctors") doctors = parsed;
+      if (dtype === "nurses") nurses = parsed;
+      updatedAt = String(row[3] || "");
+      updatedBy = String(row[4] || "");
+    } catch {
+      // Ignore malformed JSON row
+    }
+  }
+
+  return {
+    ok: true,
+    weekMondayYmd: weekKey,
+    doctors,
+    nurses,
+    updatedAt,
+    updatedBy,
+  };
+}
+
+function saveDutySchedule_(payload, userEmail) {
+  const weekKey = String((payload && payload.weekMondayYmd) || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey)) {
+    return { ok: false, error: "weekMondayYmd không hợp lệ (cần YYYY-MM-DD)." };
+  }
+  const dutyType = String((payload && payload.dutyType) || "").trim().toLowerCase();
+  if (dutyType !== "doctors" && dutyType !== "nurses") {
+    return { ok: false, error: "dutyType không hợp lệ (cần doctors hoặc nurses)." };
+  }
+  if (!payload || !payload.rows || typeof payload.rows !== "object") {
+    return { ok: false, error: "Thiếu dữ liệu bảng lịch công tác." };
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sheet = getOrCreateDutySheet_();
+    const values = sheet.getDataRange().getValues();
+    const nowStr = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "dd/MM/yyyy HH:mm:ss");
+    const editor = String(userEmail || "");
+    const serialized = JSON.stringify(payload.rows);
+
+    let targetRow = -1;
+    for (let i = 1; i < values.length; i++) {
+      if (
+        String(values[i][0] || "").trim() === weekKey &&
+        String(values[i][1] || "").trim().toLowerCase() === dutyType
+      ) {
+        targetRow = i + 1;
+        break;
+      }
+    }
+
+    if (targetRow === -1) {
+      sheet.appendRow([weekKey, dutyType, serialized, nowStr, editor]);
+    } else {
+      sheet.getRange(targetRow, 1, 1, 5).setValues([
+        [weekKey, dutyType, serialized, nowStr, editor],
+      ]);
+    }
+
+    return {
+      ok: true,
+      weekMondayYmd: weekKey,
+      dutyType,
+      updatedAt: nowStr,
+      updatedBy: editor,
+    };
+  } finally {
+    lock.releaseLock();
+  }
 }

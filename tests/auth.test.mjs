@@ -134,6 +134,27 @@ test('Code.gs loginWithGoogle_ allows nhanthu0165@gmail.com with matching aud an
   assert.equal(badVerify.ok, false);
 });
 
+test('Code.gs loginWithGoogle_ allows nsth.bvbd@gmail.com (case-insensitive)', () => {
+  const ctx = createAuthAppsScriptContext({
+    scriptProps: { GOOGLE_CLIENT_ID: 'client-123.apps.googleusercontent.com' },
+    tokenInfoResponse: {
+      status: 200,
+      body: {
+        aud: 'client-123.apps.googleusercontent.com',
+        iss: 'https://accounts.google.com',
+        email: 'Nsth.Bvbd@gmail.com',
+        email_verified: 'true',
+        name: 'Khoa NSTH',
+        exp: String(Math.floor(Date.now() / 1000) + 3600)
+      }
+    }
+  });
+
+  const login = ctx.loginWithGoogle_('jwt-dept');
+  assert.equal(login.ok, true);
+  assert.equal(login.user.email, 'nsth.bvbd@gmail.com');
+});
+
 test('Code.gs loginWithGoogle_ rejects non-allowlisted email or wrong aud', () => {
   const wrongEmailCtx = createAuthAppsScriptContext({
     scriptProps: { GOOGLE_CLIENT_ID: 'client-123.apps.googleusercontent.com' },

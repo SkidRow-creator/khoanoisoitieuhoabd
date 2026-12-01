@@ -574,6 +574,81 @@
     font-size: 0.88rem;
   }
 
+  .duty-table {
+    min-width: 960px;
+    table-layout: fixed;
+  }
+  .duty-table th,
+  .duty-table td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 9px 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .duty-table thead th {
+    background: #fed7aa;
+    color: #0f172a;
+    border-bottom: 2px solid #fdba74;
+  }
+  .duty-table thead th.today-col {
+    background: #fb923c;
+    color: #ffffff;
+    border-bottom-color: #ea580c;
+  }
+  .duty-table td.duty-label-cell {
+    background: var(--bg-subtle);
+    font-weight: 700;
+    text-align: center;
+  }
+  .duty-table td.duty-sub-cell {
+    background: #ffffff;
+    font-weight: 700;
+    text-align: center;
+  }
+  .duty-red {
+    color: #dc2626 !important;
+  }
+  .duty-row-yellow td:not(.duty-group-keep),
+  .duty-row-yellow td.duty-sub-cell,
+  .duty-row-yellow td.duty-label-cell.duty-fill-row {
+    background: #fef08a !important;
+  }
+  .duty-row-green td {
+    background: #dcfce7 !important;
+  }
+  .duty-edit-input {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid #94a3b8;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: center;
+    background: #ffffff;
+    color: var(--text-main);
+  }
+  .duty-edit-input:focus {
+    outline: 2px solid var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .duty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .duty-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
   /* --- 4. GHI CHÚ CHÂN TRANG --- */
   .academic-footer {
     background: var(--bg-subtle);
@@ -1052,25 +1127,6 @@
     border-top: 1px solid var(--border);
   }
 
-  .sched-fill-btn {
-    margin-top: 5px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    font-family: inherit;
-    font-size: 0.71rem;
-    font-weight: 600;
-    color: var(--primary);
-    background: var(--primary-soft);
-    border: 1px solid #bfdbfe;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-  .sched-fill-btn:hover {
-    background: #dbeafe;
-  }
-
   /* --- 7. CỔNG ĐĂNG NHẬP GOOGLE --- */
   .auth-gate {
     min-height: 88vh;
@@ -1298,20 +1354,21 @@
     </div>
   </div>
 
-  <!-- KHỐI 3: BẢNG LỊCH THỦ THUẬT ĐỒNG BỘ -->
+  <!-- KHỐI 3: BẢNG THEO DÕI & LỊCH CÔNG TÁC ĐỒNG BỘ -->
   <div id="preview-section" class="section-label">
-    <h2>Bảng theo dõi &amp; Lịch thủ thuật</h2>
-    <span>Dữ liệu cập nhật trực tiếp từ Google Sheets Lịch thủ thuật</span>
+    <h2>Bảng theo dõi &amp; Lịch công tác khoa</h2>
+    <span>Đồng bộ Lịch thủ thuật, Lịch công tác Bác sĩ và Điều dưỡng theo tuần</span>
   </div>
 
   <div class="preview-box">
     <div class="preview-toolbar">
       <div class="tab-group">
-        <button id="btn-view-weekly" class="tab-btn active" type="button" onclick="setScheduleView('weekly')">📅 Lịch tuần (T2–T6)</button>
-        <button id="btn-view-list" class="tab-btn" type="button" onclick="setScheduleView('list')">📋 Danh sách chi tiết</button>
+        <button id="btn-view-weekly" class="tab-btn active" type="button" onclick="setScheduleView('weekly')">Lịch thủ thuật (T2–T6)</button>
+        <button id="btn-view-doctors" class="tab-btn" type="button" onclick="setScheduleView('doctors')">Lịch công tác Bác sĩ</button>
+        <button id="btn-view-nurses" class="tab-btn" type="button" onclick="setScheduleView('nurses')">Lịch công tác Điều dưỡng</button>
       </div>
       <div class="preview-actions">
-        <button type="button" class="btn-open-full" onclick="loadScheduleData(true)">↻ Làm mới</button>
+        <button type="button" class="btn-open-full" onclick="refreshActiveScheduleTab()">↻ Làm mới</button>
         <a id="link-open-full" href="https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/edit" target="_blank" class="btn-open-full">
           Mở Google Sheets ↗
         </a>
@@ -1325,19 +1382,11 @@
         <button type="button" class="week-btn" onclick="shiftScheduleWeek(0)">Tuần này</button>
         <button type="button" class="week-btn" onclick="shiftScheduleWeek(1)">Tuần sau ▶</button>
       </div>
-      <div class="schedule-filters">
-        <select id="schedule-method-filter" class="filter-select" onchange="renderSchedule()">
-          <option value="ALL">Tất cả phương pháp</option>
-          <option value="ERCP">ERCP</option>
-          <option value="ESD">ESD</option>
-          <option value="Nong">Nong</option>
-          <option value="EUS">EUS</option>
-        </select>
-        <select id="schedule-scope-filter" class="filter-select" style="display: none;" onchange="renderSchedule()">
-          <option value="week">Chỉ tuần đang xem</option>
-          <option value="all">Tất cả các tuần</option>
-        </select>
-        <input id="schedule-search" type="search" class="filter-input" placeholder="Tìm tên BN, Mã HS, Khoa, BS..." oninput="renderSchedule()">
+      <div id="duty-actions" class="duty-actions" style="display: none;">
+        <button type="button" id="btn-duty-edit" class="week-btn" onclick="startDutyEdit()">Chỉnh sửa lịch tuần</button>
+        <button type="button" id="btn-duty-copy" class="week-btn" onclick="copyPreviousWeekDuty()">Sao chép tuần trước</button>
+        <button type="button" id="btn-duty-save" class="btn-open-full" style="display:none;background:var(--primary);color:#fff;" onclick="saveDutyEdits()">Lưu lịch tuần</button>
+        <button type="button" id="btn-duty-cancel" class="week-btn" style="display:none;" onclick="cancelDutyEdit()">Hủy</button>
       </div>
     </div>
 
@@ -1586,6 +1635,8 @@
     clearAuthSession();
     scheduleItems = [];
     cachedShiftData = null;
+    dutyCacheByWeek = {};
+    isDutyEditing = false;
     closeCaseModal();
     closeReportModal();
     document.getElementById("portal-root").style.display = "none";
@@ -1612,6 +1663,8 @@
     clearAuthSession();
     scheduleItems = [];
     cachedShiftData = null;
+    dutyCacheByWeek = {};
+    isDutyEditing = false;
     const contentEl = document.getElementById("schedule-content");
     if (contentEl) contentEl.innerHTML = "";
     const pill = document.getElementById("auth-user-pill");
@@ -2254,11 +2307,156 @@
     }
   }
 
-  function setScheduleView(mode) {
-    scheduleViewMode = mode;
-    document.getElementById("btn-view-weekly").classList.toggle("active", mode === "weekly");
-    document.getElementById("btn-view-list").classList.toggle("active", mode === "list");
-    document.getElementById("schedule-scope-filter").style.display = mode === "list" ? "inline-block" : "none";
+  const DUTY_DAY_LABELS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "CN"];
+
+  const DOCTOR_DUTY_ROWS = [
+    { key: "dd1", label: "DẠ DÀY 1 (103)", redLabel: false },
+    { key: "dd2", label: "DẠ DÀY 2 (104)", redLabel: true },
+    { key: "dd3", label: "DẠ DÀY 3 (HẸN GIỜ) (105)", redLabel: false },
+    { key: "tt", label: "TRỰC TRÀNG (106)", redLabel: true },
+    { key: "dt1", label: "ĐẠI TRÀNG 1 (107)", redLabel: false },
+    { key: "dt2", label: "ĐẠI TRÀNG 2 (108)", redLabel: true },
+    { key: "dt3", label: "ĐẠI TRÀNG 3 (EUS, ERCP) (109)", redLabel: false },
+    { key: "ercp", label: "ERCP", redLabel: false },
+    { key: "esd", label: "ESD", redLabel: true },
+    { key: "trucbv", label: "TRỰC BV", redLabel: false },
+    { key: "ratruc", label: "RA TRỰC", redLabel: true }
+  ];
+
+  const NURSE_DUTY_ROWS = [
+    { key: "dd1_sang", groupLabel: "Dạ Dày 1", groupSpan: 2, labelRed: true, subLabel: "Sáng", subRed: false, rowBg: "yellow" },
+    { key: "dd1_chieu", groupLabel: "", groupSpan: 0, labelRed: true, subLabel: "Chiều", subRed: false, rowBg: "" },
+    { key: "tt_sang", groupLabel: "Trực tràng", groupSpan: 2, labelRed: true, subLabel: "Sáng", subRed: false, rowBg: "yellow" },
+    { key: "tt_chieu", groupLabel: "", groupSpan: 0, labelRed: true, subLabel: "Chiều", subRed: false, rowBg: "" },
+    { key: "dd2", groupLabel: "DẠ DÀY 2", colSpan: 2, labelRed: true, subLabel: "", subRed: false, rowBg: "yellow" },
+    { key: "dd3", groupLabel: "DẠ DÀY 3 (HẸN GIỜ)", colSpan: 2, labelRed: true, subLabel: "", subRed: false, rowBg: "" },
+    { key: "dungcu", groupLabel: "DỤNG CỤ CHIỀU", colSpan: 2, labelRed: false, subLabel: "", subRed: false, rowBg: "" },
+    { key: "dt3_ns", groupLabel: "ĐẠI TRÀNG 3 (EUS, ERCP chương trình)", groupSpan: 2, labelRed: true, subLabel: "NS SÁNG", subRed: true, rowBg: "yellow" },
+    { key: "dt3_ercp", groupLabel: "", groupSpan: 0, labelRed: true, subLabel: "ERCP", subRed: true, rowBg: "" },
+    { key: "dt1_sang", groupLabel: "ĐẠI TRÀNG 1", groupSpan: 2, labelRed: false, subLabel: "SÁNG", subRed: true, rowBg: "yellow" },
+    { key: "dt1_chieu", groupLabel: "", groupSpan: 0, labelRed: false, subLabel: "CHIỀU", subRed: true, rowBg: "" },
+    { key: "dt2", groupLabel: "ĐẠI TRÀNG 2 (Soi gây mê)", colSpan: 2, labelRed: true, subLabel: "", subRed: false, rowBg: "yellow" },
+    { key: "trucbv", groupLabel: "TRỰC BV", colSpan: 2, labelRed: true, subLabel: "", subRed: false, rowBg: "" },
+    { key: "nghibu", groupLabel: "NGHỈ", colSpan: 1, labelRed: true, subLabel: "BÙ (CHIỀU)", subRed: true, rowBg: "green" }
+  ];
+
+  const DEFAULT_DUTY_SEED = {
+    "2026-11-30": {
+      doctors: {
+        dd1: ["DANH", "KHÔI", "ĐỨC", "SANG", "AN", "", ""],
+        dd2: ["NHÂN", "DANH", "KHÔI", "ĐỨC", "SANG", "", ""],
+        dd3: ["HÙNG - AN", "HÙNG - THỊNH", "HÙNG - NHÂN", "HÙNG - DANH", "HÙNG - KHÔI", "", ""],
+        tt: ["SANG", "AN", "THỊNH", "NHÂN", "DANH", "", ""],
+        dt1: ["AN", "THỊNH", "NHÂN", "DANH", "KHÔI", "", ""],
+        dt2: ["ĐỨC", "SANG", "AN", "THỊNH", "NHÂN", "", ""],
+        dt3: ["THỊNH", "NHÂN", "DANH", "KHÔI", "ĐỨC", "", ""],
+        ercp: ["KHÔI", "ĐỨC", "SANG", "AN", "THỊNH", "", ""],
+        esd: ["SANG", "AN", "THỊNH", "NHÂN", "DANH", "", ""],
+        trucbv: ["DANH", "KHÔI", "ĐỨC", "SANG", "AN", "THỊNH", "NHÂN"],
+        ratruc: ["DANH", "DANH", "KHÔI", "ĐỨC", "SANG", "", ""]
+      },
+      nurses: {
+        dd1_sang: ["L.TUẤN, TÂM", "TRÍ, TÂM", "VŨ, TÂM", "LỘC, TÂM", "THÔNG, TÂM", "", ""],
+        dd1_chieu: ["LỘC", "PHONG", "ĐẠT", "L.TUẤN", "VŨ", "", ""],
+        tt_sang: ["", "", "", "", "", "", ""],
+        tt_chieu: ["LỘC", "PHONG", "ĐẠT", "L.TUẤN", "VŨ", "", ""],
+        dd2: ["TRÍ", "ĐỨC", "Đ.TUẤN", "PHONG", "L.TUẤN", "", ""],
+        dd3: ["ĐỨC", "LỘC", "PHONG", "ĐẠT", "VŨ", "", ""],
+        dungcu: ["Đ.TUẤN", "TRÍ", "THÔNG", "ĐỨC", "TÂM", "", ""],
+        dt3_ns: ["Đ.TUẤN", "THÔNG", "THÔNG", "ĐỨC", "TRÍ", "", ""],
+        dt3_ercp: ["ĐẠT, PHONG", "VŨ, Đ.TUẤN", "L.TUẤN, LỘC", "TRÍ, THÔNG", "Đ.TUẤN, ĐỨC", "", ""],
+        dt1_sang: ["LỘC", "PHONG", "ĐẠT", "L.TUẤN", "VŨ", "", ""],
+        dt1_chieu: ["TRÍ(ESD), L.TUẤN(ESD)", "THÔNG(ESD), ĐỨC(ESD)", "VŨ(ESD), Đ.TUẤN(ESD)", "LỘC(ESD), PHONG(ESD)", "THÔNG(ESD), TRÍ(ESD)", "", ""],
+        dt2: ["VŨ, THÔNG", "ĐẠT, L.TUẤN", "TRÍ, ĐỨC", "VŨ, Đ.TUẤN", "LỘC, PHONG", "", ""],
+        trucbv: ["LỘC", "PHONG", "ĐẠT", "L.TUẤN", "VŨ", "TRÍ", "THÔNG"],
+        nghibu: ["ĐỨC, KHANG", "LỘC, KHANG", "PHONG, KHANG", "ĐẠT, KHANG", "L.TUẤN, ĐẠT(P), KHANG", "", ""]
+      },
+      updatedAt: "Mẫu tuần 30/11 - 06/12/2026",
+      updatedBy: ""
+    }
+  };
+
+  let dutyCacheByWeek = {};
+  let isDutyEditing = false;
+  let dutyDraftRows = null;
+  let dutyStatusMsg = "";
+
+  function buildEmptyDutyRows(rowDefs) {
+    const out = {};
+    rowDefs.forEach(r => {
+      out[r.key] = ["", "", "", "", "", "", ""];
+    });
+    return out;
+  }
+
+  function cloneDutyRows(rowDefs, sourceMap) {
+    const out = buildEmptyDutyRows(rowDefs);
+    if (!sourceMap) return out;
+    rowDefs.forEach(r => {
+      if (Array.isArray(sourceMap[r.key])) {
+        out[r.key] = Array.from({ length: 7 }, (_, i) => String(sourceMap[r.key][i] || ""));
+      }
+    });
+    return out;
+  }
+
+  function getDutyWeekEntry(weekYmd) {
+    const cached = dutyCacheByWeek[weekYmd] || {};
+    const seed = DEFAULT_DUTY_SEED[weekYmd] || {};
+    return {
+      doctors: cloneDutyRows(DOCTOR_DUTY_ROWS, cached.doctors || seed.doctors),
+      nurses: cloneDutyRows(NURSE_DUTY_ROWS, cached.nurses || seed.nurses),
+      updatedAt: cached.updatedAt || seed.updatedAt || "",
+      updatedBy: cached.updatedBy || seed.updatedBy || ""
+    };
+  }
+
+  async function loadDutyWeek(weekYmd, forceRefresh) {
+    if (!getSessionToken()) return;
+    if (!forceRefresh && dutyCacheByWeek[weekYmd]) {
+      renderSchedule();
+      return;
+    }
+    try {
+      const res = await callGasGet({ action: "getDutySchedule", weekMondayYmd: weekYmd });
+      dutyCacheByWeek[weekYmd] = {
+        doctors: res.doctors || null,
+        nurses: res.nurses || null,
+        updatedAt: res.updatedAt || "",
+        updatedBy: res.updatedBy || ""
+      };
+    } catch (err) {
+      dutyStatusMsg = err && err.message ? err.message : "Không tải được lịch công tác từ Sheets.";
+    }
+    renderSchedule();
+  }
+
+  async function refreshActiveScheduleTab() {
+    if (scheduleViewMode === "weekly") {
+      await loadScheduleData(true);
+    } else {
+      isDutyEditing = false;
+      dutyDraftRows = null;
+      dutyStatusMsg = "";
+      await loadDutyWeek(scheduleWeekMondayYmd || getMondayYmd(new Date()), true);
+    }
+  }
+
+  async function loadScheduleData(forceRefresh) {
+    if (!getSessionToken()) return;
+    const contentEl = document.getElementById("schedule-content");
+    if (scheduleViewMode === "weekly" && (forceRefresh || !scheduleItems.length)) {
+      contentEl.innerHTML = '<div class="schedule-state">Đang tải dữ liệu lịch thủ thuật...</div>';
+    }
+    try {
+      const res = await callGasGet({ action: "getSchedule" });
+      scheduleItems = res.items || [];
+    } catch (gasErr) {
+      if (scheduleViewMode === "weekly") {
+        contentEl.innerHTML = `<div class="schedule-state" style="color:#991b1b;">Không tải được lịch thủ thuật: ${escapeHtml(gasErr.message)}</div>`;
+      }
+      return;
+    }
     renderSchedule();
     const caseModal = document.getElementById("case-modal");
     if (caseModal && caseModal.classList.contains("open")) {
@@ -2266,34 +2464,135 @@
     }
   }
 
+  function syncDutyToolbarControls() {
+    const isDuty = scheduleViewMode === "doctors" || scheduleViewMode === "nurses";
+    const actionsEl = document.getElementById("duty-actions");
+    if (!actionsEl) return;
+    actionsEl.style.display = isDuty ? "flex" : "none";
+    document.getElementById("btn-duty-edit").style.display = isDuty && !isDutyEditing ? "inline-block" : "none";
+    document.getElementById("btn-duty-copy").style.display = isDuty ? "inline-block" : "none";
+    document.getElementById("btn-duty-save").style.display = isDuty && isDutyEditing ? "inline-block" : "none";
+    document.getElementById("btn-duty-cancel").style.display = isDuty && isDutyEditing ? "inline-block" : "none";
+  }
+
+  function setScheduleView(mode) {
+    scheduleViewMode = mode;
+    isDutyEditing = false;
+    dutyDraftRows = null;
+    dutyStatusMsg = "";
+    document.getElementById("btn-view-weekly").classList.toggle("active", mode === "weekly");
+    document.getElementById("btn-view-doctors").classList.toggle("active", mode === "doctors");
+    document.getElementById("btn-view-nurses").classList.toggle("active", mode === "nurses");
+    syncDutyToolbarControls();
+    if (mode === "doctors" || mode === "nurses") {
+      if (!scheduleWeekMondayYmd) scheduleWeekMondayYmd = getMondayYmd(new Date());
+      loadDutyWeek(scheduleWeekMondayYmd, false);
+    } else {
+      renderSchedule();
+    }
+  }
+
   function shiftScheduleWeek(delta) {
+    isDutyEditing = false;
+    dutyDraftRows = null;
+    dutyStatusMsg = "";
     if (delta === 0 || !scheduleWeekMondayYmd) {
       scheduleWeekMondayYmd = getMondayYmd(new Date());
     } else {
       scheduleWeekMondayYmd = addDaysYmd(scheduleWeekMondayYmd, delta * 7);
     }
-    renderSchedule();
+    if (scheduleViewMode === "doctors" || scheduleViewMode === "nurses") {
+      loadDutyWeek(scheduleWeekMondayYmd, false);
+    } else {
+      renderSchedule();
+    }
     const caseModal = document.getElementById("case-modal");
     if (caseModal && caseModal.classList.contains("open")) {
       renderCaseSchedulePicker();
     }
   }
 
-  function getFilteredScheduleItems(weekDaysSet) {
-    const methodFilter = document.getElementById("schedule-method-filter").value;
-    const scopeFilter = scheduleViewMode === "list"
-      ? document.getElementById("schedule-scope-filter").value
-      : "week";
-    const q = document.getElementById("schedule-search").value.trim().toLowerCase();
+  function startDutyEdit() {
+    if (scheduleViewMode !== "doctors" && scheduleViewMode !== "nurses") return;
+    const entry = getDutyWeekEntry(scheduleWeekMondayYmd);
+    const defs = scheduleViewMode === "doctors" ? DOCTOR_DUTY_ROWS : NURSE_DUTY_ROWS;
+    dutyDraftRows = cloneDutyRows(defs, entry[scheduleViewMode]);
+    isDutyEditing = true;
+    dutyStatusMsg = "Đang ở chế độ chỉnh sửa — sửa trực tiếp từng ô rồi bấm Lưu lịch tuần.";
+    renderSchedule();
+  }
 
-    return scheduleItems.filter(item => {
-      if (scopeFilter === "week" && weekDaysSet && !weekDaysSet.has(item.ngayYmd)) return false;
-      const group = normalizeMethodGroup(item.phuongPhap);
-      if (methodFilter !== "ALL" && group !== methodFilter) return false;
-      if (q) {
-        const hay = `${item.ten} ${item.mahs} ${item.khoa} ${item.phuongPhap} ${item.bacSi} ${item.ngayDmy}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+  function cancelDutyEdit() {
+    isDutyEditing = false;
+    dutyDraftRows = null;
+    dutyStatusMsg = "";
+    renderSchedule();
+  }
+
+  function onDutyCellInput(rowKey, dayIdx, val) {
+    if (!dutyDraftRows || !dutyDraftRows[rowKey]) return;
+    dutyDraftRows[rowKey][dayIdx] = val;
+  }
+
+  async function copyPreviousWeekDuty() {
+    if (scheduleViewMode !== "doctors" && scheduleViewMode !== "nurses") return;
+    const prevWeekYmd = addDaysYmd(scheduleWeekMondayYmd, -7);
+    dutyStatusMsg = "Đang lấy dữ liệu tuần trước...";
+    renderSchedule();
+    try {
+      if (!dutyCacheByWeek[prevWeekYmd]) {
+        const res = await callGasGet({ action: "getDutySchedule", weekMondayYmd: prevWeekYmd });
+        dutyCacheByWeek[prevWeekYmd] = {
+          doctors: res.doctors || null,
+          nurses: res.nurses || null,
+          updatedAt: res.updatedAt || "",
+          updatedBy: res.updatedBy || ""
+        };
       }
+      const prevEntry = getDutyWeekEntry(prevWeekYmd);
+      const defs = scheduleViewMode === "doctors" ? DOCTOR_DUTY_ROWS : NURSE_DUTY_ROWS;
+      dutyDraftRows = cloneDutyRows(defs, prevEntry[scheduleViewMode]);
+      isDutyEditing = true;
+      dutyStatusMsg = `Đã sao chép từ tuần ${formatDmyFromYmd(prevWeekYmd).slice(0, 5)}. Kiểm tra và bấm Lưu lịch tuần.`;
+    } catch (err) {
+      dutyStatusMsg = err && err.message ? err.message : "Không lấy được lịch tuần trước.";
+    }
+    renderSchedule();
+  }
+
+  async function saveDutyEdits() {
+    if (!dutyDraftRows || (scheduleViewMode !== "doctors" && scheduleViewMode !== "nurses")) return;
+    const btnSave = document.getElementById("btn-duty-save");
+    btnSave.disabled = true;
+    dutyStatusMsg = "Đang lưu lịch công tác lên Google Sheets...";
+    renderSchedule();
+    try {
+      const res = await callGasPost({
+        action: "saveDutySchedule",
+        weekMondayYmd: scheduleWeekMondayYmd,
+        dutyType: scheduleViewMode,
+        rows: dutyDraftRows
+      });
+      if (!dutyCacheByWeek[scheduleWeekMondayYmd]) {
+        dutyCacheByWeek[scheduleWeekMondayYmd] = {};
+      }
+      dutyCacheByWeek[scheduleWeekMondayYmd][scheduleViewMode] = dutyDraftRows;
+      dutyCacheByWeek[scheduleWeekMondayYmd].updatedAt = res.updatedAt || "";
+      dutyCacheByWeek[scheduleWeekMondayYmd].updatedBy = res.updatedBy || "";
+      isDutyEditing = false;
+      dutyDraftRows = null;
+      dutyStatusMsg = `Đã lưu thành công lúc ${res.updatedAt || ""}`;
+    } catch (err) {
+      dutyStatusMsg = err && err.message ? err.message : "Lỗi khi lưu lịch công tác.";
+    } finally {
+      btnSave.disabled = false;
+      renderSchedule();
+    }
+  }
+
+  function getFilteredScheduleItems(weekDaysSet) {
+    return scheduleItems.filter(item => {
+      if (weekDaysSet && !weekDaysSet.has(item.ngayYmd)) return false;
       return true;
     });
   }
@@ -2313,16 +2612,142 @@
     `;
   }
 
+  function renderDutyCellHtml(rowKey, dayIdx, val, todayCls) {
+    if (isDutyEditing) {
+      return `<td${todayCls}><input type="text" class="duty-edit-input" value="${escapeHtml(val)}" oninput="onDutyCellInput('${rowKey}', ${dayIdx}, this.value)"></td>`;
+    }
+    return `<td${todayCls}>${escapeHtml(val)}</td>`;
+  }
+
+  function renderDoctorsDutyTable(weekDays, todayYmd, contentEl) {
+    const entry = getDutyWeekEntry(scheduleWeekMondayYmd);
+    const dataMap = isDutyEditing && dutyDraftRows ? dutyDraftRows : entry.doctors;
+    const statsEl = document.getElementById("schedule-stats");
+    const metaInfo = entry.updatedAt ? `Cập nhật: ${escapeHtml(entry.updatedAt)}${entry.updatedBy ? " • " + escapeHtml(entry.updatedBy) : ""}` : "Chưa có dữ liệu lưu cho tuần này";
+    statsEl.innerHTML = `
+      <div class="duty-meta-bar">
+        <span class="stat-chip">Lịch công tác Bác sĩ (${formatDmyFromYmd(scheduleWeekMondayYmd).slice(0, 5)} – ${formatDmyFromYmd(addDaysYmd(scheduleWeekMondayYmd, 6)).slice(0, 5)})</span>
+        <span style="font-size:0.78rem;color:${dutyStatusMsg ? "var(--primary)" : "var(--text-muted)"};font-weight:600;">${escapeHtml(dutyStatusMsg || metaInfo)}</span>
+      </div>
+    `;
+
+    const dayHeaders = weekDays.map(d => {
+      const cls = d.ymd === todayYmd ? ' class="today-col"' : "";
+      return `<th${cls}>${d.label}<br><span style="font-weight:500;font-size:0.72rem;">${d.shortDate}</span></th>`;
+    }).join("");
+
+    const rowsHtml = DOCTOR_DUTY_ROWS.map(r => {
+      const rowVals = dataMap[r.key] || ["", "", "", "", "", "", ""];
+      const lblCls = `duty-label-cell${r.redLabel ? " duty-red" : ""}`;
+      const dayCells = weekDays.map((d, idx) => {
+        const cls = d.ymd === todayYmd ? ' class="today-col"' : "";
+        return renderDutyCellHtml(r.key, idx, rowVals[idx] || "", cls);
+      }).join("");
+      return `<tr><td class="${lblCls}">${escapeHtml(r.label)}</td>${dayCells}</tr>`;
+    }).join("");
+
+    contentEl.innerHTML = `
+      <table class="schedule-table duty-table">
+        <thead>
+          <tr>
+            <th style="width:210px;">Lịch công tác</th>
+            ${dayHeaders}
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  function renderNursesDutyTable(weekDays, todayYmd, contentEl) {
+    const entry = getDutyWeekEntry(scheduleWeekMondayYmd);
+    const dataMap = isDutyEditing && dutyDraftRows ? dutyDraftRows : entry.nurses;
+    const statsEl = document.getElementById("schedule-stats");
+    const metaInfo = entry.updatedAt ? `Cập nhật: ${escapeHtml(entry.updatedAt)}${entry.updatedBy ? " • " + escapeHtml(entry.updatedBy) : ""}` : "Chưa có dữ liệu lưu cho tuần này";
+    statsEl.innerHTML = `
+      <div class="duty-meta-bar">
+        <span class="stat-chip">Lịch công tác Điều dưỡng (${formatDmyFromYmd(scheduleWeekMondayYmd).slice(0, 5)} – ${formatDmyFromYmd(addDaysYmd(scheduleWeekMondayYmd, 6)).slice(0, 5)})</span>
+        <span style="font-size:0.78rem;color:${dutyStatusMsg ? "var(--primary)" : "var(--text-muted)"};font-weight:600;">${escapeHtml(dutyStatusMsg || metaInfo)}</span>
+      </div>
+    `;
+
+    const dayHeaders = weekDays.map(d => {
+      const cls = d.ymd === todayYmd ? ' class="today-col"' : "";
+      return `<th${cls}>${d.label}<br><span style="font-weight:500;font-size:0.72rem;">${d.shortDate}</span></th>`;
+    }).join("");
+
+    const rowsHtml = NURSE_DUTY_ROWS.map(r => {
+      const rowVals = dataMap[r.key] || ["", "", "", "", "", "", ""];
+      const rowCls = r.rowBg === "yellow" ? "duty-row-yellow" : (r.rowBg === "green" ? "duty-row-green" : "");
+      let leadCells = "";
+
+      if (r.groupSpan && r.groupSpan > 1) {
+        leadCells = `
+          <td rowspan="${r.groupSpan}" class="duty-label-cell duty-group-keep${r.labelRed ? " duty-red" : ""}">${escapeHtml(r.groupLabel)}</td>
+          <td class="duty-sub-cell${r.subRed ? " duty-red" : ""}">${escapeHtml(r.subLabel)}</td>
+        `;
+      } else if (r.groupSpan === 0) {
+        leadCells = `<td class="duty-sub-cell${r.subRed ? " duty-red" : ""}">${escapeHtml(r.subLabel)}</td>`;
+      } else if (r.colSpan === 2) {
+        leadCells = `<td colspan="2" class="duty-label-cell duty-fill-row${r.labelRed ? " duty-red" : ""}">${escapeHtml(r.groupLabel)}</td>`;
+      } else {
+        leadCells = `
+          <td class="duty-label-cell duty-fill-row${r.labelRed ? " duty-red" : ""}">${escapeHtml(r.groupLabel)}</td>
+          <td class="duty-sub-cell${r.subRed ? " duty-red" : ""}">${escapeHtml(r.subLabel)}</td>
+        `;
+      }
+
+      const dayCells = weekDays.map((d, idx) => {
+        const cls = d.ymd === todayYmd ? ' class="today-col"' : "";
+        return renderDutyCellHtml(r.key, idx, rowVals[idx] || "", cls);
+      }).join("");
+
+      return `<tr class="${rowCls}">${leadCells}${dayCells}</tr>`;
+    }).join("");
+
+    contentEl.innerHTML = `
+      <table class="schedule-table duty-table">
+        <thead>
+          <tr>
+            <th colspan="2" style="width:230px;">Lịch công tác</th>
+            ${dayHeaders}
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
   function renderSchedule() {
     if (!scheduleWeekMondayYmd) {
       scheduleWeekMondayYmd = getMondayYmd(new Date());
     }
+    syncDutyToolbarControls();
+
     const todayYmd = formatYmd(new Date());
     const fridayYmd = addDaysYmd(scheduleWeekMondayYmd, 4);
     const sundayYmd = addDaysYmd(scheduleWeekMondayYmd, 6);
+    const endLabelDate = scheduleViewMode === "weekly" ? fridayYmd : sundayYmd;
 
     document.getElementById("schedule-week-label").textContent =
-      `Tuần ${formatDmyFromYmd(scheduleWeekMondayYmd).slice(0, 5)} – ${formatDmyFromYmd(fridayYmd).slice(0, 5)}`;
+      `Tuần ${formatDmyFromYmd(scheduleWeekMondayYmd).slice(0, 5)} – ${formatDmyFromYmd(endLabelDate).slice(0, 5)}`;
+
+    const contentEl = document.getElementById("schedule-content");
+    const weekendEl = document.getElementById("schedule-weekend-note");
+
+    if (scheduleViewMode === "doctors" || scheduleViewMode === "nurses") {
+      weekendEl.style.display = "none";
+      const week7Days = DUTY_DAY_LABELS.map((lbl, i) => {
+        const ymd = addDaysYmd(scheduleWeekMondayYmd, i);
+        return { label: lbl, ymd, shortDate: formatDmyFromYmd(ymd).slice(0, 5) };
+      });
+      if (scheduleViewMode === "doctors") {
+        renderDoctorsDutyTable(week7Days, todayYmd, contentEl);
+      } else {
+        renderNursesDutyTable(week7Days, todayYmd, contentEl);
+      }
+      return;
+    }
 
     const weekAllDays = new Set();
     for (let i = 0; i < 7; i++) {
@@ -2332,58 +2757,6 @@
     const filtered = getFilteredScheduleItems(weekAllDays);
     renderScheduleStats(filtered);
 
-    const contentEl = document.getElementById("schedule-content");
-    const weekendEl = document.getElementById("schedule-weekend-note");
-
-    if (scheduleViewMode === "list") {
-      weekendEl.style.display = "none";
-      if (!filtered.length) {
-        contentEl.innerHTML = '<div class="schedule-state">Không có ca thủ thuật nào phù hợp bộ lọc.</div>';
-        return;
-      }
-      const sorted = [...filtered].sort((a, b) => b.ngayYmd.localeCompare(a.ngayYmd));
-      const rowsHtml = sorted.map((it, idx) => {
-        const g = normalizeMethodGroup(it.phuongPhap);
-        const st = getMethodStyle(g);
-        const rawIdx = scheduleItems.indexOf(it);
-        return `
-          <tr>
-            <td style="text-align:center;width:48px;">${idx + 1}</td>
-            <td style="white-space:nowrap;font-weight:600;">${escapeHtml(it.ngayDmy)}</td>
-            <td style="font-weight:700;">${escapeHtml(it.ten)}</td>
-            <td style="text-align:center;">${escapeHtml(it.namsinh)}</td>
-            <td style="white-space:nowrap;">${escapeHtml(it.mahs)}</td>
-            <td>${it.khoa ? `<span class="dept-pill">${escapeHtml(it.khoa)}</span>` : ""}</td>
-            <td><span class="method-badge ${st.badge}">${escapeHtml(it.phuongPhap || g)}</span></td>
-            <td>${escapeHtml(it.bacSi)}</td>
-            <td style="white-space:nowrap;text-align:center;">
-              <button type="button" class="sched-fill-btn" style="margin-top:0;" onclick="openCaseModalFromSchedule(${rawIdx})">Nhập ca</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      contentEl.innerHTML = `
-        <table class="schedule-table">
-          <thead>
-            <tr>
-              <th style="text-align:center;width:48px;">STT</th>
-              <th>Ngày hẹn</th>
-              <th>Họ &amp; Tên bệnh nhân</th>
-              <th style="text-align:center;">Năm sinh</th>
-              <th>Mã HS</th>
-              <th>Khoa</th>
-              <th>Phương pháp</th>
-              <th>Bác sĩ thực hiện</th>
-              <th style="text-align:center;width:90px;">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      `;
-      return;
-    }
-
     // Chế độ Lịch tuần (Thứ 2 -> Thứ 6)
     const dayLabels = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6"];
     const workDays = dayLabels.map((lbl, i) => {
@@ -2391,12 +2764,11 @@
       return { label: lbl, ymd, shortDate: formatDmyFromYmd(ymd).slice(0, 5) };
     });
 
-    const methodFilter = document.getElementById("schedule-method-filter").value;
-    const baseGroups = methodFilter === "ALL" ? ["ERCP", "ESD", "Nong", "EUS"] : [methodFilter];
+    const baseGroups = ["ERCP", "ESD", "Nong", "EUS"];
     const extraGroups = [];
     filtered.forEach(it => {
       const g = normalizeMethodGroup(it.phuongPhap);
-      if (!baseGroups.includes(g) && !extraGroups.includes(g) && (methodFilter === "ALL" || g === methodFilter)) {
+      if (!baseGroups.includes(g) && !extraGroups.includes(g)) {
         extraGroups.push(g);
       }
     });
@@ -2417,7 +2789,6 @@
           return `<td${cls}><div class="empty-cell">—</div></td>`;
         }
         const cards = cellItems.map(it => {
-          const rawIdx = scheduleItems.indexOf(it);
           const metaParts = [
             it.mahs ? `HS: ${it.mahs}` : "",
             it.bacSi ? it.bacSi : ""
@@ -2429,9 +2800,6 @@
                 ${it.khoa ? `<span class="dept-pill">${escapeHtml(it.khoa)}</span>` : ""}
               </div>
               ${metaParts ? `<div class="sched-meta">${escapeHtml(metaParts)}</div>` : ""}
-              <div>
-                <button type="button" class="sched-fill-btn" onclick="openCaseModalFromSchedule(${rawIdx})">Nhập ca →</button>
-              </div>
             </div>
           `;
         }).join("");
@@ -2716,13 +3084,6 @@
     const modal = document.getElementById("case-modal");
     modal.classList.add("open");
     switchCaseProcedure(procKey || "capcuu", prefillItem || null);
-  }
-
-  function openCaseModalFromSchedule(rawIdx) {
-    const item = scheduleItems[rawIdx];
-    if (!item) return;
-    const procKey = resolveProcedureKeyFromMethod(item.phuongPhap);
-    openCaseModal(procKey, item);
   }
 
   function closeCaseModal() {

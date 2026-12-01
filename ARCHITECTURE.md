@@ -48,10 +48,18 @@
 
 ## 7. Authentication Architecture (Approved: Option 2 — Google Sign-In Gate)
 - **Decision:** Integrate a blocking login gate directly inside [index.html](index.html) using Google Identity Services (`gsi/client`), paired with server-side token verification and HMAC-signed session tokens in [apps-script/Code.gs](apps-script/Code.gs).
-- **Allowlist:** Restricted initially to `nhanthu0165@gmail.com` (overridable via Apps Script `ScriptProperties` key `ALLOWED_EMAILS`, comma-separated).
+- **Allowlist:** Restricted to `nhanthu0165@gmail.com` and `nsth.bvbd@gmail.com` (overridable via Apps Script `ScriptProperties` key `ALLOWED_EMAILS`, comma-separated).
 - **Token Flow:**
   1. `index.html` hides `.portal-container` behind `#auth-gate` until authenticated.
   2. Google Sign-In returns an `idToken` (JWT), sent to `Code.gs` (`POST action=loginWithGoogle`).
   3. `Code.gs` verifies `idToken` against `https://oauth2.googleapis.com/tokeninfo` (audience, `email_verified`, issuer, expiration, and email allowlist) and issues a 12-hour HMAC-SHA256 `sessionToken` signed with an auto-generated secret stored in `ScriptProperties` (`AUTH_SESSION_SECRET`).
   4. All protected endpoints (`getSchedule`, `getShiftData`, `savePptx`, `exportErcp`, `submitCase`) require a valid `sessionToken`. Schedule loading uses authenticated `action=getSchedule` instead of public `gviz/tq` so department Sheets can be locked to private/restricted access.
-- **Constraint:** Google Identity Services requires HTTPS (e.g., GitHub Pages) or `http://localhost` and does not run under `file://`. A Google Cloud OAuth 2.0 Web Client ID must be configured.
+## 8. Tracking Board & Weekly Duty Rosters (Doctors & Nurses)
+- **Layout (`KHỐI 3` in [index.html](index.html)):**
+  - Replaced the `Danh sách chi tiết` view, method filter, search box, and inline `Nhập ca` buttons in the weekly procedure grid with 3 synchronized tabs sharing the weekly navigator (`Tuần trước / Tuần này / Tuần sau`):
+    1. `Lịch thủ thuật (T2–T6)` (weekly procedure matrix)
+    2. `Lịch công tác Bác sĩ` (11 assignment rows × 7 days `Thứ Hai → CN`)
+    3. `Lịch công tác Điều dưỡng` (14 assignment sub-rows across 10 groups × 7 days `Thứ Hai → CN`, preserving yellow morning highlight and green rest/compensation row)
+- **Persistence (`apps-script/Code.gs`):**
+  - `GET action=getDutySchedule&weekMondayYmd=YYYY-MM-DD` and `POST action=saveDutySchedule` (authenticated + `LockService`) read/upsert weekly roster JSON by `(weekMondayYmd, dutyType)` into a dedicated Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` inside `PROJECT_ROOT_FOLDER_ID` (cached via `ScriptProperties` `DUTY_SPREADSHEET_ID`).
+  - Supports in-web weekly editing and `Sao chép từ tuần trước`, with default seed data for week `2026-11-30`.
