@@ -996,3 +996,15 @@ function submitCase_(payload) {
     lock.releaseLock();
   }
 }
+
+/**
+ * Chạy thủ công hàm này 1 lần trong Apps Script Editor để kích hoạt xin đủ quyền
+ * (bao gồm UrlFetchApp.fetch, SpreadsheetApp, DriveApp, DocumentApp).
+ */
+function authorizePermissions() {
+  getSessionSecret_();
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo', { muteHttpExceptions: true });
+  DriveApp.getFolderById(CONFIG.PROJECT_ROOT_FOLDER_ID).getName();
+  SpreadsheetApp.openById(CONFIG.SCHEDULE_SPREADSHEET_ID).getName();
+  return 'OK - Đã đủ quyền cho toàn bộ ứng dụng';
+}
