@@ -15,11 +15,107 @@ const CONFIG = {
   SCHEDULE_SHEET_NAME: 'Câu trả lời biểu mẫu 3',
   ERCP_SPREADSHEET_ID: '1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys',
   ENDO_EMERGENCY_SPREADSHEET_ID: '15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc',
+  ESD_SPREADSHEET_ID: '1Z2-kFCybN22QJTc8TmvW7HfRXG1ZP-QVYcN075bSRcc',
+  NONG_SPREADSHEET_ID: '12e52ZXHJ-X8078gonAc-lBNq-_hf1PQccC0LkWJe1R0',
+  EUS_SPREADSHEET_ID: '1OmxmI6SgvIhiLjfnAJQ_lfrjVSFiRsRoPggxx08F3fA',
   DATA_SHEET_NAME: 'Câu trả lời biểu mẫu 1',
   PROJECT_ROOT_FOLDER_ID: '11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F',
   PPTX_SUBFOLDER_NAME: 'Báo cáo trực PPTX theo ngày',
   ERCP_DOCS_FOLDER_ID: '1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy',
-  TIMEZONE: 'Asia/Ho_Chi_Minh'
+  ESD_FILES_FOLDER_ID: '11RUYtn-0kXDc_yaxyqbsa7ESi_o7eTgxBQ2dixtTAVMiMI4gH-IJlyR7JS9IRg6-XMcsuRme',
+  NONG_FILES_FOLDER_ID: '12s2SA9Ml3TuTgpzbfpE27gSUsSGwjA3HkVgm9SLWkm91wDj1UE_ThyB4ACal1rRbIaaR-S1q',
+  TIMEZONE: 'Asia/Ho_Chi_Minh',
+  GOOGLE_CLIENT_ID: '409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com',
+  ALLOWED_EMAILS: ['nhanthu0165@gmail.com'],
+  SESSION_TTL_MS: 12 * 60 * 60 * 1000
+};
+
+const PROCEDURE_CONFIGS = {
+  capcuu: {
+    label: 'Can thiệp cấp cứu',
+    spreadsheetId: CONFIG.ENDO_EMERGENCY_SPREADSHEET_ID,
+    sheetName: CONFIG.DATA_SHEET_NAME,
+    requiredFields: [
+      'Ngày làm thủ thuật',
+      'Họ và Tên bệnh nhân',
+      'Năm sinh',
+      'Mã số hồ sơ/ Mã bệnh nhân',
+      'Chẩn đoán',
+      'Phương pháp điều trị'
+    ]
+  },
+  ercp: {
+    label: 'ERCP',
+    spreadsheetId: CONFIG.ERCP_SPREADSHEET_ID,
+    sheetName: CONFIG.DATA_SHEET_NAME,
+    requiredFields: [
+      'Ngày làm thủ thuật',
+      'Chương trình hay cấp cứu',
+      'Họ và Tên bệnh nhân',
+      'Năm sinh',
+      'Mã số hồ sơ/ Mã bệnh nhân',
+      'Triệu chứng lâm sàng',
+      'Tiền căn',
+      'Bạch cầu',
+      'Bili TP/TT',
+      'Kết quả MSCT/Siêu âm/MRI',
+      'Chẩn đoán',
+      'Phương pháp điều trị'
+    ]
+  },
+  esd: {
+    label: 'ESD',
+    spreadsheetId: CONFIG.ESD_SPREADSHEET_ID,
+    sheetName: CONFIG.DATA_SHEET_NAME,
+    filesFolderId: CONFIG.ESD_FILES_FOLDER_ID,
+    requiredFields: [
+      'Ngày làm thủ thuật',
+      'Bác sĩ thực hiện',
+      'Họ và Tên bệnh nhân',
+      'Năm sinh',
+      'Mã số hồ sơ/ Mã bệnh nhân',
+      'Tiền căn',
+      'Kết quả nội soi tiêu hoá',
+      'Kết quả MSCT/Siêu âm/MRI',
+      'Chẩn đoán',
+      'Phương pháp điều trị'
+    ]
+  },
+  nong: {
+    label: 'Nong nội soi',
+    spreadsheetId: CONFIG.NONG_SPREADSHEET_ID,
+    sheetName: CONFIG.DATA_SHEET_NAME,
+    filesFolderId: CONFIG.NONG_FILES_FOLDER_ID,
+    requiredFields: [
+      'Ngày làm thủ thuật',
+      'Bác sĩ thực hiện',
+      'Họ và Tên bệnh nhân',
+      'Năm sinh',
+      'Mã số hồ sơ/ Mã bệnh nhân',
+      'Tiền căn',
+      'Kết quả nội soi',
+      'Kết quả MSCT/Siêu âm/MRI',
+      'Chẩn đoán',
+      'Phương pháp điều trị'
+    ]
+  },
+  eus: {
+    label: 'EUS (Siêu âm nội soi)',
+    spreadsheetId: CONFIG.EUS_SPREADSHEET_ID,
+    sheetName: CONFIG.DATA_SHEET_NAME,
+    requiredFields: [
+      'Ngày làm thủ thuật',
+      'Bác sĩ thực hiện',
+      'Họ và Tên bệnh nhân',
+      'Năm sinh',
+      'Mã số hồ sơ/ Mã bệnh nhân',
+      'Tiền căn',
+      'Kết quả nội soi',
+      'Kết quả MSCT/Siêu âm/MRI',
+      'Chẩn đoán',
+      'Phương pháp điều trị'
+    ]
+  }
 };
 
 function doGet(e) {
@@ -31,8 +127,15 @@ function doGet(e) {
       return jsonResponse({
         ok: true,
         service: 'khoanoisoitieuhoabd-apps-script',
-        timezone: CONFIG.TIMEZONE
+        timezone: CONFIG.TIMEZONE,
+        authRequired: true,
+        clientIdConfigured: Boolean(getGoogleClientId_())
       });
+    }
+
+    const auth = requireAuth_(params.token);
+    if (!auth.ok) {
+      return jsonResponse(auth);
     }
 
     if (action === 'getShiftData') {
@@ -58,6 +161,25 @@ function doPost(e) {
     const payload = JSON.parse(e.postData.contents);
     const action = (payload.action || '').trim();
 
+    if (action === 'loginWithGoogle') {
+      return jsonResponse(loginWithGoogle_(payload.idToken));
+    }
+
+    if (action === 'verifySession') {
+      const auth = requireAuth_(payload.token);
+      if (!auth.ok) return jsonResponse(auth);
+      return jsonResponse({
+        ok: true,
+        user: { email: auth.email, name: auth.name || auth.email },
+        expiresAt: auth.exp
+      });
+    }
+
+    const auth = requireAuth_(payload.token);
+    if (!auth.ok) {
+      return jsonResponse(auth);
+    }
+
     if (action === 'savePptx') {
       return jsonResponse(savePptxToDrive_(payload.fileName, payload.base64Data));
     }
@@ -73,10 +195,167 @@ function doPost(e) {
       return jsonResponse(getShiftData_(shiftDate));
     }
 
+    if (action === 'submitCase') {
+      return jsonResponse(submitCase_(payload));
+    }
+
     return jsonResponse({ ok: false, error: 'Unsupported POST action: ' + action });
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message || String(err) });
   }
+}
+
+function getScriptProp_(key) {
+  try {
+    return PropertiesService.getScriptProperties().getProperty(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function setScriptProp_(key, val) {
+  PropertiesService.getScriptProperties().setProperty(key, String(val));
+}
+
+function getGoogleClientId_() {
+  return String(getScriptProp_('GOOGLE_CLIENT_ID') || CONFIG.GOOGLE_CLIENT_ID || '').trim();
+}
+
+function getAllowedEmails_() {
+  const fromProp = getScriptProp_('ALLOWED_EMAILS');
+  const list = fromProp
+    ? fromProp.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+    : (CONFIG.ALLOWED_EMAILS || []).map(s => String(s).trim().toLowerCase()).filter(Boolean);
+  return list;
+}
+
+function isEmailAllowed_(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized) return false;
+  return getAllowedEmails_().includes(normalized);
+}
+
+function getSessionSecret_() {
+  let secret = getScriptProp_('AUTH_SESSION_SECRET');
+  if (!secret) {
+    secret = Utilities.getUuid() + '-' + Utilities.getUuid();
+    setScriptProp_('AUTH_SESSION_SECRET', secret);
+  }
+  return secret;
+}
+
+function constantTimeEquals_(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  if (sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function signSessionPayload_(payloadObj) {
+  const payloadB64 = Utilities.base64EncodeWebSafe(JSON.stringify(payloadObj));
+  const sigBytes = Utilities.computeHmacSha256Signature(payloadB64, getSessionSecret_());
+  const sigB64 = Utilities.base64EncodeWebSafe(sigBytes);
+  return `${payloadB64}.${sigB64}`;
+}
+
+function verifySessionToken_(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) {
+    return { ok: false, code: 'AUTH_REQUIRED', error: 'Vui lòng đăng nhập để tiếp tục.' };
+  }
+  const parts = token.split('.');
+  if (parts.length !== 2) {
+    return { ok: false, code: 'AUTH_REQUIRED', error: 'Phiên đăng nhập không hợp lệ.' };
+  }
+  const [payloadB64, sigB64] = parts;
+  const expectedSig = Utilities.base64EncodeWebSafe(
+    Utilities.computeHmacSha256Signature(payloadB64, getSessionSecret_())
+  );
+  if (!constantTimeEquals_(sigB64, expectedSig)) {
+    return { ok: false, code: 'AUTH_REQUIRED', error: 'Chữ ký phiên đăng nhập không hợp lệ.' };
+  }
+
+  let payload;
+  try {
+    const rawJson = Utilities.newBlob(Utilities.base64DecodeWebSafe(payloadB64)).getDataAsString('UTF-8');
+    payload = JSON.parse(rawJson);
+  } catch {
+    return { ok: false, code: 'AUTH_REQUIRED', error: 'Dữ liệu phiên đăng nhập bị lỗi.' };
+  }
+
+  if (!payload || !payload.exp || Date.now() > Number(payload.exp)) {
+    return { ok: false, code: 'AUTH_EXPIRED', error: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.' };
+  }
+  if (!isEmailAllowed_(payload.email)) {
+    return { ok: false, code: 'AUTH_FORBIDDEN', error: 'Email không có quyền truy cập hệ thống.' };
+  }
+  return { ok: true, email: payload.email, name: payload.name || payload.email, exp: payload.exp };
+}
+
+function requireAuth_(token) {
+  return verifySessionToken_(token);
+}
+
+function loginWithGoogle_(idToken) {
+  if (!idToken || typeof idToken !== 'string') {
+    return { ok: false, code: 'AUTH_REQUIRED', error: 'Thiếu mã xác thực Google ID Token.' };
+  }
+
+  const expectedClientId = getGoogleClientId_();
+  if (!expectedClientId) {
+    return {
+      ok: false,
+      code: 'AUTH_MISCONFIGURED',
+      error: 'Apps Script chưa cấu hình GOOGLE_CLIENT_ID trong ScriptProperties hoặc CONFIG.'
+    };
+  }
+
+  const res = UrlFetchApp.fetch(
+    'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken),
+    { muteHttpExceptions: true }
+  );
+  if (res.getResponseCode() !== 200) {
+    return { ok: false, code: 'AUTH_INVALID', error: 'Xác thực Google thất bại hoặc token đã hết hạn.' };
+  }
+
+  const info = JSON.parse(res.getContentText() || '{}');
+  const validIss = info.iss === 'https://accounts.google.com' || info.iss === 'accounts.google.com';
+  if (!validIss) {
+    return { ok: false, code: 'AUTH_INVALID', error: 'Nguồn phát hành token Google không hợp lệ.' };
+  }
+  if (String(info.aud || '').trim() !== expectedClientId) {
+    return { ok: false, code: 'AUTH_INVALID', error: 'Client ID của Google Token không khớp cấu hình.' };
+  }
+  if (!(info.email_verified === true || info.email_verified === 'true')) {
+    return { ok: false, code: 'AUTH_INVALID', error: 'Email Google chưa được xác minh.' };
+  }
+  if (Number(info.exp || 0) * 1000 <= Date.now()) {
+    return { ok: false, code: 'AUTH_EXPIRED', error: 'Token đăng nhập Google đã hết hạn.' };
+  }
+
+  const email = String(info.email || '').trim().toLowerCase();
+  if (!isEmailAllowed_(email)) {
+    return {
+      ok: false,
+      code: 'AUTH_FORBIDDEN',
+      error: `Tài khoản ${email} chưa được cấp quyền truy cập cổng thông tin khoa.`
+    };
+  }
+
+  const now = Date.now();
+  const expiresAt = now + (CONFIG.SESSION_TTL_MS || 12 * 60 * 60 * 1000);
+  const name = String(info.name || email);
+  const sessionToken = signSessionPayload_({ email, name, iat: now, exp: expiresAt });
+
+  return {
+    ok: true,
+    sessionToken,
+    expiresAt,
+    user: { email, name, picture: info.picture || '' }
+  };
 }
 
 function jsonResponse(obj) {
@@ -521,4 +800,199 @@ function getScheduleData_() {
   }
 
   return { ok: true, items };
+}
+
+function normalizeHeaderKey_(headerText) {
+  return String(headerText || '').trim().toLowerCase();
+}
+
+function buildHeaderIndexMap_(headers) {
+  const map = {};
+  for (let i = 0; i < headers.length; i++) {
+    const key = normalizeHeaderKey_(headers[i]);
+    if (key && map[key] === undefined) {
+      map[key] = i + 1; // 1-based column index
+    }
+  }
+  return map;
+}
+
+function colIndexToLetter_(colIndex) {
+  let col = colIndex;
+  let letter = '';
+  while (col > 0) {
+    const rem = (col - 1) % 26;
+    letter = String.fromCharCode(65 + rem) + letter;
+    col = Math.floor((col - 1) / 26);
+  }
+  return letter;
+}
+
+function findLastDataRow_(sheet, headerMap) {
+  const maxRow = sheet.getLastRow();
+  if (maxRow <= 1) return 1;
+
+  const anchorCols = [
+    headerMap['dấu thời gian'],
+    headerMap['họ và tên bệnh nhân'],
+    headerMap['ngày làm thủ thuật'],
+    headerMap['mã số hồ sơ/ mã bệnh nhân']
+  ].filter(Boolean);
+
+  const values = sheet.getDataRange().getValues();
+  for (let r = values.length - 1; r >= 1; r--) {
+    const row = values[r];
+    const hasAnchorData = anchorCols.length
+      ? anchorCols.some(colIdx => String(row[colIdx - 1] || '').trim() !== '')
+      : row.some(cell => String(cell || '').trim() !== '');
+    if (hasAnchorData) {
+      return r + 1;
+    }
+  }
+  return 1;
+}
+
+function parseSheetDateOnly_(val) {
+  if (!val) return null;
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return new Date(`${s}T00:00:00+07:00`);
+  }
+  return parseDateValue_(s);
+}
+
+function saveCaseAttachments_(folderId, attachments, dateYmd, mahs) {
+  if (!folderId || !Array.isArray(attachments) || !attachments.length) return [];
+  if (attachments.length > 5) {
+    throw new Error('Chỉ hỗ trợ tối đa 5 tệp đính kèm mỗi lần gửi.');
+  }
+
+  const allowedMime = {
+    'image/jpeg': true,
+    'image/jpg': true,
+    'image/png': true,
+    'image/webp': true,
+    'image/gif': true,
+    'application/pdf': true
+  };
+
+  const folder = DriveApp.getFolderById(folderId);
+  const safeMahs = String(mahs || 'BN').replace(/[^a-zA-Z0-9_-]/g, '');
+  const prefix = `${dateYmd || formatYmd_(new Date())}_${safeMahs || 'BN'}`;
+  const urls = [];
+
+  attachments.forEach((att, idx) => {
+    if (!att || !att.base64Data) return;
+    const mimeType = String(att.mimeType || 'image/jpeg').toLowerCase();
+    if (!allowedMime[mimeType]) {
+      throw new Error('Định dạng tệp không được hỗ trợ: ' + mimeType);
+    }
+    const bytes = Utilities.base64Decode(att.base64Data);
+    if (bytes.length > 5 * 1024 * 1024) {
+      throw new Error('Tệp vượt quá giới hạn 5MB: ' + (att.name || idx + 1));
+    }
+    const safeName = String(att.name || `anh-${idx + 1}.jpg`).replace(/[\\/:*?"<>|]/g, '-');
+    const blob = Utilities.newBlob(bytes, mimeType, `${prefix}_${safeName}`);
+    const file = folder.createFile(blob);
+    urls.push(`https://drive.google.com/open?id=${file.getId()}`);
+  });
+
+  return urls;
+}
+
+function submitCase_(payload) {
+  const procedureKey = String((payload && payload.procedureKey) || '').trim().toLowerCase();
+  const proc = PROCEDURE_CONFIGS[procedureKey];
+  if (!proc) {
+    return { ok: false, error: 'Phân hệ thủ thuật không hợp lệ: ' + procedureKey };
+  }
+
+  const rawFields = (payload && payload.fields && typeof payload.fields === 'object') ? payload.fields : {};
+  const fields = {};
+  Object.keys(rawFields).forEach(k => {
+    const val = rawFields[k];
+    fields[k] = val === null || val === undefined ? '' : String(val).trim();
+  });
+
+  for (let i = 0; i < proc.requiredFields.length; i++) {
+    const reqKey = proc.requiredFields[i];
+    if (!fields[reqKey]) {
+      return { ok: false, error: `Vui lòng nhập đầy đủ trường bắt buộc: ${reqKey}` };
+    }
+  }
+
+  const procDate = parseSheetDateOnly_(fields['Ngày làm thủ thuật']);
+  if (!procDate || isNaN(procDate.getTime())) {
+    return { ok: false, error: 'Ngày làm thủ thuật không hợp lệ.' };
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = SpreadsheetApp.openById(proc.spreadsheetId);
+    const sheet = ss.getSheetByName(proc.sheetName) || ss.getSheets()[0];
+    const lastCol = sheet.getLastColumn();
+    if (lastCol < 1) {
+      return { ok: false, error: 'Bảng tính đích chưa có dòng tiêu đề.' };
+    }
+
+    const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    const headerMap = buildHeaderIndexMap_(headers);
+    const targetRow = findLastDataRow_(sheet, headerMap) + 1;
+    const now = new Date();
+    const procYmd = Utilities.formatDate(procDate, CONFIG.TIMEZONE, 'yyyy-MM-dd');
+
+    const attachmentUrls = saveCaseAttachments_(
+      proc.filesFolderId,
+      payload && payload.attachments,
+      procYmd,
+      fields['Mã số hồ sơ/ Mã bệnh nhân']
+    );
+    if (attachmentUrls.length) {
+      const existingImg = fields['Hình ảnh'] || fields['Hình ảnh '] || '';
+      fields['Hình ảnh'] = existingImg
+        ? `${existingImg}, ${attachmentUrls.join(', ')}`
+        : attachmentUrls.join(', ');
+    }
+
+    const tsCol = headerMap['dấu thời gian'];
+    if (tsCol) {
+      sheet.getRange(targetRow, tsCol).setValue(now);
+    }
+
+    Object.keys(fields).forEach(fieldName => {
+      const colIdx = headerMap[normalizeHeaderKey_(fieldName)];
+      if (!colIdx) return;
+      const cell = sheet.getRange(targetRow, colIdx);
+      if (cell.getFormula()) return;
+      if (normalizeHeaderKey_(fieldName) === 'ngày làm thủ thuật') {
+        cell.setValue(procDate);
+      } else {
+        cell.setValue(fields[fieldName]);
+      }
+    });
+
+    // Giữ công thức tính Tuổi nếu sheet có cột Tuổi trống
+    const tuoiCol = headerMap['tuổi'];
+    const birthCol = headerMap['năm sinh'];
+    if (tuoiCol && birthCol && !fields['Tuổi']) {
+      const tuoiCell = sheet.getRange(targetRow, tuoiCol);
+      const existingFormula = tuoiCell.getFormula();
+      const existingVal = tuoiCell.getValues()[0][0];
+      if (!existingFormula && existingVal === '' && /^\d{4}$/.test(fields['Năm sinh'] || '')) {
+        tuoiCell.setFormula(`=YEAR(TODAY())-${colIndexToLetter_(birthCol)}${targetRow}`);
+      }
+    }
+
+    return {
+      ok: true,
+      procedureKey,
+      label: proc.label,
+      rowNumber: targetRow,
+      timestamp: Utilities.formatDate(now, CONFIG.TIMEZONE, 'dd/MM/yyyy HH:mm:ss'),
+      attachmentUrls
+    };
+  } finally {
+    lock.releaseLock();
+  }
 }

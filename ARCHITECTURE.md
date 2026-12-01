@@ -33,3 +33,25 @@
 ## 5. Security Decisions
 - Historical `.pptx` containing real patient data (`Giao-ban-tua-trực-TQ-BS-Quyết-14-06.pptx`) is excluded via `.gitignore` and never committed to the public GitHub repository.
 - Only the sanitized empty `template-bao-cao-truc.pptx` is committed.
+
+## 6. Web Case Entry Architecture (Approved: Option B)
+- **Scope:** Replace external redirects for the 5 procedure forms (`Can thiệp cấp cứu`, `ERCP`, `ESD`, `Nong`, `EUS`) with an in-portal modal form in [index.html](index.html), while keeping `Mở Google Form gốc (dự phòng)` links available inside the modal and keeping `Đăng ký Lịch thủ thuật` unchanged.
+- **Design Decision (Option B):**
+  - **Frontend schema & UI:** Define declarative field schemas for all 5 procedures inside the frontend so modals open instantaneously with tailored layouts, client-side validation, `localStorage` draft persistence, and a `Chọn ca từ Lịch thủ thuật` picker that auto-fills common patient metadata (`Họ và tên`, `Năm sinh`, `Mã HS`, `Khoa`, `Bác sĩ thực hiện`, `Ngày làm thủ thuật`).
+  - **Backend persistence (`apps-script/Code.gs`):** Add `POST action=submitCase` with `LockService.getScriptLock()`, server-side validation for required/typed fields, automatic `Dấu thời gian` generation (`Asia/Ho_Chi_Minh`), and header-name matching on row 1 of the target Google Sheet so column reordering never shifts data.
+- **Verified Form & Spreadsheet Mapping (`Câu trả lời biểu mẫu 1`):**
+  - `capcuu` (`15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc`): `Dấu thời gian`, `Ngày làm thủ thuật`, `Bác sĩ thực hiện`, `Họ và Tên bệnh nhân`, `Năm sinh`, `Mã số hồ sơ/ Mã bệnh nhân`, `Chẩn đoán`, `Phương pháp điều trị`.
+  - `ercp` (`1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys`): `Dấu thời gian`, `Ngày làm thủ thuật`, `Chương trình hay cấp cứu`, `Họ và Tên bệnh nhân`, `Năm sinh`, `Tuổi` (formula column preserved), `Mã số hồ sơ/ Mã bệnh nhân`, `Triệu chứng lâm sàng`, `Tiền căn`, `Bạch cầu`, `Bili TP/TT`, `Các kết quả xét nghiệm khác (nếu có)`, `Kết quả MSCT/Siêu âm/MRI`, `Chẩn đoán`, `Phương pháp điều trị`, `Bác sĩ thực hiện`.
+  - `esd` (`1Z2-kFCybN22QJTc8TmvW7HfRXG1ZP-QVYcN075bSRcc`, files folder `11RUYtn-0kXDc_yaxyqbsa7ESi_o7eTgxBQ2dixtTAVMiMI4gH-IJlyR7JS9IRg6-XMcsuRme`): `Dấu thời gian`, `Ngày làm thủ thuật`, `Bác sĩ thực hiện`, `Họ và Tên bệnh nhân`, `Năm sinh`, `Mã số hồ sơ/ Mã bệnh nhân`, `Tiền căn`, `Kết quả nội soi tiêu hoá`, `Kết quả nội soi siêu âm`, `Kết quả MSCT/Siêu âm/MRI`, `Chẩn đoán`, `Phương pháp điều trị`, `Kết quả giải phẫu bệnh`, `Tường trình thủ thuật`, `Hình ảnh `.
+  - `nong` (`12e52ZXHJ-X8078gonAc-lBNq-_hf1PQccC0LkWJe1R0`, files folder `12s2SA9Ml3TuTgpzbfpE27gSUsSGwjA3HkVgm9SLWkm91wDj1UE_ThyB4ACal1rRbIaaR-S1q`): `Dấu thời gian`, `Ngày làm thủ thuật`, `Bác sĩ thực hiện`, `Họ và Tên bệnh nhân`, `Năm sinh`, `Mã số hồ sơ/ Mã bệnh nhân`, `Tiền căn`, `Kết quả nội soi`, `Kết quả MSCT/Siêu âm/MRI`, `Chẩn đoán`, `Phương pháp điều trị`, `Hình ảnh `.
+  - `eus` (`1OmxmI6SgvIhiLjfnAJQ_lfrjVSFiRsRoPggxx08F3fA`): `Dấu thời gian`, `Ngày làm thủ thuật`, `Bác sĩ thực hiện`, `Họ và Tên bệnh nhân`, `Năm sinh`, `Mã số hồ sơ/ Mã bệnh nhân`, `Tiền căn`, `Kết quả nội soi`, `Kết quả MSCT/Siêu âm/MRI`, `Chẩn đoán`, `Phương pháp điều trị`, `Kết quả giải phẫu bệnh`.
+
+## 7. Authentication Architecture (Approved: Option 2 — Google Sign-In Gate)
+- **Decision:** Integrate a blocking login gate directly inside [index.html](index.html) using Google Identity Services (`gsi/client`), paired with server-side token verification and HMAC-signed session tokens in [apps-script/Code.gs](apps-script/Code.gs).
+- **Allowlist:** Restricted initially to `nhanthu0165@gmail.com` (overridable via Apps Script `ScriptProperties` key `ALLOWED_EMAILS`, comma-separated).
+- **Token Flow:**
+  1. `index.html` hides `.portal-container` behind `#auth-gate` until authenticated.
+  2. Google Sign-In returns an `idToken` (JWT), sent to `Code.gs` (`POST action=loginWithGoogle`).
+  3. `Code.gs` verifies `idToken` against `https://oauth2.googleapis.com/tokeninfo` (audience, `email_verified`, issuer, expiration, and email allowlist) and issues a 12-hour HMAC-SHA256 `sessionToken` signed with an auto-generated secret stored in `ScriptProperties` (`AUTH_SESSION_SECRET`).
+  4. All protected endpoints (`getSchedule`, `getShiftData`, `savePptx`, `exportErcp`, `submitCase`) require a valid `sessionToken`. Schedule loading uses authenticated `action=getSchedule` instead of public `gviz/tq` so department Sheets can be locked to private/restricted access.
+- **Constraint:** Google Identity Services requires HTTPS (e.g., GitHub Pages) or `http://localhost` and does not run under `file://`. A Google Cloud OAuth 2.0 Web Client ID must be configured.

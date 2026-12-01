@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
     --primary: #0b5ed7;
@@ -809,11 +810,378 @@
     font-weight: 600;
     margin-bottom: 8px;
   }
+
+  /* --- 6. MODAL NHẬP CA BỆNH TRỰC TIẾP --- */
+  .proc-card {
+    cursor: pointer;
+  }
+  .proc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .proc-fallback-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .proc-fallback-link:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .case-modal-card {
+    max-width: 820px;
+  }
+  .case-proc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 18px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+  }
+  .case-proc-tab {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .case-proc-tab:hover {
+    border-color: #94a3b8;
+    color: var(--text-main);
+  }
+  .case-proc-tab.active {
+    background: var(--case-accent, var(--primary));
+    border-color: var(--case-accent, var(--primary));
+    color: #ffffff;
+  }
+
+  .prefill-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prefill-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+  .prefill-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .prefill-search {
+    width: 210px;
+    padding: 7px 10px;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    background: #ffffff;
+  }
+  .prefill-select {
+    flex: 1;
+    min-width: 220px;
+    padding: 7px 10px;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    background: #ffffff;
+    color: var(--text-main);
+  }
+  .prefill-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #1e40af;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .case-form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+  .col-12 { grid-column: span 12; }
+  .col-8 { grid-column: span 8; }
+  .col-6 { grid-column: span 6; }
+  .col-4 { grid-column: span 4; }
+  .col-3 { grid-column: span 3; }
+
+  @media (max-width: 680px) {
+    .col-8, .col-6, .col-4, .col-3 {
+      grid-column: span 12;
+    }
+    .prefill-search {
+      width: 100%;
+    }
+  }
+
+  .req-star {
+    color: var(--crimson);
+    margin-left: 2px;
+  }
+  .form-textarea {
+    width: 100%;
+    min-height: 68px;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text-main);
+    resize: vertical;
+  }
+  .form-textarea:focus {
+    outline: 2px solid var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .field-invalid {
+    border-color: var(--crimson) !important;
+    background-color: #fff5f5 !important;
+  }
+
+  .choice-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .choice-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    user-select: none;
+  }
+  .choice-pill:hover {
+    border-color: var(--primary);
+    background: #f8fafc;
+  }
+  .choice-pill input {
+    accent-color: var(--case-accent, var(--primary));
+    cursor: pointer;
+  }
+  .choice-pill.selected {
+    border-color: var(--case-accent, var(--primary));
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+  .other-input-wrap {
+    margin-top: 6px;
+  }
+
+  .upload-box {
+    border: 1px dashed #94a3b8;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .upload-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .upload-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.78rem;
+  }
+  .upload-chip button {
+    border: none;
+    background: transparent;
+    color: var(--crimson);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .case-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sched-fill-btn {
+    margin-top: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    font-family: inherit;
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .sched-fill-btn:hover {
+    background: #dbeafe;
+  }
+
+  /* --- 7. CỔNG ĐĂNG NHẬP GOOGLE --- */
+  .auth-gate {
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 12px;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .auth-card-head {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 24px;
+  }
+  .auth-card-head .badge-unit {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .auth-card-head h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .auth-card-head p {
+    font-size: 0.84rem;
+    color: #cbd5e1;
+  }
+  .auth-card-body {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .auth-signin-slot {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+  .auth-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
 
-<div class="portal-container">
+<div id="auth-gate" class="auth-gate">
+  <div class="auth-card">
+    <div class="auth-card-head">
+      <div class="badge-unit">Khoa Nội soi Tiêu hóa</div>
+      <h2>ĐĂNG NHẬP HỆ THỐNG</h2>
+      <p>Chỉ tài khoản Google được cấp quyền mới truy cập được lịch thủ thuật và dữ liệu ca bệnh.</p>
+    </div>
+    <div class="auth-card-body">
+      <div id="auth-signin-slot" class="auth-signin-slot">
+        <span style="font-size:0.84rem;color:var(--text-muted);">Đang khởi tạo đăng nhập Google...</span>
+      </div>
+      <div id="auth-status" class="status-box"></div>
+      <details class="config-details">
+        <summary>Cấu hình Google OAuth Client ID &amp; Apps Script URL</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+          <div class="form-row">
+            <label for="auth-client-id-input">Google OAuth Client ID (<code>*.apps.googleusercontent.com</code>)</label>
+            <div class="btn-row">
+              <input type="text" id="auth-client-id-input" class="form-input" style="flex:1;" placeholder="1234567890-xxxx.apps.googleusercontent.com">
+              <button type="button" class="btn-action btn-outline" onclick="saveGoogleClientId()">Lưu Client ID</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="auth-gas-url-input">Apps Script Web App URL</label>
+            <div class="btn-row">
+              <input type="url" id="auth-gas-url-input" class="form-input" style="flex:1;" placeholder="https://script.google.com/macros/s/.../exec">
+              <button type="button" class="btn-action btn-outline" onclick="saveAuthGasUrl()">Lưu URL</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div id="portal-root" class="portal-container" style="display:none;">
 
   <!-- KHỐI 1: BANNER KHOA NỘI SOI TIÊU HÓA -->
   <div class="portal-header">
@@ -835,6 +1203,10 @@
       <a href="https://drive.google.com/drive/folders/1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy" target="_blank" class="btn-hero btn-hero-secondary">
         📁 Thư mục Báo cáo ngày
       </a>
+      <span id="auth-user-pill" class="auth-user-pill" style="display:none;"></span>
+      <button type="button" class="btn-hero btn-hero-secondary" onclick="logoutPortal()">
+        Đăng xuất
+      </button>
     </div>
   </div>
 
@@ -846,7 +1218,7 @@
 
   <div class="procedure-grid">
     <!-- 1. NỘI SOI CAN THIỆP CẤP CỨU -->
-    <a href="https://docs.google.com/forms/d/1CYPUkDSrOGeGnV_rI7GafKcdThUoreTu2mGD1X4iMwQ/viewform" target="_blank" class="proc-card" style="--card-accent: #dc2626; --card-soft: #fee2e2;">
+    <div role="button" tabindex="0" onclick="openCaseModal('capcuu')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCaseModal('capcuu');}" class="proc-card" style="--card-accent: #dc2626; --card-soft: #fee2e2;">
       <div>
         <div class="proc-top">
           <span class="proc-code">CẤP CỨU</span>
@@ -855,11 +1227,14 @@
         <h3 class="proc-title">CAN THIỆP CẤP CỨU</h3>
         <p class="proc-desc">Ghi nhận các ca nội soi can thiệp cấp cứu: cầm máu tiêu hóa, lấy dị vật, giải áp cấp cứu.</p>
       </div>
-      <div class="proc-action">Mở phiếu cấp cứu →</div>
-    </a>
+      <div class="proc-footer">
+        <span class="proc-action">Nhập ca trực tiếp →</span>
+        <a href="https://docs.google.com/forms/d/1CYPUkDSrOGeGnV_rI7GafKcdThUoreTu2mGD1X4iMwQ/viewform" target="_blank" class="proc-fallback-link" onclick="event.stopPropagation()">Form gốc ↗</a>
+      </div>
+    </div>
 
     <!-- 2. ERCP -->
-    <a href="https://docs.google.com/forms/d/1dUkDFxf9OfcSbvAVA1oiGolI3abMv63gPOpIDIem7Dc/viewform" target="_blank" class="proc-card" style="--card-accent: #0b5ed7; --card-soft: #e7f1ff;">
+    <div role="button" tabindex="0" onclick="openCaseModal('ercp')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCaseModal('ercp');}" class="proc-card" style="--card-accent: #0b5ed7; --card-soft: #e7f1ff;">
       <div>
         <div class="proc-top">
           <span class="proc-code">MẬT - TỤY</span>
@@ -868,11 +1243,14 @@
         <h3 class="proc-title">NHẬP CA ERCP</h3>
         <p class="proc-desc">Nội soi mật tụy ngược dòng: lấy sỏi, đặt stent đường mật/tụy, can thiệp nhú Vater.</p>
       </div>
-      <div class="proc-action">Mở phiếu nhập ERCP →</div>
-    </a>
+      <div class="proc-footer">
+        <span class="proc-action">Nhập ca trực tiếp →</span>
+        <a href="https://docs.google.com/forms/d/1dUkDFxf9OfcSbvAVA1oiGolI3abMv63gPOpIDIem7Dc/viewform" target="_blank" class="proc-fallback-link" onclick="event.stopPropagation()">Form gốc ↗</a>
+      </div>
+    </div>
 
     <!-- 3. ESD -->
-    <a href="https://docs.google.com/forms/d/1UV3GHeEILzQbGjDG-nqp3Jai_A3TLuNI1bkSZdfaDcI/viewform" target="_blank" class="proc-card" style="--card-accent: #0d9488; --card-soft: #ccfbf1;">
+    <div role="button" tabindex="0" onclick="openCaseModal('esd')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCaseModal('esd');}" class="proc-card" style="--card-accent: #0d9488; --card-soft: #ccfbf1;">
       <div>
         <div class="proc-top">
           <span class="proc-code">CAN THIỆP SỚM</span>
@@ -881,11 +1259,14 @@
         <h3 class="proc-title">NHẬP CA ESD</h3>
         <p class="proc-desc">Cắt tách dưới niêm mạc qua nội soi điều trị tổn thương tiền ung thư & ung thư sớm.</p>
       </div>
-      <div class="proc-action">Mở phiếu nhập ESD →</div>
-    </a>
+      <div class="proc-footer">
+        <span class="proc-action">Nhập ca trực tiếp →</span>
+        <a href="https://docs.google.com/forms/d/1UV3GHeEILzQbGjDG-nqp3Jai_A3TLuNI1bkSZdfaDcI/viewform" target="_blank" class="proc-fallback-link" onclick="event.stopPropagation()">Form gốc ↗</a>
+      </div>
+    </div>
 
     <!-- 4. NONG (NỘI SOI CAN THIỆP) -->
-    <a href="https://docs.google.com/forms/d/1NIbCFzcT4NEccKxkeetLEtMzeC8qe26IuJe3f1TGdic/viewform" target="_blank" class="proc-card" style="--card-accent: #d97706; --card-soft: #fef3c7;">
+    <div role="button" tabindex="0" onclick="openCaseModal('nong')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCaseModal('nong');}" class="proc-card" style="--card-accent: #d97706; --card-soft: #fef3c7;">
       <div>
         <div class="proc-top">
           <span class="proc-code">NỘI SOI CAN THIỆP</span>
@@ -894,11 +1275,14 @@
         <h3 class="proc-title">NHẬP CA NONG</h3>
         <p class="proc-desc">Nong hẹp thực quản, môn vị, đại trực tràng bằng bóng hoặc que nong Savary-Gilliard.</p>
       </div>
-      <div class="proc-action">Mở phiếu nhập Nong →</div>
-    </a>
+      <div class="proc-footer">
+        <span class="proc-action">Nhập ca trực tiếp →</span>
+        <a href="https://docs.google.com/forms/d/1NIbCFzcT4NEccKxkeetLEtMzeC8qe26IuJe3f1TGdic/viewform" target="_blank" class="proc-fallback-link" onclick="event.stopPropagation()">Form gốc ↗</a>
+      </div>
+    </div>
 
     <!-- 5. EUS -->
-    <a href="https://docs.google.com/forms/d/1JSwHbBd5_k5697aTU9k5gdWGJJ1tHM6J7S-kJbBno2E/viewform" target="_blank" class="proc-card" style="--card-accent: #4f46e5; --card-soft: #e0e7ff;">
+    <div role="button" tabindex="0" onclick="openCaseModal('eus')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCaseModal('eus');}" class="proc-card" style="--card-accent: #4f46e5; --card-soft: #e0e7ff;">
       <div>
         <div class="proc-top">
           <span class="proc-code">SIÊU ÂM NỘI SOI</span>
@@ -907,8 +1291,11 @@
         <h3 class="proc-title">NHẬP CA EUS</h3>
         <p class="proc-desc">Siêu âm nội soi chẩn đoán, chọc hút kim nhỏ (FNA/FNB) và dẫn lưu dưới hướng dẫn EUS.</p>
       </div>
-      <div class="proc-action">Mở phiếu nhập EUS →</div>
-    </a>
+      <div class="proc-footer">
+        <span class="proc-action">Nhập ca trực tiếp →</span>
+        <a href="https://docs.google.com/forms/d/1JSwHbBd5_k5697aTU9k5gdWGJJ1tHM6J7S-kJbBno2E/viewform" target="_blank" class="proc-fallback-link" onclick="event.stopPropagation()">Form gốc ↗</a>
+      </div>
+    </div>
   </div>
 
   <!-- KHỐI 3: BẢNG LỊCH THỦ THUẬT ĐỒNG BỘ -->
@@ -1051,22 +1438,260 @@
   </div>
 </div>
 
+<!-- MODAL NHẬP LIỆU CA BỆNH TRỰC TIẾP (5 PHÂN HỆ) -->
+<div id="case-modal" class="modal-backdrop" onclick="if (event.target === this) closeCaseModal()">
+  <div class="modal-card case-modal-card" role="dialog" aria-modal="true" aria-labelledby="case-modal-title">
+    <div id="case-modal-head" class="modal-head">
+      <h3 id="case-modal-title">Nhập ca bệnh thủ thuật</h3>
+      <button type="button" class="modal-close" onclick="closeCaseModal()" aria-label="Đóng">×</button>
+    </div>
+
+    <div id="case-proc-tabs" class="case-proc-tabs"></div>
+
+    <div class="modal-body">
+      <div class="prefill-box">
+        <div class="prefill-head">
+          <span>Chọn ca từ Lịch thủ thuật (tự động điền thông tin bệnh nhân)</span>
+          <label class="prefill-toggle">
+            <input type="checkbox" id="case-prefill-all" onchange="renderCaseSchedulePicker()">
+            Hiện tất cả thủ thuật
+          </label>
+        </div>
+        <div class="prefill-controls">
+          <input type="search" id="case-prefill-search" class="prefill-search" placeholder="Lọc tên BN, Mã HS, ngày..." oninput="renderCaseSchedulePicker()">
+          <select id="case-prefill-select" class="prefill-select" onchange="applySelectedScheduleCase()">
+            <option value="">-- Chọn bệnh nhân từ lịch --</option>
+          </select>
+        </div>
+        <div id="case-prefill-note" style="display:none;font-size:0.78rem;color:#1e40af;"></div>
+      </div>
+
+      <form id="case-entry-form" onsubmit="event.preventDefault(); submitCaseEntry();">
+        <div id="case-form-fields" class="case-form-grid"></div>
+      </form>
+
+      <div id="case-status" class="status-box"></div>
+
+      <div class="case-modal-footer">
+        <div class="btn-row">
+          <button type="button" id="btn-submit-case" class="btn-action btn-primary" onclick="submitCaseEntry()">
+            Lưu ca bệnh lên Google Sheets
+          </button>
+          <button type="button" class="btn-action btn-outline" onclick="clearCaseDraft()">
+            Xóa nháp
+          </button>
+        </div>
+        <a id="case-fallback-form-link" href="#" target="_blank" class="btn-open-full">
+          Mở Google Form gốc (dự phòng) ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   // Sau khi deploy Apps Script (apps-script/Code.gs), có thể điền trực tiếp URL Web App vào đây
   const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwyhvt9NaSxnwGmE7HXhW4jHcL5XjRtzuY7LFpBPX6kaYWbiHsqH01r1MTyzxmzjQBY/exec";
+  const DEFAULT_GOOGLE_CLIENT_ID = "409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com";
   const GAS_URL_STORAGE_KEY = "nsth_apps_script_url";
+  const GOOGLE_CLIENT_ID_STORAGE_KEY = "nsth_google_client_id";
+  const AUTH_SESSION_STORAGE_KEY = "nsth_auth_session";
   const TEMPLATE_PPTX_PATH = "template-bao-cao-truc.pptx";
-  const SCHEDULE_SHEET_ID = "1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA";
-  const SCHEDULE_TAB_NAME = "Câu trả lời biểu mẫu 3";
 
   let currentReportMode = "shift";
   let cachedShiftData = null;
   let scheduleItems = [];
   let scheduleViewMode = "weekly";
   let scheduleWeekMondayYmd = "";
+  let currentAuthUser = null;
 
   function getGasUrl() {
     return (localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_APPS_SCRIPT_URL || "").trim();
+  }
+
+  function getGoogleClientId() {
+    return (localStorage.getItem(GOOGLE_CLIENT_ID_STORAGE_KEY) || DEFAULT_GOOGLE_CLIENT_ID || "").trim();
+  }
+
+  function getStoredAuthSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.token) return null;
+      if (parsed.expiresAt && Date.now() > Number(parsed.expiresAt)) {
+        localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function getSessionToken() {
+    const session = getStoredAuthSession();
+    return session ? session.token : "";
+  }
+
+  function saveAuthSession(sessionObj) {
+    try {
+      localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(sessionObj));
+    } catch {}
+  }
+
+  function clearAuthSession() {
+    currentAuthUser = null;
+    try {
+      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+    } catch {}
+  }
+
+  function showAuthStatus(kind, htmlMsg) {
+    const box = document.getElementById("auth-status");
+    if (!box) return;
+    box.className = "status-box show " + kind;
+    box.innerHTML = htmlMsg;
+  }
+
+  function hideAuthStatus() {
+    const box = document.getElementById("auth-status");
+    if (!box) return;
+    box.className = "status-box";
+    box.innerHTML = "";
+  }
+
+  function saveGoogleClientId() {
+    const val = document.getElementById("auth-client-id-input").value.trim();
+    if (val && !val.includes(".apps.googleusercontent.com")) {
+      showAuthStatus("err", "Client ID Google thường có dạng xxx.apps.googleusercontent.com");
+      return;
+    }
+    localStorage.setItem(GOOGLE_CLIENT_ID_STORAGE_KEY, val);
+    showAuthStatus("ok", val ? "Đã lưu Google OAuth Client ID." : "Đã xóa Client ID.");
+    initGoogleSignInButton();
+  }
+
+  function saveAuthGasUrl() {
+    const val = document.getElementById("auth-gas-url-input").value.trim();
+    if (val && !val.startsWith("https://script.google.com/")) {
+      showAuthStatus("err", "URL Apps Script phải bắt đầu bằng https://script.google.com/");
+      return;
+    }
+    localStorage.setItem(GAS_URL_STORAGE_KEY, val);
+    showAuthStatus("ok", val ? "Đã lưu Apps Script URL." : "Đã xóa URL.");
+  }
+
+  function handleAuthExpired(reasonMsg) {
+    clearAuthSession();
+    scheduleItems = [];
+    cachedShiftData = null;
+    closeCaseModal();
+    closeReportModal();
+    document.getElementById("portal-root").style.display = "none";
+    document.getElementById("auth-gate").style.display = "flex";
+    showAuthStatus("err", escapeHtml(reasonMsg || "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."));
+    initGoogleSignInButton();
+  }
+
+  function enterAuthenticatedPortal(user) {
+    currentAuthUser = user || null;
+    hideAuthStatus();
+    const pill = document.getElementById("auth-user-pill");
+    if (pill && user && user.email) {
+      pill.textContent = user.email;
+      pill.style.display = "inline-flex";
+    }
+    document.getElementById("auth-gate").style.display = "none";
+    document.getElementById("portal-root").style.display = "block";
+    scheduleWeekMondayYmd = getMondayYmd(new Date());
+    loadScheduleData(false);
+  }
+
+  function logoutPortal() {
+    clearAuthSession();
+    scheduleItems = [];
+    cachedShiftData = null;
+    const contentEl = document.getElementById("schedule-content");
+    if (contentEl) contentEl.innerHTML = "";
+    const pill = document.getElementById("auth-user-pill");
+    if (pill) {
+      pill.textContent = "";
+      pill.style.display = "none";
+    }
+    closeCaseModal();
+    closeReportModal();
+    if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
+      google.accounts.id.disableAutoSelect();
+    }
+    document.getElementById("portal-root").style.display = "none";
+    document.getElementById("auth-gate").style.display = "flex";
+    showAuthStatus("info", "Bạn đã đăng xuất.");
+    initGoogleSignInButton();
+  }
+
+  async function handleGoogleCredentialResponse(response) {
+    if (!response || !response.credential) {
+      showAuthStatus("err", "Không nhận được Google ID Token.");
+      return;
+    }
+    showAuthStatus("info", "Đang xác thực tài khoản Google với máy chủ khoa...");
+    try {
+      const res = await callGasPost({
+        action: "loginWithGoogle",
+        idToken: response.credential
+      }, { skipAuth: true });
+      saveAuthSession({
+        token: res.sessionToken,
+        user: res.user,
+        expiresAt: res.expiresAt
+      });
+      enterAuthenticatedPortal(res.user);
+    } catch (err) {
+      showAuthStatus("err", escapeHtml(err.message || "Đăng nhập thất bại."));
+    }
+  }
+
+  function initGoogleSignInButton(attempt = 0) {
+    const slot = document.getElementById("auth-signin-slot");
+    if (!slot) return;
+    const clientInput = document.getElementById("auth-client-id-input");
+    const gasInput = document.getElementById("auth-gas-url-input");
+    if (clientInput) clientInput.value = getGoogleClientId();
+    if (gasInput) gasInput.value = getGasUrl();
+
+    if (typeof window !== "undefined" && window.location && window.location.protocol === "file:") {
+      slot.innerHTML = '<span style="font-size:0.82rem;color:#991b1b;text-align:center;">Google Sign-In không hỗ trợ giao thức <code>file://</code>. Vui lòng mở qua HTTPS (GitHub Pages) hoặc <code>http://localhost</code>.</span>';
+      return;
+    }
+
+    const clientId = getGoogleClientId();
+    if (!clientId) {
+      slot.innerHTML = '<span style="font-size:0.82rem;color:#92400e;text-align:center;">Chưa cấu hình <strong>Google OAuth Client ID</strong>. Mở mục cấu hình bên dưới để dán Client ID của bạn.</span>';
+      return;
+    }
+
+    if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+      if (attempt < 25) {
+        setTimeout(() => initGoogleSignInButton(attempt + 1), 200);
+      } else {
+        slot.innerHTML = '<span style="font-size:0.82rem;color:#991b1b;">Không tải được thư viện đăng nhập Google (gsi/client). Kiểm tra kết nối mạng.</span>';
+      }
+      return;
+    }
+
+    slot.innerHTML = "";
+    google.accounts.id.initialize({
+      client_id: clientId,
+      callback: handleGoogleCredentialResponse
+    });
+    google.accounts.id.renderButton(slot, {
+      theme: "outline",
+      size: "large",
+      text: "signin_with",
+      locale: "vi",
+      width: 320
+    });
   }
 
   function saveGasUrl() {
@@ -1160,34 +1785,48 @@
     box.innerHTML = "";
   }
 
-  async function callGasGet(params) {
+  async function callGasGet(params, opts = {}) {
     const baseUrl = getGasUrl();
     if (!baseUrl) {
       throw new Error("Chưa cấu hình URL Google Apps Script Web App. Mở mục 'Cấu hình Google Apps Script Web App URL' bên dưới để dán link triển khai.");
     }
     const url = new URL(baseUrl);
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    if (!opts.skipAuth) {
+      url.searchParams.set("token", getSessionToken());
+    }
     const res = await fetch(url.toString(), { method: "GET" });
     if (!res.ok) throw new Error(`HTTP ${res.status} từ Apps Script`);
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || "Apps Script trả về lỗi");
+    if (!data.ok) {
+      if (!opts.skipAuth && (data.code === "AUTH_REQUIRED" || data.code === "AUTH_EXPIRED" || data.code === "AUTH_FORBIDDEN")) {
+        handleAuthExpired(data.error);
+      }
+      throw new Error(data.error || "Apps Script trả về lỗi");
+    }
     return data;
   }
 
-  async function callGasPost(payload) {
+  async function callGasPost(payload, opts = {}) {
     const baseUrl = getGasUrl();
     if (!baseUrl) {
       throw new Error("Chưa cấu hình URL Google Apps Script Web App.");
     }
+    const bodyPayload = opts.skipAuth ? payload : { ...payload, token: getSessionToken() };
     // Dùng text/plain để tránh CORS preflight OPTIONS khi gọi từ GitHub Pages
     const res = await fetch(baseUrl, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(bodyPayload)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} từ Apps Script`);
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error || "Apps Script trả về lỗi");
+    if (!data.ok) {
+      if (!opts.skipAuth && (data.code === "AUTH_REQUIRED" || data.code === "AUTH_EXPIRED" || data.code === "AUTH_FORBIDDEN")) {
+        handleAuthExpired(data.error);
+      }
+      throw new Error(data.error || "Apps Script trả về lỗi");
+    }
     return data;
   }
 
@@ -1595,110 +2234,24 @@
     return styles[group] || { badge: "method-other", accent: "#64748b", chip: "" };
   }
 
-  function parseGvizDateCell(cell) {
-    if (!cell) return null;
-    if (typeof cell.v === "string") {
-      const m = cell.v.match(/^Date\((\d+),(\d+),(\d+)/);
-      if (m) {
-        const y = m[1];
-        const mo = String(Number(m[2]) + 1).padStart(2, "0");
-        const d = String(Number(m[3])).padStart(2, "0");
-        return { ymd: `${y}-${mo}-${d}`, dmy: `${d}/${mo}/${y}` };
-      }
-    }
-    const f = (cell.f || cell.v || "").toString().trim();
-    const dm = f.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (dm) {
-      const d = dm[1].padStart(2, "0");
-      const mo = dm[2].padStart(2, "0");
-      return { ymd: `${dm[3]}-${mo}-${d}`, dmy: `${d}/${mo}/${dm[3]}` };
-    }
-    return null;
-  }
-
-  function gvizCellText(cell) {
-    if (!cell || cell.v === null || cell.v === undefined) return "";
-    if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") {
-      return String(cell.f).trim();
-    }
-    return String(cell.v).trim().replace(/\.0$/, "");
-  }
-
-  function fetchScheduleViaJsonp() {
-    return new Promise((resolve, reject) => {
-      const cbName = "__gvizSchedCb_" + Date.now();
-      const script = document.createElement("script");
-      let settled = false;
-      const timer = setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        reject(new Error("Quá thời gian tải bảng tính Google Sheets"));
-      }, 9000);
-
-      function cleanup() {
-        clearTimeout(timer);
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-
-      window[cbName] = function (resp) {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        if (!resp || resp.status !== "ok" || !resp.table) {
-          reject(new Error("Phản hồi Google Sheets không hợp lệ"));
-          return;
-        }
-        const rows = (resp.table.rows || []).map(r => {
-          const c = r.c || [];
-          const dt = parseGvizDateCell(c[0]);
-          const ten = gvizCellText(c[1]).toUpperCase();
-          if (!dt || !ten) return null;
-          return {
-            ngayYmd: dt.ymd,
-            ngayDmy: dt.dmy,
-            ten,
-            namsinh: gvizCellText(c[2]),
-            mahs: gvizCellText(c[3]),
-            khoa: gvizCellText(c[4]),
-            phuongPhap: gvizCellText(c[5]),
-            bacSi: gvizCellText(c[6])
-          };
-        }).filter(Boolean);
-        resolve(rows);
-      };
-
-      const tq = encodeURIComponent("select B,C,D,E,F,G,H");
-      const sheet = encodeURIComponent(SCHEDULE_TAB_NAME);
-      script.src = `https://docs.google.com/spreadsheets/d/${SCHEDULE_SHEET_ID}/gviz/tq?tqx=responseHandler:${cbName}&sheet=${sheet}&tq=${tq}&_=${Date.now()}`;
-      script.onerror = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        reject(new Error("Không kết nối được Google Sheets JSONP"));
-      };
-      document.head.appendChild(script);
-    });
-  }
-
   async function loadScheduleData(forceRefresh) {
+    if (!getSessionToken()) return;
     const contentEl = document.getElementById("schedule-content");
     if (forceRefresh || !scheduleItems.length) {
       contentEl.innerHTML = '<div class="schedule-state">Đang tải dữ liệu lịch thủ thuật...</div>';
     }
     try {
-      scheduleItems = await fetchScheduleViaJsonp();
-    } catch (jsonpErr) {
-      try {
-        const res = await callGasGet({ action: "getSchedule" });
-        scheduleItems = res.items || [];
-      } catch (gasErr) {
-        contentEl.innerHTML = `<div class="schedule-state" style="color:#991b1b;">Không tải được lịch thủ thuật: ${escapeHtml(jsonpErr.message)}</div>`;
-        return;
-      }
+      const res = await callGasGet({ action: "getSchedule" });
+      scheduleItems = res.items || [];
+    } catch (gasErr) {
+      contentEl.innerHTML = `<div class="schedule-state" style="color:#991b1b;">Không tải được lịch thủ thuật: ${escapeHtml(gasErr.message)}</div>`;
+      return;
     }
     renderSchedule();
+    const caseModal = document.getElementById("case-modal");
+    if (caseModal && caseModal.classList.contains("open")) {
+      renderCaseSchedulePicker();
+    }
   }
 
   function setScheduleView(mode) {
@@ -1707,6 +2260,10 @@
     document.getElementById("btn-view-list").classList.toggle("active", mode === "list");
     document.getElementById("schedule-scope-filter").style.display = mode === "list" ? "inline-block" : "none";
     renderSchedule();
+    const caseModal = document.getElementById("case-modal");
+    if (caseModal && caseModal.classList.contains("open")) {
+      renderCaseSchedulePicker();
+    }
   }
 
   function shiftScheduleWeek(delta) {
@@ -1716,6 +2273,10 @@
       scheduleWeekMondayYmd = addDaysYmd(scheduleWeekMondayYmd, delta * 7);
     }
     renderSchedule();
+    const caseModal = document.getElementById("case-modal");
+    if (caseModal && caseModal.classList.contains("open")) {
+      renderCaseSchedulePicker();
+    }
   }
 
   function getFilteredScheduleItems(weekDaysSet) {
@@ -1784,6 +2345,7 @@
       const rowsHtml = sorted.map((it, idx) => {
         const g = normalizeMethodGroup(it.phuongPhap);
         const st = getMethodStyle(g);
+        const rawIdx = scheduleItems.indexOf(it);
         return `
           <tr>
             <td style="text-align:center;width:48px;">${idx + 1}</td>
@@ -1794,6 +2356,9 @@
             <td>${it.khoa ? `<span class="dept-pill">${escapeHtml(it.khoa)}</span>` : ""}</td>
             <td><span class="method-badge ${st.badge}">${escapeHtml(it.phuongPhap || g)}</span></td>
             <td>${escapeHtml(it.bacSi)}</td>
+            <td style="white-space:nowrap;text-align:center;">
+              <button type="button" class="sched-fill-btn" style="margin-top:0;" onclick="openCaseModalFromSchedule(${rawIdx})">Nhập ca</button>
+            </td>
           </tr>
         `;
       }).join("");
@@ -1810,6 +2375,7 @@
               <th>Khoa</th>
               <th>Phương pháp</th>
               <th>Bác sĩ thực hiện</th>
+              <th style="text-align:center;width:90px;">Thao tác</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -1851,6 +2417,7 @@
           return `<td${cls}><div class="empty-cell">—</div></td>`;
         }
         const cards = cellItems.map(it => {
+          const rawIdx = scheduleItems.indexOf(it);
           const metaParts = [
             it.mahs ? `HS: ${it.mahs}` : "",
             it.bacSi ? it.bacSi : ""
@@ -1862,6 +2429,9 @@
                 ${it.khoa ? `<span class="dept-pill">${escapeHtml(it.khoa)}</span>` : ""}
               </div>
               ${metaParts ? `<div class="sched-meta">${escapeHtml(metaParts)}</div>` : ""}
+              <div>
+                <button type="button" class="sched-fill-btn" onclick="openCaseModalFromSchedule(${rawIdx})">Nhập ca →</button>
+              </div>
             </div>
           `;
         }).join("");
@@ -1902,9 +2472,724 @@
     }
   }
 
+  // --- NHẬP CA BỆNH TRỰC TIẾP TRONG WEB (5 PHÂN HỆ) ---
+  const COMMON_DOCTORS = [
+    "BS Hùng", "BS Sang", "BS Đức", "BS Khôi",
+    "BS Thịnh", "BS Danh", "Bs Nhân", "Bs An"
+  ];
+
+  const CASE_SCHEMAS = {
+    capcuu: {
+      key: "capcuu",
+      tabLabel: "Can thiệp cấp cứu",
+      title: "Nhập ca Nội soi Can thiệp Cấp cứu",
+      accent: "#dc2626",
+      scheduleGroup: "",
+      formUrl: "https://docs.google.com/forms/d/1CYPUkDSrOGeGnV_rI7GafKcdThUoreTu2mGD1X4iMwQ/viewform",
+      fields: [
+        { header: "Ngày làm thủ thuật", label: "Ngày làm thủ thuật", type: "date", required: true, span: "col-4" },
+        { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "col-4", placeholder: "VD: NGUYỄN VĂN A" },
+        { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "col-4", placeholder: "VD: 1968" },
+        { header: "Mã số hồ sơ/ Mã bệnh nhân", label: "Mã số hồ sơ / Mã bệnh nhân", type: "text", required: true, span: "col-4", placeholder: "VD: 26001234" },
+        { header: "Chẩn đoán", label: "Chẩn đoán", type: "text", required: true, span: "col-8" },
+        { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: false, span: "col-12", options: COMMON_DOCTORS },
+        {
+          header: "Phương pháp điều trị",
+          label: "Phương pháp điều trị",
+          type: "radio_other",
+          required: true,
+          span: "col-12",
+          options: [
+            "Nội soi dạ dày kẹp clip cầm máu",
+            "Nội soi đại tràng kẹp clip cầm máu",
+            "Nội soi thắt thun cầm máu",
+            "Nội soi dạ dày chích cầm máu"
+          ]
+        }
+      ]
+    },
+    ercp: {
+      key: "ercp",
+      tabLabel: "ERCP",
+      title: "Nhập ca ERCP (Mật - Tụy)",
+      accent: "#0b5ed7",
+      scheduleGroup: "ERCP",
+      formUrl: "https://docs.google.com/forms/d/1dUkDFxf9OfcSbvAVA1oiGolI3abMv63gPOpIDIem7Dc/viewform",
+      fields: [
+        { header: "Ngày làm thủ thuật", label: "Ngày làm thủ thuật", type: "date", required: true, span: "col-4" },
+        { header: "Chương trình hay cấp cứu", label: "Chương trình hay cấp cứu", type: "select", required: true, span: "col-4", options: ["Chương trình", "Cấp cứu"] },
+        { header: "Mã số hồ sơ/ Mã bệnh nhân", label: "Mã số hồ sơ / Mã bệnh nhân", type: "text", required: true, span: "col-4" },
+        { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "col-8" },
+        { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "col-4", placeholder: "VD: 1965" },
+        { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: false, span: "col-12", options: COMMON_DOCTORS },
+        {
+          header: "Triệu chứng lâm sàng",
+          label: "Triệu chứng lâm sàng",
+          type: "checkbox_other",
+          required: true,
+          span: "col-12",
+          options: ["Đau hạ sườn phải", "Vàng da"]
+        },
+        { header: "Tiền căn", label: "Tiền căn", type: "text", required: true, span: "col-6" },
+        { header: "Bạch cầu", label: "Bạch cầu (WBC)", type: "text", required: true, span: "col-3" },
+        { header: "Bili TP/TT", label: "Bili TP/TT", type: "text", required: true, span: "col-3" },
+        { header: "Các kết quả xét nghiệm khác (nếu có)", label: "Các kết quả xét nghiệm khác (nếu có)", type: "text", required: false, span: "col-12" },
+        { header: "Kết quả MSCT/Siêu âm/MRI", label: "Kết quả MSCT / Siêu âm / MRI", type: "textarea", required: true, span: "col-12" },
+        { header: "Chẩn đoán", label: "Chẩn đoán", type: "text", required: true, span: "col-12" },
+        {
+          header: "Phương pháp điều trị",
+          label: "Phương pháp điều trị",
+          type: "radio_other",
+          required: true,
+          span: "col-12",
+          options: [
+            "ERCP - ES lấy sỏi ống mật chủ",
+            "ERCP - ES lấy sỏi ống mật chủ - dẫn lưu mũi mật"
+          ]
+        }
+      ]
+    },
+    esd: {
+      key: "esd",
+      tabLabel: "ESD",
+      title: "Nhập ca ESD (Cắt tách dưới niêm mạc)",
+      accent: "#0d9488",
+      scheduleGroup: "ESD",
+      formUrl: "https://docs.google.com/forms/d/1UV3GHeEILzQbGjDG-nqp3Jai_A3TLuNI1bkSZdfaDcI/viewform",
+      fields: [
+        { header: "Ngày làm thủ thuật", label: "Ngày làm thủ thuật", type: "date", required: true, span: "col-4" },
+        { header: "Mã số hồ sơ/ Mã bệnh nhân", label: "Mã số hồ sơ / Mã bệnh nhân", type: "text", required: true, span: "col-4" },
+        { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "col-4", placeholder: "VD: 1962" },
+        { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "col-12" },
+        { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: true, span: "col-12", options: COMMON_DOCTORS },
+        { header: "Tiền căn", label: "Tiền căn", type: "text", required: true, span: "col-12" },
+        { header: "Kết quả nội soi tiêu hoá", label: "Kết quả nội soi tiêu hoá", type: "textarea", required: true, span: "col-6" },
+        { header: "Kết quả nội soi siêu âm", label: "Kết quả nội soi siêu âm (nếu có)", type: "textarea", required: false, span: "col-6" },
+        { header: "Kết quả MSCT/Siêu âm/MRI", label: "Kết quả MSCT / Siêu âm / MRI", type: "textarea", required: true, span: "col-12" },
+        { header: "Chẩn đoán", label: "Chẩn đoán", type: "text", required: true, span: "col-12" },
+        {
+          header: "Phương pháp điều trị",
+          label: "Phương pháp điều trị",
+          type: "radio_other",
+          required: true,
+          span: "col-12",
+          options: ["ESD dạ dày", "ESD thực quản", "ESD đại trực tràng"]
+        },
+        { header: "Kết quả giải phẫu bệnh", label: "Kết quả giải phẫu bệnh", type: "text", required: false, span: "col-12" },
+        { header: "Tường trình thủ thuật", label: "Tường trình thủ thuật", type: "textarea", required: false, span: "col-12" },
+        { header: "Hình ảnh", label: "Hình ảnh (lưu vào Drive ESD)", type: "file", required: false, span: "col-12" }
+      ]
+    },
+    nong: {
+      key: "nong",
+      tabLabel: "Nong",
+      title: "Nhập ca Nong Nội soi",
+      accent: "#d97706",
+      scheduleGroup: "Nong",
+      formUrl: "https://docs.google.com/forms/d/1NIbCFzcT4NEccKxkeetLEtMzeC8qe26IuJe3f1TGdic/viewform",
+      fields: [
+        { header: "Ngày làm thủ thuật", label: "Ngày làm thủ thuật", type: "date", required: true, span: "col-4" },
+        { header: "Mã số hồ sơ/ Mã bệnh nhân", label: "Mã số hồ sơ / Mã bệnh nhân", type: "text", required: true, span: "col-4" },
+        { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "col-4", placeholder: "VD: 1970" },
+        { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "col-12" },
+        { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: true, span: "col-12", options: COMMON_DOCTORS },
+        { header: "Tiền căn", label: "Tiền căn", type: "text", required: true, span: "col-12" },
+        { header: "Kết quả nội soi", label: "Kết quả nội soi", type: "textarea", required: true, span: "col-6" },
+        { header: "Kết quả MSCT/Siêu âm/MRI", label: "Kết quả MSCT / Siêu âm / MRI", type: "textarea", required: true, span: "col-6" },
+        { header: "Chẩn đoán", label: "Chẩn đoán", type: "text", required: true, span: "col-12" },
+        {
+          header: "Phương pháp điều trị",
+          label: "Phương pháp điều trị",
+          type: "radio_other",
+          required: true,
+          span: "col-12",
+          options: [
+            "Nong thực quản bằng bóng",
+            "Nong thực quản bằng que Savary-Gilliard",
+            "Nong môn vị",
+            "Nong đại trực tràng"
+          ]
+        },
+        { header: "Hình ảnh", label: "Hình ảnh (lưu vào Drive Nong)", type: "file", required: false, span: "col-12" }
+      ]
+    },
+    eus: {
+      key: "eus",
+      tabLabel: "EUS",
+      title: "Nhập ca EUS (Siêu âm nội soi)",
+      accent: "#4f46e5",
+      scheduleGroup: "EUS",
+      formUrl: "https://docs.google.com/forms/d/1JSwHbBd5_k5697aTU9k5gdWGJJ1tHM6J7S-kJbBno2E/viewform",
+      fields: [
+        { header: "Ngày làm thủ thuật", label: "Ngày làm thủ thuật", type: "date", required: true, span: "col-4" },
+        { header: "Mã số hồ sơ/ Mã bệnh nhân", label: "Mã số hồ sơ / Mã bệnh nhân", type: "text", required: true, span: "col-4" },
+        { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "col-4", placeholder: "VD: 1966" },
+        { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "col-12" },
+        { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: true, span: "col-12", options: COMMON_DOCTORS },
+        { header: "Tiền căn", label: "Tiền căn", type: "text", required: true, span: "col-12" },
+        { header: "Kết quả nội soi", label: "Kết quả nội soi", type: "textarea", required: true, span: "col-6" },
+        { header: "Kết quả MSCT/Siêu âm/MRI", label: "Kết quả MSCT / Siêu âm / MRI", type: "textarea", required: true, span: "col-6" },
+        { header: "Chẩn đoán", label: "Chẩn đoán", type: "text", required: true, span: "col-12" },
+        {
+          header: "Phương pháp điều trị",
+          label: "Phương pháp điều trị",
+          type: "radio_other",
+          required: true,
+          span: "col-12",
+          options: ["Nội soi sinh thiết", "Nội soi chẩn đoán"]
+        },
+        { header: "Kết quả giải phẫu bệnh", label: "Kết quả giải phẫu bệnh", type: "text", required: false, span: "col-12" }
+      ]
+    }
+  };
+
+  let activeCaseKey = "capcuu";
+  let caseFormValues = {};
+  let caseAttachments = [];
+
+  function resolveProcedureKeyFromMethod(rawMethod) {
+    const group = normalizeMethodGroup(rawMethod);
+    if (group === "ERCP") return "ercp";
+    if (group === "ESD") return "esd";
+    if (group === "Nong") return "nong";
+    if (group === "EUS") return "eus";
+    return "capcuu";
+  }
+
+  function buildPrefillFromScheduleItem(item) {
+    if (!item) return {};
+    return {
+      "Ngày làm thủ thuật": item.ngayYmd || formatYmd(new Date()),
+      "Họ và Tên bệnh nhân": item.ten || "",
+      "Năm sinh": item.namsinh || "",
+      "Mã số hồ sơ/ Mã bệnh nhân": item.mahs || "",
+      "Bác sĩ thực hiện": item.bacSi || ""
+    };
+  }
+
+  function getCaseDraftKey(procKey) {
+    return `nsth_case_draft_${procKey}`;
+  }
+
+  function loadCaseDraft(procKey) {
+    try {
+      const raw = localStorage.getItem(getCaseDraftKey(procKey));
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveCaseDraft() {
+    try {
+      localStorage.setItem(getCaseDraftKey(activeCaseKey), JSON.stringify(caseFormValues));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function clearCaseDraft() {
+    try {
+      localStorage.removeItem(getCaseDraftKey(activeCaseKey));
+    } catch {}
+    caseFormValues = { "Ngày làm thủ thuật": formatYmd(new Date()) };
+    caseAttachments = [];
+    document.getElementById("case-prefill-select").value = "";
+    document.getElementById("case-prefill-note").style.display = "none";
+    renderCaseFormFields();
+    hideCaseStatus();
+  }
+
+  function showCaseStatus(kind, htmlMsg) {
+    const box = document.getElementById("case-status");
+    box.className = "status-box show " + kind;
+    box.innerHTML = htmlMsg;
+  }
+
+  function hideCaseStatus() {
+    const box = document.getElementById("case-status");
+    box.className = "status-box";
+    box.innerHTML = "";
+  }
+
+  function openCaseModal(procKey, prefillItem) {
+    const modal = document.getElementById("case-modal");
+    modal.classList.add("open");
+    switchCaseProcedure(procKey || "capcuu", prefillItem || null);
+  }
+
+  function openCaseModalFromSchedule(rawIdx) {
+    const item = scheduleItems[rawIdx];
+    if (!item) return;
+    const procKey = resolveProcedureKeyFromMethod(item.phuongPhap);
+    openCaseModal(procKey, item);
+  }
+
+  function closeCaseModal() {
+    document.getElementById("case-modal").classList.remove("open");
+  }
+
+  function switchCaseProcedure(procKey, prefillItem) {
+    activeCaseKey = CASE_SCHEMAS[procKey] ? procKey : "capcuu";
+    const schema = CASE_SCHEMAS[activeCaseKey];
+    caseAttachments = [];
+
+    document.getElementById("case-modal-title").textContent = schema.title;
+    document.getElementById("case-modal-head").style.background =
+      `linear-gradient(135deg, #0f172a 0%, ${schema.accent} 100%)`;
+    document.getElementById("case-modal").style.setProperty("--case-accent", schema.accent);
+    document.getElementById("case-fallback-form-link").href = schema.formUrl;
+
+    const btnSubmit = document.getElementById("btn-submit-case");
+    btnSubmit.style.background = schema.accent;
+
+    const tabsEl = document.getElementById("case-proc-tabs");
+    tabsEl.innerHTML = Object.values(CASE_SCHEMAS).map(s => `
+      <button type="button"
+        class="case-proc-tab ${s.key === activeCaseKey ? "active" : ""}"
+        onclick="switchCaseProcedure('${s.key}')">${escapeHtml(s.tabLabel)}</button>
+    `).join("");
+
+    const draft = loadCaseDraft(activeCaseKey);
+    caseFormValues = {
+      "Ngày làm thủ thuật": formatYmd(new Date()),
+      ...draft
+    };
+    if (activeCaseKey === "ercp" && !caseFormValues["Chương trình hay cấp cứu"]) {
+      caseFormValues["Chương trình hay cấp cứu"] = "Chương trình";
+    }
+
+    document.getElementById("case-prefill-search").value = "";
+    document.getElementById("case-prefill-all").checked = !schema.scheduleGroup;
+    renderCaseSchedulePicker();
+
+    const noteEl = document.getElementById("case-prefill-note");
+    if (prefillItem) {
+      Object.assign(caseFormValues, buildPrefillFromScheduleItem(prefillItem));
+      const idx = scheduleItems.indexOf(prefillItem);
+      if (idx >= 0) {
+        document.getElementById("case-prefill-select").value = String(idx);
+      }
+      noteEl.innerHTML = `Đã điền từ Lịch thủ thuật: <strong>${escapeHtml(prefillItem.ten)}</strong> (${escapeHtml(prefillItem.ngayDmy || "")}${prefillItem.khoa ? " - " + escapeHtml(prefillItem.khoa) : ""})`;
+      noteEl.style.display = "block";
+      saveCaseDraft();
+    } else {
+      noteEl.style.display = "none";
+    }
+
+    hideCaseStatus();
+    renderCaseFormFields();
+  }
+
+  function renderCaseSchedulePicker() {
+    const schema = CASE_SCHEMAS[activeCaseKey];
+    const showAll = document.getElementById("case-prefill-all").checked || !schema.scheduleGroup;
+    const q = document.getElementById("case-prefill-search").value.trim().toLowerCase();
+    const selectEl = document.getElementById("case-prefill-select");
+
+    const indexed = scheduleItems.map((it, idx) => ({ it, idx }));
+    const filtered = indexed.filter(({ it }) => {
+      if (!showAll && schema.scheduleGroup && normalizeMethodGroup(it.phuongPhap) !== schema.scheduleGroup) {
+        return false;
+      }
+      if (q) {
+        const hay = `${it.ten} ${it.mahs} ${it.ngayDmy} ${it.khoa} ${it.bacSi} ${it.phuongPhap}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => b.it.ngayYmd.localeCompare(a.it.ngayYmd));
+
+    const prevVal = selectEl.value;
+    const opts = ['<option value="">-- Chọn bệnh nhân từ lịch (' + filtered.length + ' ca) --</option>'];
+    filtered.slice(0, 120).forEach(({ it, idx }) => {
+      const label = `${it.ngayDmy} | ${it.ten}${it.namsinh ? " (" + it.namsinh + ")" : ""}${it.mahs ? " - HS: " + it.mahs : ""}${it.phuongPhap ? " [" + it.phuongPhap + "]" : ""}`;
+      opts.push(`<option value="${idx}">${escapeHtml(label)}</option>`);
+    });
+    selectEl.innerHTML = opts.join("");
+    if (prevVal && filtered.some(x => String(x.idx) === prevVal)) {
+      selectEl.value = prevVal;
+    }
+  }
+
+  function applySelectedScheduleCase() {
+    const val = document.getElementById("case-prefill-select").value;
+    const noteEl = document.getElementById("case-prefill-note");
+    if (val === "") {
+      noteEl.style.display = "none";
+      return;
+    }
+    const item = scheduleItems[Number(val)];
+    if (!item) return;
+    Object.assign(caseFormValues, buildPrefillFromScheduleItem(item));
+    noteEl.innerHTML = `Đã điền từ Lịch thủ thuật: <strong>${escapeHtml(item.ten)}</strong> (${escapeHtml(item.ngayDmy || "")}${item.khoa ? " - " + escapeHtml(item.khoa) : ""})`;
+    noteEl.style.display = "block";
+    saveCaseDraft();
+    renderCaseFormFields();
+  }
+
+  function matchOptionCaseInsensitive(options, value) {
+    const v = String(value || "").trim();
+    if (!v) return "";
+    const found = options.find(opt => opt.toLowerCase() === v.toLowerCase());
+    return found || v;
+  }
+
+  function getFieldDomId(idx) {
+    return `case-field-${idx}`;
+  }
+
+  function renderCaseFormFields() {
+    const schema = CASE_SCHEMAS[activeCaseKey];
+    const container = document.getElementById("case-form-fields");
+
+    container.innerHTML = schema.fields.map((f, idx) => {
+      const fid = getFieldDomId(idx);
+      const reqMark = f.required ? '<span class="req-star">*</span>' : "";
+      const rawVal = caseFormValues[f.header] ?? "";
+
+      if (f.type === "date") {
+        return `
+          <div class="form-row ${f.span}">
+            <label for="${fid}">${escapeHtml(f.label)}${reqMark}</label>
+            <input type="date" id="${fid}" class="form-input" value="${escapeHtml(rawVal)}"
+              onchange="onCaseTextChange(${idx}, this.value)">
+          </div>
+        `;
+      }
+
+      if (f.type === "select") {
+        const optsHtml = f.options.map(opt =>
+          `<option value="${escapeHtml(opt)}" ${rawVal === opt ? "selected" : ""}>${escapeHtml(opt)}</option>`
+        ).join("");
+        return `
+          <div class="form-row ${f.span}">
+            <label for="${fid}">${escapeHtml(f.label)}${reqMark}</label>
+            <select id="${fid}" class="form-select" onchange="onCaseTextChange(${idx}, this.value)">
+              <option value="">-- Chọn --</option>
+              ${optsHtml}
+            </select>
+          </div>
+        `;
+      }
+
+      if (f.type === "textarea") {
+        return `
+          <div class="form-row ${f.span}">
+            <label for="${fid}">${escapeHtml(f.label)}${reqMark}</label>
+            <textarea id="${fid}" class="form-textarea" placeholder="${escapeHtml(f.placeholder || "")}"
+              oninput="onCaseTextChange(${idx}, this.value)">${escapeHtml(rawVal)}</textarea>
+          </div>
+        `;
+      }
+
+      if (f.type === "radio_other") {
+        const matched = matchOptionCaseInsensitive(f.options, rawVal);
+        const isPreset = f.options.includes(matched);
+        const isOther = Boolean(matched && !isPreset);
+        const pills = f.options.map((opt, oIdx) => {
+          const checked = matched === opt;
+          return `
+            <label class="choice-pill ${checked ? "selected" : ""}">
+              <input type="radio" name="${fid}" value="${escapeHtml(opt)}" ${checked ? "checked" : ""}
+                onchange="onCaseRadioSelect(${idx}, ${oIdx}, false)">
+              <span>${escapeHtml(opt)}</span>
+            </label>
+          `;
+        }).join("");
+        const otherChecked = isOther;
+        return `
+          <div class="form-row ${f.span}">
+            <label>${escapeHtml(f.label)}${reqMark}</label>
+            <div class="choice-group" id="${fid}-group">
+              ${pills}
+              <label class="choice-pill ${otherChecked ? "selected" : ""}">
+                <input type="radio" name="${fid}" value="__OTHER__" ${otherChecked ? "checked" : ""}
+                  onchange="onCaseRadioSelect(${idx}, -1, true)">
+                <span>Mục khác</span>
+              </label>
+            </div>
+            <div class="other-input-wrap" id="${fid}-other-wrap" style="display:${otherChecked ? "block" : "none"};">
+              <input type="text" id="${fid}-other" class="form-input" placeholder="Nhập nội dung khác..."
+                value="${escapeHtml(isOther ? rawVal : "")}"
+                oninput="onCaseTextChange(${idx}, this.value)">
+            </div>
+          </div>
+        `;
+      }
+
+      if (f.type === "checkbox_other") {
+        const parts = String(rawVal || "").split(",").map(s => s.trim()).filter(Boolean);
+        const presetSet = new Set(f.options);
+        const customParts = parts.filter(p => !presetSet.has(p));
+        const hasOtherText = customParts.length > 0;
+        const pills = f.options.map((opt, oIdx) => {
+          const checked = parts.includes(opt);
+          return `
+            <label class="choice-pill ${checked ? "selected" : ""}">
+              <input type="checkbox" data-field="${idx}" data-opt="${oIdx}" ${checked ? "checked" : ""}
+                onchange="onCaseCheckboxChange(${idx})">
+              <span>${escapeHtml(opt)}</span>
+            </label>
+          `;
+        }).join("");
+        return `
+          <div class="form-row ${f.span}">
+            <label>${escapeHtml(f.label)}${reqMark}</label>
+            <div class="choice-group" id="${fid}-group">
+              ${pills}
+              <label class="choice-pill ${hasOtherText ? "selected" : ""}">
+                <input type="checkbox" id="${fid}-other-chk" ${hasOtherText ? "checked" : ""}
+                  onchange="onCaseCheckboxOtherToggle(${idx}, this.checked)">
+                <span>Mục khác</span>
+              </label>
+            </div>
+            <div class="other-input-wrap" id="${fid}-other-wrap" style="display:${hasOtherText ? "block" : "none"};">
+              <input type="text" id="${fid}-other" class="form-input" placeholder="Nhập triệu chứng khác (cách nhau bởi dấu phẩy nếu nhiều)..."
+                value="${escapeHtml(customParts.join(", "))}"
+                oninput="onCaseCheckboxChange(${idx})">
+            </div>
+          </div>
+        `;
+      }
+
+      if (f.type === "file") {
+        const listHtml = caseAttachments.map((att, aIdx) => `
+          <span class="upload-chip">
+            <span>${escapeHtml(att.name)}</span>
+            <button type="button" onclick="removeCaseAttachment(${aIdx})" title="Gỡ tệp">×</button>
+          </span>
+        `).join("");
+        return `
+          <div class="form-row ${f.span}">
+            <label for="${fid}">${escapeHtml(f.label)}</label>
+            <div class="upload-box">
+              <input type="file" id="${fid}" accept="image/*,.pdf" multiple onchange="handleCaseFilesSelected(this.files)">
+              <div style="font-size:0.76rem;color:var(--text-muted);">Hỗ trợ tối đa 5 ảnh/PDF (mỗi tệp tối đa 5MB), tùy chọn.</div>
+              ${caseAttachments.length ? `<div class="upload-list">${listHtml}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="form-row ${f.span}">
+          <label for="${fid}">${escapeHtml(f.label)}${reqMark}</label>
+          <input type="text" id="${fid}" class="form-input" value="${escapeHtml(rawVal)}"
+            placeholder="${escapeHtml(f.placeholder || "")}"
+            oninput="onCaseTextChange(${idx}, this.value)">
+        </div>
+      `;
+    }).join("");
+  }
+
+  function onCaseTextChange(idx, value) {
+    const f = CASE_SCHEMAS[activeCaseKey].fields[idx];
+    if (!f) return;
+    caseFormValues[f.header] = value;
+    saveCaseDraft();
+  }
+
+  function onCaseRadioSelect(idx, optIdx, isOther) {
+    const f = CASE_SCHEMAS[activeCaseKey].fields[idx];
+    if (!f) return;
+    const fid = getFieldDomId(idx);
+    const wrap = document.getElementById(`${fid}-other-wrap`);
+    const otherInput = document.getElementById(`${fid}-other`);
+    if (isOther) {
+      if (wrap) wrap.style.display = "block";
+      caseFormValues[f.header] = otherInput ? otherInput.value : "";
+      if (otherInput) otherInput.focus();
+    } else {
+      if (wrap) wrap.style.display = "none";
+      caseFormValues[f.header] = f.options[optIdx] || "";
+    }
+    const group = document.getElementById(`${fid}-group`);
+    if (group) {
+      group.querySelectorAll(".choice-pill").forEach(lbl => {
+        const inp = lbl.querySelector("input");
+        lbl.classList.toggle("selected", Boolean(inp && inp.checked));
+      });
+    }
+    saveCaseDraft();
+  }
+
+  function onCaseCheckboxOtherToggle(idx, checked) {
+    const fid = getFieldDomId(idx);
+    const wrap = document.getElementById(`${fid}-other-wrap`);
+    const otherInput = document.getElementById(`${fid}-other`);
+    if (wrap) wrap.style.display = checked ? "block" : "none";
+    if (!checked && otherInput) otherInput.value = "";
+    if (checked && otherInput) otherInput.focus();
+    onCaseCheckboxChange(idx);
+  }
+
+  function onCaseCheckboxChange(idx) {
+    const f = CASE_SCHEMAS[activeCaseKey].fields[idx];
+    if (!f) return;
+    const fid = getFieldDomId(idx);
+    const group = document.getElementById(`${fid}-group`);
+    const selected = [];
+    if (group) {
+      group.querySelectorAll('input[type="checkbox"][data-opt]').forEach(chk => {
+        const lbl = chk.closest(".choice-pill");
+        if (lbl) lbl.classList.toggle("selected", chk.checked);
+        if (chk.checked) {
+          const val = f.options[Number(chk.getAttribute("data-opt"))];
+          if (val) selected.push(val);
+        }
+      });
+    }
+    const otherChk = document.getElementById(`${fid}-other-chk`);
+    const otherInput = document.getElementById(`${fid}-other`);
+    if (otherChk) {
+      const lbl = otherChk.closest(".choice-pill");
+      if (lbl) lbl.classList.toggle("selected", otherChk.checked);
+      if (otherChk.checked && otherInput && otherInput.value.trim()) {
+        selected.push(otherInput.value.trim());
+      }
+    }
+    caseFormValues[f.header] = selected.join(", ");
+    saveCaseDraft();
+  }
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || "");
+        const commaIdx = res.indexOf(",");
+        resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+      };
+      reader.onerror = () => reject(new Error("Không đọc được tệp: " + file.name));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleCaseFilesSelected(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    hideCaseStatus();
+    for (const file of files) {
+      if (caseAttachments.length >= 5) {
+        showCaseStatus("err", "Chỉ đính kèm tối đa 5 tệp mỗi lần gửi.");
+        break;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showCaseStatus("err", `Tệp "${escapeHtml(file.name)}" vượt quá 5MB.`);
+        continue;
+      }
+      const b64 = await readFileAsBase64(file);
+      caseAttachments.push({
+        name: file.name,
+        mimeType: file.type || "image/jpeg",
+        base64Data: b64
+      });
+    }
+    renderCaseFormFields();
+  }
+
+  function removeCaseAttachment(idx) {
+    caseAttachments.splice(idx, 1);
+    renderCaseFormFields();
+  }
+
+  async function submitCaseEntry() {
+    const schema = CASE_SCHEMAS[activeCaseKey];
+    const missing = [];
+
+    schema.fields.forEach((f, idx) => {
+      if (!f.required) return;
+      const val = String(caseFormValues[f.header] || "").trim();
+      const el = document.getElementById(getFieldDomId(idx));
+      if (!val) {
+        missing.push(f.label);
+        if (el) el.classList.add("field-invalid");
+      } else if (el) {
+        el.classList.remove("field-invalid");
+      }
+    });
+
+    if (missing.length) {
+      showCaseStatus("err", `Vui lòng nhập đầy đủ các trường bắt buộc: <strong>${escapeHtml(missing.join(", "))}</strong>`);
+      return;
+    }
+
+    if (!getGasUrl()) {
+      showCaseStatus("err", "Chưa cấu hình URL Google Apps Script Web App.");
+      return;
+    }
+
+    const btn = document.getElementById("btn-submit-case");
+    btn.disabled = true;
+    showCaseStatus("info", `Đang lưu ca ${escapeHtml(schema.tabLabel)} lên Google Sheets...`);
+
+    try {
+      const payloadFields = {};
+      schema.fields.forEach(f => {
+        if (f.type === "file") return;
+        payloadFields[f.header] = String(caseFormValues[f.header] || "").trim();
+      });
+
+      const res = await callGasPost({
+        action: "submitCase",
+        procedureKey: schema.key,
+        fields: payloadFields,
+        attachments: caseAttachments
+      });
+
+      try { localStorage.removeItem(getCaseDraftKey(schema.key)); } catch {}
+      caseFormValues = { "Ngày làm thủ thuật": formatYmd(new Date()) };
+      if (schema.key === "ercp") caseFormValues["Chương trình hay cấp cứu"] = "Chương trình";
+      caseAttachments = [];
+      document.getElementById("case-prefill-select").value = "";
+      document.getElementById("case-prefill-note").style.display = "none";
+      renderCaseFormFields();
+
+      const imgNote = (res.attachmentUrls && res.attachmentUrls.length)
+        ? `<br>Đã tải lên ${res.attachmentUrls.length} ảnh vào Google Drive.`
+        : "";
+      showCaseStatus(
+        "ok",
+        `Đã lưu thành công ca <strong>${escapeHtml(res.label || schema.tabLabel)}</strong> tại dòng <strong>#${res.rowNumber}</strong> (${escapeHtml(res.timestamp || "")}).${imgNote}`
+      );
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : err);
+      const hint = msg.includes("Unsupported POST action")
+        ? "<br><em>Lưu ý: Bạn cần cập nhật &amp; Deploy phiên bản mới cho <code>apps-script/Code.gs</code>, hoặc bấm nút <strong>Mở Google Form gốc (dự phòng)</strong> bên phải.</em>"
+        : "";
+      showCaseStatus("err", `${escapeHtml(msg)}${hint}`);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function verifyStoredSessionOnBoot() {
+    const stored = getStoredAuthSession();
+    if (!stored || !stored.token) {
+      initGoogleSignInButton();
+      return;
+    }
+    const slot = document.getElementById("auth-signin-slot");
+    if (slot) {
+      slot.innerHTML = '<span style="font-size:0.84rem;color:var(--text-muted);">Đang kiểm tra phiên đăng nhập...</span>';
+    }
+    try {
+      const res = await callGasPost({ action: "verifySession", token: stored.token }, { skipAuth: true });
+      enterAuthenticatedPortal(res.user || stored.user);
+    } catch {
+      clearAuthSession();
+      initGoogleSignInButton();
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    scheduleWeekMondayYmd = getMondayYmd(new Date());
-    loadScheduleData(false);
+    verifyStoredSessionOnBoot();
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeCaseModal();
+        closeReportModal();
+      }
+    });
   });
 </script>
 

@@ -3,3 +3,5 @@
 *.pptx
 !template-bao-cao-truc.pptx
 backup/
+client_secret*.json
+.env*
