@@ -17,7 +17,7 @@
   - 5 thẻ thủ thuật mở Modal `#case-modal` ngay trên web, vẫn giữ link `Form gốc ↗` dự phòng.
   - `Code.gs` map cột theo tiêu đề dòng 1 (`buildHeaderIndexMap_` có `trim()`, hỗ trợ `"Hình ảnh "` có khoảng trắng cuối ở ESD/Nong), dùng `LockService`, tìm dòng cuối qua cột dữ liệu chính (`findLastDataRow_`) để không nhảy qua công thức cột `Tuổi` (`=2026-E...`) ở sheet ERCP.
 - **Bảng theo dõi 3 tab (`KHỐI 3`):**
-  - Đã bỏ `Danh sách chi tiết`, bỏ lọc phương pháp, bỏ ô tìm kiếm, bỏ nút `Nhập ca` trên thẻ lịch tuần.
+  - Đã bỏ `Danh sách chi tiết` và nút `Nhập ca` trên thẻ lịch tuần; giữ bộ lọc phương pháp (`#schedule-method-filter`) và ô tìm kiếm bệnh nhân (`#schedule-search`) trên tab `Lịch thủ thuật (T2–T6)`.
   - Tab 1: `Lịch thủ thuật (T2–T6)` | Tab 2: `Lịch công tác Bác sĩ` (11 hàng × 7 ngày) | Tab 3: `Lịch công tác Điều dưỡng` (14 tiểu mục × 7 ngày).
   - Seed mặc định tuần `2026-11-30` (`30/11 - 06/12/2026`) trong `DEFAULT_DUTY_SEED`; chỉnh sửa/sao chép tuần lưu vào Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` trong thư mục `11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F`.
   - Màu sắc `.duty-table` đã đồng bộ palette slate/blue/cream/teal của portal.
@@ -30,3 +30,4 @@
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.
 2. Nếu người dùng deploy lại `Code.gs` bằng **Tạo bản triển khai mới** (thay vì *Quản lý các bản triển khai > Edit > Phiên bản mới*), URL `/exec` sẽ đổi và cần cập nhật `DEFAULT_APPS_SCRIPT_URL` trong `index.html`.
 3. Tuyệt đối không commit `client_secret*.json`, `.env*`, hoặc file `.pptx` chứa dữ liệu bệnh nhân thật.
+

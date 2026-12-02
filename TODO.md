@@ -9,7 +9,7 @@
 - [x] Tích hợp cổng đăng nhập Google Sign-In (`#auth-gate`) vào `index.html` + xác thực ID token & HMAC session token trên `Code.gs` (allowlist: `nhanthu0165@gmail.com`, `nsth.bvbd@gmail.com`)
 - [x] Cấu hình Google OAuth 2.0 Web Client ID (`409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com`) và bật GitHub Pages (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/`)
 - [x] Cập nhật URL Apps Script Web App mới nhất (`AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw`) vào `index.html`
-- [x] Chuyển Khung theo dõi sang 3 tab (`Lịch thủ thuật (T2–T6)`, `Lịch công tác Bác sĩ`, `Lịch công tác Điều dưỡng`), bỏ `Danh sách chi tiết`/lọc/tìm kiếm/nút `Nhập ca` trên bảng tuần, tinh chỉnh bảng màu đồng bộ, thêm sửa & sao chép lịch công tác theo tuần lưu Google Sheets
+- [x] Chuyển Khung theo dõi sang 3 tab (`Lịch thủ thuật (T2–T6)`, `Lịch công tác Bác sĩ`, `Lịch công tác Điều dưỡng`), bỏ `Danh sách chi tiết`/nút `Nhập ca` trên bảng tuần, giữ bộ lọc phương pháp & tìm kiếm bệnh nhân trên tab Lịch thủ thuật, tinh chỉnh bảng màu đồng bộ, thêm sửa & sao chép lịch công tác theo tuần lưu Google Sheets
 - [x] Viết và chạy vượt qua toàn bộ unit tests (`tests/auth.test.mjs`, `tests/case-entry.test.mjs`, `tests/duty-schedule.test.mjs` — 13/13 pass)
 
 ## Việc cần làm tiếp (Phiên sau)

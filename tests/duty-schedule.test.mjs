@@ -167,25 +167,29 @@ test('Code.gs saveDutySchedule_ rejects invalid dutyType or weekMondayYmd', () =
   assert.equal(badWeek.ok, false);
 });
 
-test('index.html has 3 schedule tabs, removes list view/filter/search/inline Nhap ca, and defines doctor & nurse schemas', () => {
+test('index.html has 3 schedule tabs, restores method filter & patient search, keeps list view/inline Nhap ca removed, and defines doctor & nurse schemas', () => {
   const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
 
   assert.match(html, /id="btn-view-weekly"/);
   assert.match(html, /id="btn-view-doctors"/);
   assert.match(html, /id="btn-view-nurses"/);
+  assert.match(html, /id="schedule-method-filter"/);
+  assert.match(html, /id="schedule-search"/);
   assert.doesNotMatch(html, /id="btn-view-list"/);
-  assert.doesNotMatch(html, /id="schedule-method-filter"/);
-  assert.doesNotMatch(html, /id="schedule-search"/);
   assert.doesNotMatch(html, /id="schedule-scope-filter"/);
   assert.doesNotMatch(html, /openCaseModalFromSchedule\(/);
 
   const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   const mainScript = scriptMatches[scriptMatches.length - 1][1];
+  const elMap = {
+    'schedule-method-filter': { value: 'ERCP' },
+    'schedule-search': { value: 'nguyen' }
+  };
   const stubEl = () => ({ value: '', textContent: '', innerHTML: '', style: {}, classList: { toggle() {}, add() {}, remove() {} }, addEventListener() {}, querySelector() { return stubEl(); }, querySelectorAll() { return []; } });
   const ctx = {
     console, Date, Math, JSON, Set, Array, Object, String, Number, Boolean, Error, URL,
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    document: { getElementById: () => stubEl(), addEventListener() {} },
+    document: { getElementById: id => elMap[id] || stubEl(), addEventListener() {} },
     window: {}
   };
   vm.createContext(ctx);
@@ -197,4 +201,13 @@ test('index.html has 3 schedule tabs, removes list view/filter/search/inline Nha
   assert.ok(exported.DEFAULT_DUTY_SEED['2026-11-30']);
   assert.deepEqual(exported.DEFAULT_DUTY_SEED['2026-11-30'].doctors.trucbv, ['DANH', 'KHÔI', 'ĐỨC', 'SANG', 'AN', 'THỊNH', 'NHÂN']);
   assert.deepEqual(exported.DEFAULT_DUTY_SEED['2026-11-30'].nurses.trucbv, ['LỘC', 'PHONG', 'ĐẠT', 'L.TUẤN', 'VŨ', 'TRÍ', 'THÔNG']);
+
+  vm.runInContext(`scheduleItems = [
+    { ngayYmd: '2026-12-01', ngayDmy: '01/12/2026', ten: 'NGUYEN VAN A', mahs: 'HS01', khoa: 'Ngoại', phuongPhap: 'ERCP', bacSi: 'BS Sang' },
+    { ngayYmd: '2026-12-01', ngayDmy: '01/12/2026', ten: 'NGUYEN VAN B', mahs: 'HS02', khoa: 'Nội', phuongPhap: 'ESD', bacSi: 'BS Đức' },
+    { ngayYmd: '2026-12-01', ngayDmy: '01/12/2026', ten: 'TRAN THI C', mahs: 'HS03', khoa: 'Ngoại', phuongPhap: 'ERCP', bacSi: 'BS Hùng' }
+  ];`, ctx);
+  const filtered = JSON.parse(vm.runInContext("JSON.stringify(getFilteredScheduleItems(new Set(['2026-12-01'])))", ctx));
+  assert.equal(filtered.length, 1);
+  assert.equal(filtered[0].ten, 'NGUYEN VAN A');
 });

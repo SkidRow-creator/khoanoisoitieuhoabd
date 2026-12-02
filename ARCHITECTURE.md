@@ -56,8 +56,8 @@
   4. All protected endpoints (`getSchedule`, `getShiftData`, `savePptx`, `exportErcp`, `submitCase`) require a valid `sessionToken`. Schedule loading uses authenticated `action=getSchedule` instead of public `gviz/tq` so department Sheets can be locked to private/restricted access.
 ## 8. Tracking Board & Weekly Duty Rosters (Doctors & Nurses)
 - **Layout (`KHỐI 3` in [index.html](index.html)):**
-  - Replaced the `Danh sách chi tiết` view, method filter, search box, and inline `Nhập ca` buttons in the weekly procedure grid with 3 synchronized tabs sharing the weekly navigator (`Tuần trước / Tuần này / Tuần sau`):
-    1. `Lịch thủ thuật (T2–T6)` (weekly procedure matrix)
+  - Replaced the `Danh sách chi tiết` view and inline `Nhập ca` buttons in the weekly procedure grid with 3 synchronized tabs sharing the weekly navigator (`Tuần trước / Tuần này / Tuần sau`), keeping the method filter (`#schedule-method-filter`) and patient search box (`#schedule-search`) active on the `Lịch thủ thuật (T2–T6)` tab:
+    1. `Lịch thủ thuật (T2–T6)` (weekly procedure matrix with method filter & search)
     2. `Lịch công tác Bác sĩ` (11 assignment rows × 7 days `Thứ Hai → CN`)
     3. `Lịch công tác Điều dưỡng` (14 assignment sub-rows across 10 groups × 7 days `Thứ Hai → CN`, preserving yellow morning highlight and green rest/compensation row)
 - **Persistence (`apps-script/Code.gs`):**

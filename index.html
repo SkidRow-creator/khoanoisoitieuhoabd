@@ -1389,6 +1389,16 @@
         <button type="button" class="week-btn" onclick="shiftScheduleWeek(0)">Tuần này</button>
         <button type="button" class="week-btn" onclick="shiftScheduleWeek(1)">Tuần sau ▶</button>
       </div>
+      <div id="schedule-filters" class="schedule-filters">
+        <select id="schedule-method-filter" class="filter-select" onchange="renderSchedule()">
+          <option value="ALL">Tất cả phương pháp</option>
+          <option value="ERCP">ERCP</option>
+          <option value="ESD">ESD</option>
+          <option value="Nong">Nong</option>
+          <option value="EUS">EUS</option>
+        </select>
+        <input id="schedule-search" type="search" class="filter-input" placeholder="Tìm tên BN, Mã HS, Khoa, BS..." oninput="renderSchedule()">
+      </div>
       <div id="duty-actions" class="duty-actions" style="display: none;">
         <button type="button" id="btn-duty-edit" class="week-btn" onclick="startDutyEdit()">Chỉnh sửa lịch tuần</button>
         <button type="button" id="btn-duty-copy" class="week-btn" onclick="copyPreviousWeekDuty()">Sao chép tuần trước</button>
@@ -2481,6 +2491,8 @@
 
   function syncDutyToolbarControls() {
     const isDuty = scheduleViewMode === "doctors" || scheduleViewMode === "nurses";
+    const filtersEl = document.getElementById("schedule-filters");
+    if (filtersEl) filtersEl.style.display = isDuty ? "none" : "flex";
     const actionsEl = document.getElementById("duty-actions");
     if (!actionsEl) return;
     actionsEl.style.display = isDuty ? "flex" : "none";
@@ -2606,8 +2618,19 @@
   }
 
   function getFilteredScheduleItems(weekDaysSet) {
+    const methodEl = document.getElementById("schedule-method-filter");
+    const searchEl = document.getElementById("schedule-search");
+    const methodFilter = methodEl ? methodEl.value : "ALL";
+    const q = searchEl ? String(searchEl.value || "").trim().toLowerCase() : "";
+
     return scheduleItems.filter(item => {
       if (weekDaysSet && !weekDaysSet.has(item.ngayYmd)) return false;
+      const group = normalizeMethodGroup(item.phuongPhap);
+      if (methodFilter && methodFilter !== "ALL" && group !== methodFilter) return false;
+      if (q) {
+        const hay = `${item.ten} ${item.mahs} ${item.khoa} ${item.phuongPhap} ${item.bacSi} ${item.ngayDmy}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
   }
@@ -2779,11 +2802,13 @@
       return { label: lbl, ymd, shortDate: formatDmyFromYmd(ymd).slice(0, 5) };
     });
 
-    const baseGroups = ["ERCP", "ESD", "Nong", "EUS"];
+    const methodEl = document.getElementById("schedule-method-filter");
+    const methodFilter = methodEl ? methodEl.value : "ALL";
+    const baseGroups = methodFilter === "ALL" ? ["ERCP", "ESD", "Nong", "EUS"] : [methodFilter];
     const extraGroups = [];
     filtered.forEach(it => {
       const g = normalizeMethodGroup(it.phuongPhap);
-      if (!baseGroups.includes(g) && !extraGroups.includes(g)) {
+      if (!baseGroups.includes(g) && !extraGroups.includes(g) && (methodFilter === "ALL" || g === methodFilter)) {
         extraGroups.push(g);
       }
     });
