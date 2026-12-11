@@ -86,3 +86,10 @@
 - **Touch, Motion, Accessibility & Print Safeguards:**
   - `viewport-fit=cover` + `safe-area-inset-bottom`, `touch-action: manipulation`, `:active` tap scale feedback, `:focus-visible` focus rings, `cursor: pointer` on `.proc-card`, `overscroll-behavior: contain` on `.modal-body`, `@media (prefers-reduced-motion: reduce)`, minimum `44px` touch targets, `16px` mobile inputs to prevent iOS Safari auto-zoom, and bottom-sheet modals at `<= 680px`.
   - `<title>` + inline SVG favicon, shimmer skeleton loading (`buildScheduleSkeletonHtml`), sticky first columns on desktop/tablet tables (`.method-cell`, `.duty-table td.duty-label-cell`), per-day case counts on `.mobile-day-pill`, 1-row mobile filter grid, and landscape `@media print` styling for clean ward schedule printing.
+
+## 11. Duty Schedule PNG Export (Approved: Template 2 + Preview Modal)
+- **Scope:** Export action (`#btn-export-duty-image`) strictly enabled only for **`Lịch công tác Bác sĩ`** and **`Lịch công tác Điều dưỡng`**, hidden on `Lịch thủ thuật (T2–T6)`.
+- **Rendering & Preview Flow (Option B):**
+  - Renders **Template 2 (Modern Medical Card)** on an offscreen HTML5 `<canvas>` (`1560px` logical width at `2x` pixel scale -> `3120px` crisp PNG) with zero external libraries.
+  - Preserves `#f1f5f9` card canvas, navy medical gradient banner (`#0f172a -> #1e3a8a`), soft rounded table cells, highlighted today column, red assignment labels, yellow morning rows, green `NGHỈ — BÙ (CHIỀU)` row, grouped 2-row nurse labels, automatic text wrapping, and live draft values when `isDutyEditing` is active.
+  - Opens `#duty-image-modal` displaying the generated PNG preview (`<img>`), image metadata, and explicit `Tải ảnh PNG` download action (`Lich-cong-tac-Bac-si_dd-MM-yyyy.png` / `Lich-cong-tac-Dieu-duong_dd-MM-yyyy.png`).

@@ -24,6 +24,7 @@
 - [x] Commit và đẩy bản nâng cấp UI/UX mobile Phương án A (`ARCHITECTURE.md`, `MEMORY.md`, `TODO.md`, `index.html`, `tests/mobile-ui.test.mjs`) lên GitHub Pages
 - [x] Hoàn thiện 6 điểm polish giao diện web (backup vào `backup/pre-ui-polish-20261211-2136/`, thêm `<title>` + SVG favicon, `cursor: pointer` + `:focus-visible`, dọn dead CSS, hiện số ca trên từng ngày mobile, gộp bộ lọc mobile 1 hàng + sticky cột đầu, `@media print` khổ ngang + Skeleton loading, `tests/ui-polish.test.mjs` — 27/27 pass)
 - [x] Commit và đẩy bản polish giao diện (`ARCHITECTURE.md`, `MEMORY.md`, `TODO.md`, `index.html`, `tests/ui-polish.test.mjs`) lên GitHub Pages
+- [x] Bổ sung tính năng Lưu ảnh PNG cho 2 bảng Lịch công tác Bác sĩ & Điều dưỡng (không áp dụng cho Lịch thủ thuật T2–T6): nút `#btn-export-duty-image`, renderer Canvas 2x `3120px` theo Mẫu 2 ("Thẻ Y khoa Hiện đại"), Modal xem trước `#duty-image-modal`, `tests/duty-image-export.test.mjs` — 29/29 pass
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):

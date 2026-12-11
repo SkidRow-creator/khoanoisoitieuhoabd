@@ -26,6 +26,7 @@
   - Tab 1: `Lịch thủ thuật (T2–T6)` | Tab 2: `Lịch công tác Bác sĩ` (11 hàng × 7 ngày) | Tab 3: `Lịch công tác Điều dưỡng` (14 tiểu mục × 7 ngày).
   - Seed mặc định tuần `2026-11-30` (`30/11 - 06/12/2026`) trong `DEFAULT_DUTY_SEED`; chỉnh sửa/sao chép tuần lưu vào Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` trong thư mục `11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F`.
   - Màu sắc `.duty-table` đã đồng bộ palette slate/blue/cream/teal của portal.
+  - **Xuất ảnh PNG lịch công tác:** Chỉ hiển thị nút `#btn-export-duty-image` (`Lưu ảnh`) ở 2 tab Bác sĩ & Điều dưỡng (ẩn ở tab Lịch thủ thuật); dùng HTML5 `<canvas>` offscreen (`1560px` x `2` = `3120px`, Mẫu 2 "Thẻ Y khoa Hiện đại", giữ nguyên dòng vàng/xanh, chữ đỏ, cột hôm nay và dữ liệu đang sửa nháp) mở trong Modal xem trước `#duty-image-modal` trước khi tải về (`Lich-cong-tac-Bac-si_dd-MM-yyyy.png` / `Lich-cong-tac-Dieu-duong_dd-MM-yyyy.png`).
 - **Giao diện điện thoại (`<= 768px` trong `index.html`):**
   - Rút gọn `.portal-header` (ẩn phụ đề desktop, action bar cuộn ngang gọn) + chuyển 5 thẻ nhập ca thành dải chip cuộn ngang 1 hàng (`scroll-snap-type: x mandatory`) để thấy ngay `Lịch thủ thuật` ở nửa trên màn hình.
   - Bổ sung thanh điều hướng cố định dưới đáy `#mobile-bottom-nav` (5 nút ngón cái: `Lịch TT | Bác sĩ | Điều dưỡng | Nhập ca | + Đăng ký`) đồng bộ với `setScheduleView()`.
@@ -33,8 +34,8 @@
   - Nền `#f1f5f9` tách lớp card, thay emoji nút bằng SVG `.ui-icon`, `<title>` + SVG favicon, `:focus-visible`, sticky cột đầu trên tablet/laptop, `@media print` khổ A4 ngang, Skeleton loading, hiện số ca trực tiếp trên từng pill ngày mobile, gộp bộ lọc mobile 1 hàng, `viewport-fit=cover`, input `16px` chống zoom iOS, nút chạm `>= 44px`, `:active` feedback, `touch-action: manipulation`, `overscroll-behavior: contain`, `prefers-reduced-motion`, modal bottom-sheet (`<= 680px`).
 
 ## 3. Bộ kiểm thử hiện có
-- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs tests/ui-polish.test.mjs`
-- Kết quả lần chạy cuối: **27/27 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
+- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs tests/ui-polish.test.mjs tests/duty-image-export.test.mjs`
+- Kết quả lần chạy cuối: **29/29 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
 
 ## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.
