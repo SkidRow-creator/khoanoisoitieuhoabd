@@ -26,10 +26,14 @@
   - Tab 1: `Lịch thủ thuật (T2–T6)` | Tab 2: `Lịch công tác Bác sĩ` (11 hàng × 7 ngày) | Tab 3: `Lịch công tác Điều dưỡng` (14 tiểu mục × 7 ngày).
   - Seed mặc định tuần `2026-11-30` (`30/11 - 06/12/2026`) trong `DEFAULT_DUTY_SEED`; chỉnh sửa/sao chép tuần lưu vào Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` trong thư mục `11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F`.
   - Màu sắc `.duty-table` đã đồng bộ palette slate/blue/cream/teal của portal.
+- **Giao diện điện thoại (`<= 768px` trong `index.html`):**
+  - Rút gọn `.portal-header` (action grid 2 cột) + `.procedure-grid` (2 cột gọn).
+  - Bảng Lịch thủ thuật (T2–T6) và Lịch công tác Bác sĩ/Điều dưỡng tự chuyển sang Thẻ theo từng ngày (`.mobile-day-strip` `T2..T6`/`T2..CN` + `Cả tuần`, hỗ trợ sửa trực tiếp khi bật `Chỉnh sửa lịch tuần`).
+  - `viewport-fit=cover`, input `16px` chống zoom iOS, nút chạm `>= 44px`, modal bottom-sheet (`<= 680px`).
 
 ## 3. Bộ kiểm thử hiện có
-- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs`
-- Kết quả lần chạy cuối: **23/23 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
+- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs`
+- Kết quả lần chạy cuối: **25/25 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
 
 ## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.

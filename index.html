@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1210,6 +1210,334 @@
     color: #e2e8f0;
     font-size: 0.8rem;
     font-weight: 600;
+  }
+
+  /* --- 8. TỐI ƯU GIAO DIỆN ĐIỆN THOẠI (<= 768px) --- */
+  .mobile-schedule-view {
+    display: none;
+    padding: 12px;
+    background: #ffffff;
+  }
+  .mobile-day-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-day-pill {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.25;
+  }
+  .mobile-day-pill small {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .mobile-day-pill.today-pill {
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+  .mobile-day-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .mobile-day-pill.active small {
+    color: #dbeafe;
+  }
+  .mobile-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mobile-day-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mobile-day-heading {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--primary);
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .mobile-method-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .mobile-method-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mobile-method-count {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .mobile-duty-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+  }
+  .mobile-duty-card.duty-row-yellow {
+    background: #fef9c3;
+  }
+  .mobile-duty-card.duty-row-green {
+    background: #dcfce7;
+  }
+  .mobile-duty-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .mobile-duty-label.duty-red {
+    color: #b91c1c;
+  }
+  .mobile-duty-val {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .mobile-duty-val.empty {
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    html, body {
+      padding: 4px 6px calc(14px + env(safe-area-inset-bottom));
+    }
+    .portal-header {
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .header-info h1 {
+      font-size: 1.12rem;
+      line-height: 1.3;
+    }
+    .header-info p {
+      font-size: 0.78rem;
+    }
+    .header-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .header-actions .btn-hero-primary,
+    .auth-user-pill {
+      grid-column: span 2;
+      justify-content: center;
+    }
+    .btn-hero {
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      justify-content: center;
+      text-align: center;
+    }
+    .section-label {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+    .procedure-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .procedure-grid .proc-card:last-child {
+      grid-column: span 2;
+    }
+    .proc-card {
+      padding: 12px;
+    }
+    .proc-title {
+      font-size: 0.95rem;
+    }
+    .proc-desc {
+      font-size: 0.76rem;
+      margin-bottom: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .preview-toolbar {
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .tab-group {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .preview-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .btn-open-full {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 6px;
+      font-size: 0.76rem;
+    }
+    .schedule-controls {
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .week-nav {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+    }
+    .week-nav .week-label {
+      grid-column: 1 / -1;
+      order: -1;
+      min-width: 0;
+      font-size: 0.92rem;
+      padding: 2px 0;
+    }
+    .week-nav #schedule-week-jump {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+    .week-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+    .schedule-filters {
+      width: 100%;
+    }
+    .filter-input,
+    .filter-select,
+    .form-input,
+    .form-select,
+    .form-textarea,
+    .prefill-search,
+    .prefill-select,
+    .duty-edit-input {
+      font-size: 16px;
+      min-height: 44px;
+    }
+    .filter-input,
+    .filter-select {
+      width: 100%;
+      min-width: 0;
+    }
+    .duty-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .schedule-stats {
+      padding: 10px 12px;
+    }
+    .schedule-table-wrap {
+      max-height: none;
+      overflow-x: visible;
+    }
+    .schedule-table-wrap .schedule-table {
+      display: none;
+    }
+    .schedule-table-wrap .mobile-schedule-view {
+      display: block;
+    }
+    .choice-pill {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+    .modal-close {
+      width: 44px;
+      height: 44px;
+      font-size: 1.3rem;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .modal-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .modal-card,
+    .case-modal-card {
+      max-width: 100%;
+      max-height: 92dvh;
+      border-radius: 16px 16px 0 0;
+      border-bottom: none;
+    }
+    .modal-head {
+      padding: 14px 16px;
+    }
+    .modal-body {
+      padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    }
+    .case-proc-tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 14px;
+    }
+    .case-proc-tab {
+      flex: 0 0 auto;
+      min-height: 40px;
+    }
+    .case-modal-footer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .case-modal-footer .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+    .case-modal-footer .btn-action {
+      min-height: 44px;
+    }
   }
 </style>
 </head>
@@ -2481,6 +2809,8 @@
   let isDutyEditing = false;
   let dutyDraftRows = null;
   let dutyStatusMsg = "";
+  let mobileScheduleDayIndex = null;
+  let mobileDutyDayIndex = null;
 
   function buildEmptyDutyRows(rowDefs) {
     const out = {};
@@ -2650,6 +2980,8 @@
     isDutyEditing = false;
     dutyDraftRows = null;
     dutyStatusMsg = "";
+    mobileScheduleDayIndex = null;
+    mobileDutyDayIndex = null;
     scheduleWeekMondayYmd = mondayYmd;
     if (scheduleViewMode === "doctors" || scheduleViewMode === "nurses") {
       loadDutyWeek(scheduleWeekMondayYmd, false);
@@ -2666,6 +2998,8 @@
     isDutyEditing = false;
     dutyDraftRows = null;
     dutyStatusMsg = "";
+    mobileScheduleDayIndex = null;
+    mobileDutyDayIndex = null;
     if (delta === 0 || !scheduleWeekMondayYmd) {
       scheduleWeekMondayYmd = getMondayYmd(new Date());
     } else {
@@ -2805,6 +3139,135 @@
     `;
   }
 
+  function resolveDefaultMobileDayIndex(days, todayYmd) {
+    const todayIdx = days.findIndex(d => d.ymd === todayYmd);
+    return todayIdx >= 0 ? todayIdx : 0;
+  }
+
+  function setMobileScheduleDay(dayVal) {
+    mobileScheduleDayIndex = dayVal === "all" ? "all" : Number(dayVal);
+    renderSchedule();
+  }
+
+  function setMobileDutyDay(dayIdx) {
+    mobileDutyDayIndex = Number(dayIdx);
+    renderSchedule();
+  }
+
+  function formatShortMobileDayLabel(label, idx) {
+    if (/^cn$/i.test(String(label || "").trim())) return "CN";
+    const mNum = String(label || "").match(/thứ\s*([2-7])/i);
+    if (mNum) return `T${mNum[1]}`;
+    const wordMap = { hai: "T2", ba: "T3", tư: "T4", năm: "T5", sáu: "T6", bảy: "T7" };
+    const mWord = String(label || "").toLowerCase().match(/thứ\s+(hai|ba|tư|năm|sáu|bảy)/);
+    if (mWord && wordMap[mWord[1]]) return wordMap[mWord[1]];
+    return `T${idx + 2}`;
+  }
+
+  function buildMobileDayStripHtml(days, activeIdx, todayYmd, handlerName, includeAll) {
+    const pills = days.map((d, idx) => {
+      const isActive = activeIdx === idx;
+      const isToday = d.ymd === todayYmd;
+      const cls = `mobile-day-pill${isToday ? " today-pill" : ""}${isActive ? " active" : ""}`;
+      const shortLbl = formatShortMobileDayLabel(d.label, idx);
+      return `<button type="button" class="${cls}" onclick="${handlerName}(${idx})"><span>${escapeHtml(shortLbl)}</span><small>${escapeHtml(d.shortDate)}${isToday ? " • Nay" : ""}</small></button>`;
+    }).join("");
+    const allBtn = includeAll
+      ? `<button type="button" class="mobile-day-pill${activeIdx === "all" ? " active" : ""}" onclick="${handlerName}('all')"><span>Cả tuần</span><small>T2–T6</small></button>`
+      : "";
+    return `<div class="mobile-day-strip">${pills}${allBtn}</div>`;
+  }
+
+  function buildSchedItemCardHtml(it, accent) {
+    const metaParts = [
+      it.mahs ? `HS: ${it.mahs}` : "",
+      it.bacSi ? it.bacSi : ""
+    ].filter(Boolean).join(" • ");
+    return `
+      <div class="sched-item" style="--item-accent:${accent};">
+        <div class="sched-item-top">
+          <div class="sched-name">${escapeHtml(it.ten)}${it.namsinh ? ` (${escapeHtml(it.namsinh)})` : ""}</div>
+          ${it.khoa ? `<span class="dept-pill">${escapeHtml(it.khoa)}</span>` : ""}
+        </div>
+        ${metaParts ? `<div class="sched-meta">${escapeHtml(metaParts)}</div>` : ""}
+      </div>
+    `;
+  }
+
+  function renderMobileWeeklyCardsHtml(workDays, groupsToShow, filtered, todayYmd) {
+    const activeDay = mobileScheduleDayIndex === "all"
+      ? "all"
+      : (typeof mobileScheduleDayIndex === "number" && mobileScheduleDayIndex >= 0 && mobileScheduleDayIndex < workDays.length
+          ? mobileScheduleDayIndex
+          : resolveDefaultMobileDayIndex(workDays, todayYmd));
+    const strip = buildMobileDayStripHtml(workDays, activeDay, todayYmd, "setMobileScheduleDay", true);
+    const daysToRender = activeDay === "all" ? workDays : [workDays[activeDay]];
+
+    const sectionsHtml = daysToRender.map(d => {
+      const dayItems = filtered.filter(it => it.ngayYmd === d.ymd);
+      const heading = activeDay === "all"
+        ? `<div class="mobile-day-heading">${escapeHtml(d.label)} (${escapeHtml(d.shortDate)})${d.ymd === todayYmd ? " • Hôm nay" : ""}</div>`
+        : "";
+      if (!dayItems.length) {
+        return `
+          <div class="mobile-day-section">
+            ${heading}
+            <div class="schedule-state" style="padding:18px 10px;">Không có ca thủ thuật trong ${escapeHtml(d.label)} (${escapeHtml(d.shortDate)}).</div>
+          </div>
+        `;
+      }
+      const groupsHtml = groupsToShow.map(group => {
+        const groupItems = dayItems.filter(it => normalizeMethodGroup(it.phuongPhap) === group);
+        if (!groupItems.length) return "";
+        const st = getMethodStyle(group);
+        const cards = groupItems.map(it => buildSchedItemCardHtml(it, st.accent)).join("");
+        return `
+          <div class="mobile-method-group">
+            <div class="mobile-method-header">
+              <span class="method-badge ${st.badge}">${escapeHtml(group)}</span>
+              <span class="mobile-method-count">${groupItems.length} ca</span>
+            </div>
+            ${cards}
+          </div>
+        `;
+      }).filter(Boolean).join("");
+      return `<div class="mobile-day-section">${heading}${groupsHtml}</div>`;
+    }).join("");
+
+    return `<div class="mobile-schedule-view">${strip}<div class="mobile-cards-list">${sectionsHtml}</div></div>`;
+  }
+
+  function renderMobileDutyCardsHtml(rowDefs, dataMap, weekDays, todayYmd, isNurses) {
+    const activeDay = (typeof mobileDutyDayIndex === "number" && mobileDutyDayIndex >= 0 && mobileDutyDayIndex < weekDays.length)
+      ? mobileDutyDayIndex
+      : resolveDefaultMobileDayIndex(weekDays, todayYmd);
+    const strip = buildMobileDayStripHtml(weekDays, activeDay, todayYmd, "setMobileDutyDay", false);
+
+    let currentNurseGroup = "";
+    const cardsHtml = rowDefs.map(r => {
+      if (isNurses && r.groupLabel) currentNurseGroup = r.groupLabel;
+      const val = (dataMap[r.key] && dataMap[r.key][activeDay]) ? dataMap[r.key][activeDay] : "";
+      const rowCls = isNurses && r.rowBg === "yellow"
+        ? " duty-row-yellow"
+        : (isNurses && r.rowBg === "green" ? " duty-row-green" : "");
+      const title = isNurses
+        ? (r.subLabel ? `${r.groupLabel || currentNurseGroup} — ${r.subLabel}` : r.groupLabel)
+        : r.label;
+      const redCls = (isNurses ? (r.labelRed || r.subRed) : r.redLabel) ? " duty-red" : "";
+      const valHtml = isDutyEditing
+        ? `<input type="text" class="duty-edit-input" value="${escapeHtml(val)}" oninput="onDutyCellInput('${r.key}', ${activeDay}, this.value)">`
+        : `<div class="mobile-duty-val${val ? "" : " empty"}">${escapeHtml(val || "—")}</div>`;
+      return `
+        <div class="mobile-duty-card${rowCls}">
+          <div class="mobile-duty-label${redCls}">${escapeHtml(title)}</div>
+          ${valHtml}
+        </div>
+      `;
+    }).join("");
+
+    return `<div class="mobile-schedule-view">${strip}<div class="mobile-cards-list">${cardsHtml}</div></div>`;
+  }
+
   function renderDutyCellHtml(rowKey, dayIdx, val, todayCls) {
     if (isDutyEditing) {
       return `<td${todayCls}><input type="text" class="duty-edit-input" value="${escapeHtml(val)}" oninput="onDutyCellInput('${rowKey}', ${dayIdx}, this.value)"></td>`;
@@ -2839,6 +3302,8 @@
       return `<tr><td class="${lblCls}">${escapeHtml(r.label)}</td>${dayCells}</tr>`;
     }).join("");
 
+    const mobileHtml = renderMobileDutyCardsHtml(DOCTOR_DUTY_ROWS, dataMap, weekDays, todayYmd, false);
+
     contentEl.innerHTML = `
       <table class="schedule-table duty-table">
         <thead>
@@ -2849,6 +3314,7 @@
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>
+      ${mobileHtml}
     `;
   }
 
@@ -2898,6 +3364,8 @@
       return `<tr class="${rowCls}">${leadCells}${dayCells}</tr>`;
     }).join("");
 
+    const mobileHtml = renderMobileDutyCardsHtml(NURSE_DUTY_ROWS, dataMap, weekDays, todayYmd, true);
+
     contentEl.innerHTML = `
       <table class="schedule-table duty-table">
         <thead>
@@ -2908,6 +3376,7 @@
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>
+      ${mobileHtml}
     `;
   }
 
@@ -2984,21 +3453,7 @@
         if (!cellItems.length) {
           return `<td${cls}><div class="empty-cell">—</div></td>`;
         }
-        const cards = cellItems.map(it => {
-          const metaParts = [
-            it.mahs ? `HS: ${it.mahs}` : "",
-            it.bacSi ? it.bacSi : ""
-          ].filter(Boolean).join(" • ");
-          return `
-            <div class="sched-item" style="--item-accent:${st.accent};">
-              <div class="sched-item-top">
-                <div class="sched-name">${escapeHtml(it.ten)}${it.namsinh ? ` (${escapeHtml(it.namsinh)})` : ""}</div>
-                ${it.khoa ? `<span class="dept-pill">${escapeHtml(it.khoa)}</span>` : ""}
-              </div>
-              ${metaParts ? `<div class="sched-meta">${escapeHtml(metaParts)}</div>` : ""}
-            </div>
-          `;
-        }).join("");
+        const cards = cellItems.map(it => buildSchedItemCardHtml(it, st.accent)).join("");
         return `<td${cls}><div class="sched-list">${cards}</div></td>`;
       }).join("");
 
@@ -3010,6 +3465,8 @@
       `;
     }).join("");
 
+    const mobileWeeklyHtml = renderMobileWeeklyCardsHtml(workDays, groupsToShow, filtered, todayYmd);
+
     contentEl.innerHTML = `
       <table class="schedule-table weekly-grid">
         <thead>
@@ -3020,6 +3477,7 @@
         </thead>
         <tbody>${bodyRows}</tbody>
       </table>
+      ${mobileWeeklyHtml}
     `;
 
     // Kiểm tra ca cuối tuần (Thứ 7 / Chủ Nhật) nếu có

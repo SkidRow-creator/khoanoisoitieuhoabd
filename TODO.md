@@ -18,6 +18,8 @@
 - [x] Commit và đẩy tính năng Đăng ký Lịch thủ thuật (`index.html`, `apps-script/Code.gs`, `tests/schedule-reg.test.mjs`, docs) lên GitHub Pages
 - [x] Tối ưu tốc độ tải Lịch thủ thuật lúc mở trang (bỏ vòng `verifySession` tuần tự, cache `CacheService` 120s phân mảnh trên `Code.gs` + `localStorage` trên `index.html`, xóa hàm trùng lặp, `tests/schedule-perf.test.mjs` — 23/23 pass) và deploy `Code.gs` `@9`
 - [x] Commit và đẩy gói tối ưu tải lịch + cập nhật `MEMORY.md`/`case-entry.test.mjs` lên GitHub Pages
+- [x] Tối ưu giao diện điện thoại trong `index.html` (header/5 thẻ 2 cột gọn, Thẻ theo từng ngày `.mobile-day-strip` cho 3 bảng tuần + chế độ sửa trực tiếp, input 16px chống zoom iOS, touch target >=44px, modal bottom-sheet, `tests/mobile-ui.test.mjs` — 25/25 pass)
+- [x] Commit và đẩy bản tối ưu giao diện điện thoại (`index.html`, `tests/mobile-ui.test.mjs`, docs) lên GitHub Pages
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):
