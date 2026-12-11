@@ -4020,12 +4020,15 @@
           ? "#dcfce7"
           : (!isNurses && rIdx % 2 === 1 ? "#f8fafc" : "#ffffff"));
 
-      // Fill row background (rounded bottom corners on last row)
+      // Fill row background (skip merged left column when groupSpan === 0)
+      const skipMergedGroupCol = isNurses && row.groupSpan === 0;
+      const rowBgX = skipMergedGroupCol ? tableX + groupColW : tableX;
+      const rowBgW = skipMergedGroupCol ? tableW - groupColW : tableW;
       if (isLastRow) {
-        drawRoundedRect(ctx, tableX, rowY, tableW, rh, [0, 0, 12, 12]);
+        drawRoundedRect(ctx, rowBgX, rowY, rowBgW, rh, skipMergedGroupCol ? [0, 0, 12, 0] : [0, 0, 12, 12]);
       } else {
         ctx.beginPath();
-        ctx.rect(tableX, rowY, tableW, rh);
+        ctx.rect(rowBgX, rowY, rowBgW, rh);
       }
       ctx.fillStyle = baseRowBg;
       ctx.fill();
@@ -4097,10 +4100,17 @@
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = 1;
 
-    // Horizontal lines
+    // Horizontal lines (header separator + per-row bottom borders)
     let lineY = tableY + headerH;
-    layoutRows.forEach((item, rIdx) => {
+    ctx.beginPath();
+    ctx.moveTo(tableX, lineY);
+    ctx.lineTo(tableX + tableW, lineY);
+    ctx.stroke();
+
+    for (let rIdx = 0; rIdx < layoutRows.length - 1; rIdx++) {
+      const item = layoutRows[rIdx];
       const next = layoutRows[rIdx + 1];
+      lineY += item.height;
       ctx.beginPath();
       if (isNurses && item.row.groupSpan > 1 && next && next.row.groupSpan === 0) {
         // Skip crossing the merged left group cell between paired rows
@@ -4110,8 +4120,7 @@
       }
       ctx.lineTo(tableX + tableW, lineY);
       ctx.stroke();
-      lineY += item.height;
-    });
+    }
 
     // Vertical divider lines
     let vX = tableX + leadTotalW;

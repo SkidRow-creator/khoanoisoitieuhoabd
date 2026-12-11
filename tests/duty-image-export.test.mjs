@@ -51,6 +51,9 @@ function createExportTestContext() {
     return elements[id];
   };
 
+  const drawOps = [];
+  let pendingRect = null;
+  let pendingLine = null;
   const fake2dCtx = {
     font: '',
     fillStyle: '',
@@ -61,19 +64,45 @@ function createExportTestContext() {
     save() {},
     restore() {},
     scale() {},
-    beginPath() {},
+    beginPath() {
+      pendingRect = null;
+      pendingLine = null;
+    },
     closePath() {},
-    moveTo() {},
-    lineTo() {},
+    moveTo(x, y) {
+      pendingLine = { x1: x, y1: y };
+    },
+    lineTo(x, y) {
+      if (pendingLine && pendingLine.x2 === undefined) {
+        pendingLine.x2 = x;
+        pendingLine.y2 = y;
+      }
+    },
     quadraticCurveTo() {},
     arcTo() {},
-    rect() {},
+    rect(x, y, w, h) {
+      pendingRect = { x, y, w, h };
+    },
     roundRect() {},
-    fill() {},
-    stroke() {},
-    fillRect() {},
+    fill() {
+      if (pendingRect) {
+        drawOps.push({ op: 'fillRect', ...pendingRect, style: this.fillStyle });
+        pendingRect = null;
+      }
+    },
+    stroke() {
+      if (pendingLine && pendingLine.x2 !== undefined) {
+        drawOps.push({ op: 'line', ...pendingLine });
+        pendingLine = null;
+      }
+    },
+    fillRect(x, y, w, h) {
+      drawOps.push({ op: 'fillRect', x, y, w, h, style: this.fillStyle });
+    },
     strokeRect() {},
-    fillText() {},
+    fillText(text, x, y) {
+      drawOps.push({ op: 'fillText', text: String(text), x, y, style: this.fillStyle });
+    },
     createLinearGradient() {
       return { addColorStop() {} };
     },
@@ -119,7 +148,7 @@ function createExportTestContext() {
 
   vm.createContext(ctx);
   vm.runInContext(mainScript, ctx);
-  return { html, ctx, elements, createdCanvases };
+  return { html, ctx, elements, createdCanvases, drawOps };
 }
 
 test('index.html has duty image export button and #duty-image-modal preview dialog', () => {
@@ -179,4 +208,40 @@ test('index.html enables Lưu ảnh only on doctors/nurses tabs, builds Template
   assert.equal(model.rows[0].groupSpan, 2);
   assert.equal(model.rows[0].rowBg, 'yellow');
   assert.equal(model.rows[13].rowBg, 'green');
+});
+
+test('renderDutyScheduleCanvas does not paint over merged groupSpan=2 column-1 labels or split header line', () => {
+  const { ctx, drawOps } = createExportTestContext();
+
+  vm.runInContext(`
+    scheduleWeekMondayYmd = '2026-11-30';
+    scheduleViewMode = 'nurses';
+    isDutyEditing = false;
+    openDutyImageModal();
+  `, ctx);
+
+  // Check each groupSpan=2 text label is never occluded by a subsequent rect fill
+  const groupLabels = ['Dạ Dày 1', 'Trực tràng', 'ĐẠI TRÀNG 1'];
+  for (const lbl of groupLabels) {
+    const idx = drawOps.findIndex(o => o.op === 'fillText' && o.text.includes(lbl));
+    assert.ok(idx !== -1, `Missing fillText for ${lbl}`);
+    const t = drawOps[idx];
+    const laterCover = drawOps.slice(idx + 1).find(o =>
+      o.op === 'fillRect' &&
+      o.x <= t.x && (o.x + o.w) >= t.x &&
+      o.y < (t.y + 15) && (o.y + o.h) > t.y
+    );
+    assert.equal(laterCover, undefined, `Label "${lbl}" at (${t.x}, ${t.y}) was covered by ${JSON.stringify(laterCover)}`);
+  }
+
+  // First horizontal border below header (y = 28 + 108 + 20 + 56 = 212) must span full table from x=52 to x=1508
+  const headerBottomLine = drawOps.find(o => o.op === 'line' && o.y1 === 212 && o.y2 === 212);
+  assert.ok(headerBottomLine, 'Missing horizontal border directly below table header');
+  assert.equal(headerBottomLine.x1, 52);
+  assert.equal(headerBottomLine.x2, 1508);
+
+  // Horizontal border between dd1_sang and dd1_chieu (first border below 212) must skip groupColW (52..238)
+  const firstPairedSplit = drawOps.find(o => o.op === 'line' && o.y1 === o.y2 && o.y1 > 212 && o.y1 < 350);
+  assert.ok(firstPairedSplit, 'Missing split line between dd1_sang and dd1_chieu');
+  assert.equal(firstPairedSplit.x1, 52 + 186);
 });
