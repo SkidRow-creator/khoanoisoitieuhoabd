@@ -874,6 +874,7 @@
   .status-box.info { background: var(--primary-soft); color: #1e3a8a; }
   .status-box.ok { background: #dcfce7; color: #166534; }
   .status-box.err { background: var(--crimson-soft); color: #991b1b; }
+  .status-box.warn { background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a; }
 
   .status-box a {
     color: inherit;
@@ -1254,9 +1255,9 @@
       <p>Cổng thông tin chuyên môn • Quản lý lịch can thiệp và dữ liệu nghiên cứu lâm sàng</p>
     </div>
     <div class="header-actions">
-      <a href="https://docs.google.com/forms/d/1t7C7mM0fSZeEbYLcP-pSesn_siHJG_GuYPwEn8ggwlI/viewform" target="_blank" class="btn-hero btn-hero-primary">
+      <button type="button" class="btn-hero btn-hero-primary" onclick="openScheduleRegModal()">
         ➕ Đăng ký Lịch thủ thuật
-      </a>
+      </button>
       <button type="button" class="btn-hero btn-hero-accent" onclick="openReportModal('shift')">
         📊 Xuất báo cáo trực
       </button>
@@ -1375,6 +1376,7 @@
         <button id="btn-view-nurses" class="tab-btn" type="button" onclick="setScheduleView('nurses')">Lịch công tác Điều dưỡng</button>
       </div>
       <div class="preview-actions">
+        <button type="button" id="btn-open-schedule-reg" class="btn-open-full" style="background:var(--primary);color:#fff;" onclick="openScheduleRegModal()">+ Đăng ký ca</button>
         <button type="button" class="btn-open-full" onclick="refreshActiveScheduleTab()">↻ Làm mới</button>
         <a id="link-open-full" href="https://docs.google.com/spreadsheets/d/1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA/edit" target="_blank" class="btn-open-full">
           Mở Google Sheets ↗
@@ -1551,6 +1553,40 @@
           </button>
         </div>
         <a id="case-fallback-form-link" href="#" target="_blank" class="btn-open-full">
+          Mở Google Form gốc (dự phòng) ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ĐĂNG KÝ LỊCH THỦ THUẬT -->
+<div id="schedule-reg-modal" class="modal-backdrop" onclick="if (event.target === this) closeScheduleRegModal()">
+  <div class="modal-card case-modal-card" role="dialog" aria-modal="true" aria-labelledby="schedule-reg-modal-title">
+    <div class="modal-head">
+      <h3 id="schedule-reg-modal-title">Đăng ký Lịch thủ thuật</h3>
+      <button type="button" class="modal-close" onclick="closeScheduleRegModal()" aria-label="Đóng">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="schedule-reg-date-warning" class="status-box warn" style="display:none;margin-bottom:12px;"></div>
+
+      <form id="schedule-reg-form" onsubmit="event.preventDefault(); submitScheduleRegEntry();">
+        <div id="schedule-reg-form-fields" class="case-form-grid"></div>
+      </form>
+
+      <div id="schedule-reg-status" class="status-box"></div>
+
+      <div class="case-modal-footer">
+        <div class="btn-row">
+          <button type="button" id="btn-submit-schedule-reg" class="btn-action btn-primary" onclick="submitScheduleRegEntry()">
+            Đăng ký lịch lên Google Sheets
+          </button>
+          <button type="button" class="btn-action btn-outline" onclick="clearScheduleRegDraft()">
+            Xóa nháp
+          </button>
+        </div>
+        <a id="schedule-reg-fallback-link" href="https://docs.google.com/forms/d/1t7C7mM0fSZeEbYLcP-pSesn_siHJG_GuYPwEn8ggwlI/viewform" target="_blank" class="btn-open-full">
           Mở Google Form gốc (dự phòng) ↗
         </a>
       </div>
@@ -2497,6 +2533,8 @@
 
   function syncDutyToolbarControls() {
     const isDuty = scheduleViewMode === "doctors" || scheduleViewMode === "nurses";
+    const regBtn = document.getElementById("btn-open-schedule-reg");
+    if (regBtn) regBtn.style.display = isDuty ? "none" : "inline-block";
     const filtersEl = document.getElementById("schedule-filters");
     if (filtersEl) filtersEl.style.display = isDuty ? "none" : "flex";
     const actionsEl = document.getElementById("duty-actions");
@@ -3357,38 +3395,7 @@
       }
 
       if (f.type === "radio_other") {
-        const matched = matchOptionCaseInsensitive(f.options, rawVal);
-        const isPreset = f.options.includes(matched);
-        const isOther = Boolean(matched && !isPreset);
-        const pills = f.options.map((opt, oIdx) => {
-          const checked = matched === opt;
-          return `
-            <label class="choice-pill ${checked ? "selected" : ""}">
-              <input type="radio" name="${fid}" value="${escapeHtml(opt)}" ${checked ? "checked" : ""}
-                onchange="onCaseRadioSelect(${idx}, ${oIdx}, false)">
-              <span>${escapeHtml(opt)}</span>
-            </label>
-          `;
-        }).join("");
-        const otherChecked = isOther;
-        return `
-          <div class="form-row ${f.span}">
-            <label>${escapeHtml(f.label)}${reqMark}</label>
-            <div class="choice-group" id="${fid}-group">
-              ${pills}
-              <label class="choice-pill ${otherChecked ? "selected" : ""}">
-                <input type="radio" name="${fid}" value="__OTHER__" ${otherChecked ? "checked" : ""}
-                  onchange="onCaseRadioSelect(${idx}, -1, true)">
-                <span>Mục khác</span>
-              </label>
-            </div>
-            <div class="other-input-wrap" id="${fid}-other-wrap" style="display:${otherChecked ? "block" : "none"};">
-              <input type="text" id="${fid}-other" class="form-input" placeholder="Nhập nội dung khác..."
-                value="${escapeHtml(isOther ? rawVal : "")}"
-                oninput="onCaseTextChange(${idx}, this.value)">
-            </div>
-          </div>
-        `;
+        return renderRadioOtherFieldHtml(fid, f, idx, rawVal, "onCaseTextChange", "onCaseRadioSelect");
       }
 
       if (f.type === "checkbox_other") {
@@ -3463,19 +3470,52 @@
     saveCaseDraft();
   }
 
-  function onCaseRadioSelect(idx, optIdx, isOther) {
-    const f = CASE_SCHEMAS[activeCaseKey].fields[idx];
-    if (!f) return;
-    const fid = getFieldDomId(idx);
+  function renderRadioOtherFieldHtml(fid, f, idx, rawVal, textHandlerName, radioHandlerName) {
+    const reqMark = f.required ? '<span class="req-star">*</span>' : "";
+    const matched = matchOptionCaseInsensitive(f.options, rawVal);
+    const isPreset = f.options.includes(matched);
+    const isOther = Boolean(matched && !isPreset);
+    const pills = f.options.map((opt, oIdx) => {
+      const checked = matched === opt;
+      return `
+        <label class="choice-pill ${checked ? "selected" : ""}">
+          <input type="radio" name="${fid}" value="${escapeHtml(opt)}" ${checked ? "checked" : ""}
+            onchange="${radioHandlerName}(${idx}, ${oIdx}, false)">
+          <span>${escapeHtml(opt)}</span>
+        </label>
+      `;
+    }).join("");
+    const otherChecked = isOther;
+    return `
+      <div class="form-row ${f.span}">
+        <label>${escapeHtml(f.label)}${reqMark}</label>
+        <div class="choice-group" id="${fid}-group">
+          ${pills}
+          <label class="choice-pill ${otherChecked ? "selected" : ""}">
+            <input type="radio" name="${fid}" value="__OTHER__" ${otherChecked ? "checked" : ""}
+              onchange="${radioHandlerName}(${idx}, -1, true)">
+            <span>Mục khác</span>
+          </label>
+        </div>
+        <div class="other-input-wrap" id="${fid}-other-wrap" style="display:${otherChecked ? "block" : "none"};">
+          <input type="text" id="${fid}-other" class="form-input" placeholder="Nhập nội dung khác..."
+            value="${escapeHtml(isOther ? rawVal : "")}"
+            oninput="${textHandlerName}(${idx}, this.value)">
+        </div>
+      </div>
+    `;
+  }
+
+  function applyRadioSelectionToDom(fid, f, optIdx, isOther, valuesMap) {
     const wrap = document.getElementById(`${fid}-other-wrap`);
     const otherInput = document.getElementById(`${fid}-other`);
     if (isOther) {
       if (wrap) wrap.style.display = "block";
-      caseFormValues[f.header] = otherInput ? otherInput.value : "";
+      valuesMap[f.header] = otherInput ? otherInput.value : "";
       if (otherInput) otherInput.focus();
     } else {
       if (wrap) wrap.style.display = "none";
-      caseFormValues[f.header] = f.options[optIdx] || "";
+      valuesMap[f.header] = f.options[optIdx] || "";
     }
     const group = document.getElementById(`${fid}-group`);
     if (group) {
@@ -3484,6 +3524,12 @@
         lbl.classList.toggle("selected", Boolean(inp && inp.checked));
       });
     }
+  }
+
+  function onCaseRadioSelect(idx, optIdx, isOther) {
+    const f = CASE_SCHEMAS[activeCaseKey].fields[idx];
+    if (!f) return;
+    applyRadioSelectionToDom(getFieldDomId(idx), f, optIdx, isOther, caseFormValues);
     saveCaseDraft();
   }
 
@@ -3637,6 +3683,239 @@
     }
   }
 
+  /* --- ĐĂNG KÝ LỊCH THỦ THUẬT TRỰC TIẾP --- */
+  const SCHEDULE_REG_FORM_URL = "https://docs.google.com/forms/d/1t7C7mM0fSZeEbYLcP-pSesn_siHJG_GuYPwEn8ggwlI/viewform";
+  const SCHEDULE_REG_DRAFT_KEY = "nsth_schedule_reg_draft";
+  const SCHEDULE_REG_SCHEMA = {
+    fields: [
+      { header: "Ngày hẹn", label: "Ngày hẹn", type: "date", required: true, span: "half" },
+      { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "half", placeholder: "VD: NGUYEN VAN A" },
+      { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "half", placeholder: "VD: 1982" },
+      { header: "Mã số hồ sơ", label: "Mã số hồ sơ", type: "text", required: true, span: "half", placeholder: "VD: 2601234" },
+      { header: "Khoa ", label: "Khoa", type: "radio_other", required: true, span: "full", options: ["TQ1", "TQ1B", "TQ2", "TQ2B", "TQ4", "Ung bướu"] },
+      { header: "Phương pháp", label: "Phương pháp", type: "radio_other", required: true, span: "full", options: ["ERCP", "Nong", "ESD", "EUS"] },
+      { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: true, span: "full", options: ["Bs Hùng", "Bs Sang", "Bs Đức", "Bs Khôi", "Bs Thịnh", "Bs Danh", "Bs Nhân", "Bs An"] }
+    ]
+  };
+
+  let scheduleRegValues = {};
+
+  function getScheduleRegFieldId(idx) {
+    return `schedule-reg-field-${idx}`;
+  }
+
+  function showScheduleRegStatus(type, htmlMsg) {
+    const el = document.getElementById("schedule-reg-status");
+    if (!el) return;
+    el.className = `status-box show ${type}`;
+    el.innerHTML = htmlMsg;
+  }
+
+  function hideScheduleRegStatus() {
+    const el = document.getElementById("schedule-reg-status");
+    if (!el) return;
+    el.className = "status-box";
+    el.innerHTML = "";
+  }
+
+  function saveScheduleRegDraft() {
+    try {
+      localStorage.setItem(SCHEDULE_REG_DRAFT_KEY, JSON.stringify(scheduleRegValues));
+    } catch {}
+  }
+
+  function clearScheduleRegDraft() {
+    try { localStorage.removeItem(SCHEDULE_REG_DRAFT_KEY); } catch {}
+    scheduleRegValues = { "Ngày hẹn": formatYmd(new Date()) };
+    renderScheduleRegFields();
+    updateScheduleRegDateWarning();
+    hideScheduleRegStatus();
+  }
+
+  function getScheduleRegDateWarning(ymd) {
+    const notes = [];
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return "";
+    const [y, m, d] = ymd.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dow = dt.getDay();
+    const todayYmd = formatYmd(new Date());
+    if (dow === 0 || dow === 6) {
+      notes.push("Ngày hẹn rơi vào cuối tuần (Thứ 7/Chủ nhật); ca vẫn được lưu và sẽ hiển thị ở ghi chú cuối tuần.");
+    }
+    if (ymd < todayYmd) {
+      notes.push("Ngày hẹn đang chọn là ngày trong quá khứ.");
+    }
+    const monYmd = getMondayYmd(dt);
+    const existingTabWeek = scheduleWeekSummaries.find(w => w.mondayYmd === monYmd && w.source === "tab");
+    if (existingTabWeek) {
+      notes.push(`Tuần ${existingTabWeek.label} đã có tab Lịch tuần riêng trên Google Sheets; ca mới vẫn lưu vào 'Câu trả lời biểu mẫu 3' như Form gốc.`);
+    }
+    return notes.join(" ");
+  }
+
+  function updateScheduleRegDateWarning() {
+    const el = document.getElementById("schedule-reg-date-warning");
+    if (!el) return;
+    const msg = getScheduleRegDateWarning(String(scheduleRegValues["Ngày hẹn"] || "").trim());
+    if (msg) {
+      el.textContent = msg;
+      el.style.display = "block";
+    } else {
+      el.textContent = "";
+      el.style.display = "none";
+    }
+  }
+
+  function openScheduleRegModal() {
+    const modal = document.getElementById("schedule-reg-modal");
+    if (!modal) return;
+    let draft = {};
+    try {
+      const raw = localStorage.getItem(SCHEDULE_REG_DRAFT_KEY);
+      if (raw) draft = JSON.parse(raw) || {};
+    } catch {}
+    scheduleRegValues = { ...draft };
+    if (!scheduleRegValues["Ngày hẹn"]) {
+      scheduleRegValues["Ngày hẹn"] = formatYmd(new Date());
+    }
+    const fallbackLink = document.getElementById("schedule-reg-fallback-link");
+    if (fallbackLink) fallbackLink.href = SCHEDULE_REG_FORM_URL;
+    hideScheduleRegStatus();
+    renderScheduleRegFields();
+    updateScheduleRegDateWarning();
+    modal.classList.add("open");
+  }
+
+  function closeScheduleRegModal() {
+    const modal = document.getElementById("schedule-reg-modal");
+    if (modal) modal.classList.remove("open");
+  }
+
+  function renderScheduleRegFields() {
+    const container = document.getElementById("schedule-reg-form-fields");
+    if (!container) return;
+    container.innerHTML = SCHEDULE_REG_SCHEMA.fields.map((f, idx) => {
+      const fid = getScheduleRegFieldId(idx);
+      const reqMark = f.required ? '<span class="req-star">*</span>' : "";
+      const rawVal = scheduleRegValues[f.header] ?? "";
+
+      if (f.type === "date") {
+        return `
+          <div class="form-row ${f.span}">
+            <label for="${fid}">${escapeHtml(f.label)}${reqMark}</label>
+            <input type="date" id="${fid}" class="form-input" value="${escapeHtml(rawVal)}"
+              onchange="onScheduleRegTextChange(${idx}, this.value)">
+          </div>
+        `;
+      }
+
+      if (f.type === "radio_other") {
+        return renderRadioOtherFieldHtml(fid, f, idx, rawVal, "onScheduleRegTextChange", "onScheduleRegRadioSelect");
+      }
+
+      return `
+        <div class="form-row ${f.span}">
+          <label for="${fid}">${escapeHtml(f.label)}${reqMark}</label>
+          <input type="text" id="${fid}" class="form-input" value="${escapeHtml(rawVal)}"
+            placeholder="${escapeHtml(f.placeholder || "")}"
+            oninput="onScheduleRegTextChange(${idx}, this.value)">
+        </div>
+      `;
+    }).join("");
+  }
+
+  function onScheduleRegTextChange(idx, value) {
+    const f = SCHEDULE_REG_SCHEMA.fields[idx];
+    if (!f) return;
+    scheduleRegValues[f.header] = value;
+    saveScheduleRegDraft();
+    if (f.header === "Ngày hẹn") {
+      updateScheduleRegDateWarning();
+    }
+  }
+
+  function onScheduleRegRadioSelect(idx, optIdx, isOther) {
+    const f = SCHEDULE_REG_SCHEMA.fields[idx];
+    if (!f) return;
+    applyRadioSelectionToDom(getScheduleRegFieldId(idx), f, optIdx, isOther, scheduleRegValues);
+    saveScheduleRegDraft();
+  }
+
+  async function submitScheduleRegEntry() {
+    const missing = [];
+    SCHEDULE_REG_SCHEMA.fields.forEach((f, idx) => {
+      const val = String(scheduleRegValues[f.header] || "").trim();
+      const el = document.getElementById(getScheduleRegFieldId(idx));
+      if (!val) {
+        missing.push(f.label);
+        if (el) el.classList.add("field-invalid");
+      } else if (el) {
+        el.classList.remove("field-invalid");
+      }
+    });
+
+    if (missing.length) {
+      showScheduleRegStatus("err", `Vui lòng nhập đầy đủ các trường bắt buộc: <strong>${escapeHtml(missing.join(", "))}</strong>`);
+      return;
+    }
+
+    const birthYear = String(scheduleRegValues["Năm sinh"] || "").trim();
+    const yearIdx = SCHEDULE_REG_SCHEMA.fields.findIndex(f => f.header === "Năm sinh");
+    const yearEl = yearIdx >= 0 ? document.getElementById(getScheduleRegFieldId(yearIdx)) : null;
+    if (!/^(19|20)\d{2}$/.test(birthYear)) {
+      if (yearEl) yearEl.classList.add("field-invalid");
+      showScheduleRegStatus("err", "Năm sinh phải gồm 4 chữ số hợp lệ (VD: 1982).");
+      return;
+    }
+    if (yearEl) yearEl.classList.remove("field-invalid");
+
+    if (!getGasUrl()) {
+      showScheduleRegStatus("err", "Chưa cấu hình URL Google Apps Script Web App.");
+      return;
+    }
+
+    const btn = document.getElementById("btn-submit-schedule-reg");
+    btn.disabled = true;
+    showScheduleRegStatus("info", "Đang lưu đăng ký lịch thủ thuật lên Google Sheets...");
+
+    try {
+      const payloadFields = {};
+      SCHEDULE_REG_SCHEMA.fields.forEach(f => {
+        let val = String(scheduleRegValues[f.header] || "").trim();
+        if (f.header === "Họ và Tên bệnh nhân") val = val.replace(/\s+/g, " ").toUpperCase();
+        payloadFields[f.header] = val;
+      });
+
+      const res = await callGasPost({
+        action: "submitScheduleRegistration",
+        fields: payloadFields
+      });
+
+      const keptDate = payloadFields["Ngày hẹn"] || formatYmd(new Date());
+      try { localStorage.removeItem(SCHEDULE_REG_DRAFT_KEY); } catch {}
+      scheduleRegValues = { "Ngày hẹn": keptDate };
+      renderScheduleRegFields();
+      updateScheduleRegDateWarning();
+
+      const tabHint = res.existingWeeklyTab
+        ? `<br><em>Lưu ý: Tuần này đã có tab <strong>${escapeHtml(res.existingWeeklyTab)}</strong> trên Google Sheets; nếu cần hiển thị trên bảng tuần đó, vui lòng bổ sung trực tiếp trên tab tuần.</em>`
+        : "";
+      showScheduleRegStatus(
+        "ok",
+        `Đã đăng ký lịch hẹn thành công cho ngày <strong>${escapeHtml(res.apptDmy || keptDate)}</strong> tại dòng <strong>#${res.rowNumber}</strong> (${escapeHtml(res.timestamp || "")}).${tabHint}`
+      );
+      loadScheduleData(true);
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : err);
+      const hint = msg.includes("Unsupported POST action")
+        ? "<br><em>Lưu ý: Cần cập nhật &amp; Deploy phiên bản mới cho <code>apps-script/Code.gs</code>, hoặc bấm nút <strong>Mở Google Form gốc (dự phòng)</strong>.</em>"
+        : "";
+      showScheduleRegStatus("err", `${escapeHtml(msg)}${hint}`);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function verifyStoredSessionOnBoot() {
     const stored = getStoredAuthSession();
     if (!stored || !stored.token) {
@@ -3661,6 +3940,7 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         closeCaseModal();
+        closeScheduleRegModal();
         closeReportModal();
       }
     });

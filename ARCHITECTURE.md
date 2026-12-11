@@ -64,3 +64,10 @@
 - **Persistence (`apps-script/Code.gs`):**
   - `GET action=getDutySchedule&weekMondayYmd=YYYY-MM-DD` and `POST action=saveDutySchedule` (authenticated + `LockService`) read/upsert weekly roster JSON by `(weekMondayYmd, dutyType)` into a dedicated Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` inside `PROJECT_ROOT_FOLDER_ID` (cached via `ScriptProperties` `DUTY_SPREADSHEET_ID`).
   - Supports in-web weekly editing and `Sao chép từ tuần trước`, with default seed data for week `2026-11-30`.
+
+## 9. Procedure Schedule Registration Architecture (Approved: Option A)
+- **Scope:** Replace external redirect on `➕ Đăng ký Lịch thủ thuật` with a dedicated in-portal modal (`#schedule-reg-modal`) triggered from both the top banner and the schedule toolbar (`+ Đăng ký ca`), while keeping `Mở Google Form gốc (dự phòng)` (`1t7C7mM0fSZeEbYLcP-pSesn_siHJG_GuYPwEn8ggwlI/viewform`) inside the modal.
+- **Spreadsheet Target (`1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA`, tab `Câu trả lời biểu mẫu 3`):**
+  - Columns written by `POST action=submitScheduleRegistration` -> `submitScheduleRegistration_(fields)` (authenticated, `LockService`, header-indexed via `buildHeaderIndexMap_()`):
+    - `Dấu thời gian` (auto-generated Date), `Ngày hẹn` (required Date), `Họ và Tên bệnh nhân` (required uppercase text), `Năm sinh` (required 4-digit year), `Mã số hồ sơ` (required), `Khoa ` (required: `TQ1`, `TQ1B`, `TQ2`, `TQ2B`, `TQ4`, `Ung bướu` + `Mục khác`), `Phương pháp` (required: `ERCP`, `Nong`, `ESD`, `EUS` + `Mục khác`), `Bác sĩ thực hiện` (required: `Bs Hùng`, `Bs Sang`, `Bs Đức`, `Bs Khôi`, `Bs Thịnh`, `Bs Danh`, `Bs Nhân`, `Bs An` + `Mục khác`).
+  - Only appends to `Câu trả lời biểu mẫu 3` (matching Google Form behavior) without mutating manual `Tuần ddMM - ddMM` tabs; UI displays a soft warning for weekend/past dates, keeps modal open after save for consecutive entries, persists drafts in `localStorage`, refreshes `loadScheduleData(true)`, and notifies if the selected week already has a dedicated `Tuần ...` tab.

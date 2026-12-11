@@ -14,6 +14,8 @@
 - [x] Viết và chạy vượt qua toàn bộ unit tests (`tests/auth.test.mjs`, `tests/case-entry.test.mjs`, `tests/duty-schedule.test.mjs`, `tests/schedule-sync.test.mjs` — 15/15 pass)
 - [x] Cấu hình `clasp` (`.clasp.json`, `apps-script/appsscript.json`), đẩy `apps-script/Code.gs` và cập nhật bản triển khai `@7` vào đúng URL `/exec` hiện tại (`AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw`)
 - [x] Commit và đẩy các thay đổi (`index.html`, `apps-script/Code.gs`, `.clasp.json`, `apps-script/appsscript.json`, `.gitignore`, `tests/`, docs) lên GitHub Pages
+- [x] Xây dựng Modal `#schedule-reg-modal` đăng ký Lịch thủ thuật ngay trên web (nút ở banner & bảng Lịch thủ thuật, giữ Google Form gốc dự phòng, ghi vào `Câu trả lời biểu mẫu 3`, `tests/schedule-reg.test.mjs` — 20/20 pass) và deploy `Code.gs` `@8`
+- [x] Commit và đẩy tính năng Đăng ký Lịch thủ thuật (`index.html`, `apps-script/Code.gs`, `tests/schedule-reg.test.mjs`, docs) lên GitHub Pages
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):

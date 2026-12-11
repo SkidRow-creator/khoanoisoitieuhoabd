@@ -212,6 +212,10 @@ function doPost(e) {
       return jsonResponse(submitCase_(payload));
     }
 
+    if (action === "submitScheduleRegistration") {
+      return jsonResponse(submitScheduleRegistration_(payload));
+    }
+
     if (action === "saveDutySchedule") {
       return jsonResponse(saveDutySchedule_(payload, auth.email));
     }
@@ -1289,7 +1293,9 @@ function findLastDataRow_(sheet, headerMap) {
     headerMap["dấu thời gian"],
     headerMap["họ và tên bệnh nhân"],
     headerMap["ngày làm thủ thuật"],
+    headerMap["ngày hẹn"],
     headerMap["mã số hồ sơ/ mã bệnh nhân"],
+    headerMap["mã số hồ sơ"],
   ].filter(Boolean);
 
   const values = sheet.getDataRange().getValues();
@@ -1372,7 +1378,9 @@ function submitCase_(payload) {
   const rawFields =
     payload && payload.fields && typeof payload.fields === "object"
       ? payload.fields
-      : {};
+      : payload && typeof payload === "object"
+        ? payload
+        : {};
   const fields = {};
   Object.keys(rawFields).forEach((k) => {
     const val = rawFields[k];
@@ -1473,6 +1481,129 @@ function submitCase_(payload) {
         "dd/MM/yyyy HH:mm:ss",
       ),
       attachmentUrls,
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function findWeeklyTabNameForYmd_(ss, apptYmd) {
+  const mondayYmd = getMondayYmdFromYmd_(apptYmd);
+  if (!mondayYmd) return "";
+  const refYear = Number(apptYmd.slice(0, 4)) || new Date().getFullYear();
+  const sheets = ss.getSheets();
+  for (let i = 0; i < sheets.length; i++) {
+    const name = String(sheets[i].getName() || "").trim();
+    const m = name.match(/^Tuần\s*(\d{2})(\d{2})\s*-\s*(\d{2})(\d{2})$/i);
+    if (!m) continue;
+    const mondayDt = resolveMondayDateFromDm_(Number(m[1]), Number(m[2]), refYear);
+    if (formatUtcYmd_(mondayDt) === mondayYmd) {
+      return name;
+    }
+  }
+  return "";
+}
+
+function submitScheduleRegistration_(payload) {
+  const rawFields =
+    payload && payload.fields && typeof payload.fields === "object"
+      ? payload.fields
+      : payload && typeof payload === "object"
+        ? payload
+        : {};
+  const normalizedInput = {};
+  Object.keys(rawFields).forEach((k) => {
+    const val = rawFields[k];
+    normalizedInput[normalizeHeaderKey_(k)] =
+      val === null || val === undefined ? "" : String(val).trim();
+  });
+
+  const requiredSpec = [
+    { key: "ngày hẹn", label: "Ngày hẹn" },
+    { key: "họ và tên bệnh nhân", label: "Họ và Tên bệnh nhân" },
+    { key: "năm sinh", label: "Năm sinh" },
+    { key: "mã số hồ sơ", label: "Mã số hồ sơ" },
+    { key: "khoa", label: "Khoa" },
+    { key: "phương pháp", label: "Phương pháp" },
+    { key: "bác sĩ thực hiện", label: "Bác sĩ thực hiện" },
+  ];
+
+  for (let i = 0; i < requiredSpec.length; i++) {
+    if (!normalizedInput[requiredSpec[i].key]) {
+      return {
+        ok: false,
+        error: `Vui lòng nhập đầy đủ trường bắt buộc: ${requiredSpec[i].label}`,
+      };
+    }
+  }
+
+  const apptDate = parseSheetDateOnly_(normalizedInput["ngày hẹn"]);
+  if (!apptDate || isNaN(apptDate.getTime())) {
+    return { ok: false, error: "Ngày hẹn không hợp lệ." };
+  }
+
+  const birthYearStr = normalizedInput["năm sinh"];
+  if (!/^(19|20)\d{2}$/.test(birthYearStr)) {
+    return { ok: false, error: "Năm sinh phải gồm 4 chữ số hợp lệ (VD: 1982)." };
+  }
+
+  const patientName = normalizedInput["họ và tên bệnh nhân"]
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+  const rawMahs = normalizedInput["mã số hồ sơ"];
+  const mahsVal = /^\d+$/.test(rawMahs) ? Number(rawMahs) : rawMahs;
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = SpreadsheetApp.openById(CONFIG.SCHEDULE_SPREADSHEET_ID);
+    const sheet =
+      ss.getSheetByName(CONFIG.SCHEDULE_SHEET_NAME) || ss.getSheets()[0];
+    const lastCol = sheet.getLastColumn();
+    if (lastCol < 1) {
+      return { ok: false, error: "Bảng tính Lịch thủ thuật chưa có dòng tiêu đề." };
+    }
+
+    const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    const headerMap = buildHeaderIndexMap_(headers);
+    const targetRow = findLastDataRow_(sheet, headerMap) + 1;
+    const now = new Date();
+    const rowValues = new Array(lastCol).fill("");
+
+    const valuesByHeader = {
+      "dấu thời gian": now,
+      "ngày hẹn": apptDate,
+      "họ và tên bệnh nhân": patientName,
+      "năm sinh": Number(birthYearStr),
+      "mã số hồ sơ": mahsVal,
+      khoa: normalizedInput["khoa"],
+      "phương pháp": normalizedInput["phương pháp"],
+      "bác sĩ thực hiện": normalizedInput["bác sĩ thực hiện"],
+    };
+
+    Object.keys(valuesByHeader).forEach((normKey) => {
+      const colIdx = headerMap[normKey];
+      if (colIdx) {
+        rowValues[colIdx - 1] = valuesByHeader[normKey];
+      }
+    });
+
+    sheet.getRange(targetRow, 1, 1, lastCol).setValues([rowValues]);
+
+    const apptYmd = Utilities.formatDate(apptDate, CONFIG.TIMEZONE, "yyyy-MM-dd");
+    const existingWeeklyTab = findWeeklyTabNameForYmd_(ss, apptYmd);
+
+    return {
+      ok: true,
+      rowNumber: targetRow,
+      apptYmd,
+      apptDmy: Utilities.formatDate(apptDate, CONFIG.TIMEZONE, "dd/MM/yyyy"),
+      existingWeeklyTab,
+      timestamp: Utilities.formatDate(
+        now,
+        CONFIG.TIMEZONE,
+        "dd/MM/yyyy HH:mm:ss",
+      ),
     };
   } finally {
     lock.releaseLock();
