@@ -38,11 +38,36 @@
   html, body {
     width: 100%;
     font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: transparent;
+    background-color: #f1f5f9;
     color: var(--text-main);
     line-height: 1.55;
-    padding: 4px 8px;
+    padding: 8px 10px;
     overflow-x: hidden;
+  }
+
+  button, a, .proc-card, .choice-pill, .mobile-day-pill, .mbnav-btn {
+    touch-action: manipulation;
+  }
+
+  .ui-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .btn-hero:active,
+  .btn-open-full:active,
+  .week-btn:active,
+  .tab-btn:active,
+  .choice-pill:active,
+  .mobile-day-pill:active,
+  .mbnav-btn:active {
+    transform: scale(0.97);
   }
 
   .portal-container {
@@ -784,6 +809,7 @@
     gap: 14px;
     max-height: 78vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .form-row {
@@ -1328,67 +1354,99 @@
     font-weight: 500;
   }
 
+  .mobile-bottom-nav {
+    display: none;
+  }
+
   @media (max-width: 768px) {
     html, body {
-      padding: 4px 6px calc(14px + env(safe-area-inset-bottom));
+      padding: 6px 8px calc(86px + env(safe-area-inset-bottom));
     }
     .portal-header {
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .header-info .badge-unit {
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      margin-bottom: 4px;
     }
     .header-info h1 {
-      font-size: 1.12rem;
-      line-height: 1.3;
+      font-size: 1.04rem;
+      line-height: 1.28;
+      margin-bottom: 0;
     }
     .header-info p {
-      font-size: 0.78rem;
+      display: none;
     }
     .header-actions {
       width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .header-actions .btn-hero-primary,
-    .auth-user-pill {
-      grid-column: span 2;
-      justify-content: center;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 6px;
+      padding-bottom: 2px;
     }
     .btn-hero {
+      flex: 0 0 auto;
       min-height: 44px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      white-space: nowrap;
       justify-content: center;
-      text-align: center;
+    }
+    .auth-user-pill {
+      flex: 0 0 auto;
+      min-height: 44px;
+      font-size: 0.76rem;
     }
     .section-label {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+    }
+    .section-label h2 {
+      font-size: 0.9rem;
+    }
+    .section-label span {
+      display: none;
     }
     .procedure-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .procedure-grid .proc-card:last-child {
-      grid-column: span 2;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 4px;
     }
     .proc-card {
-      padding: 12px;
+      flex: 0 0 auto;
+      min-width: 146px;
+      scroll-snap-align: start;
+      padding: 10px 12px;
+      gap: 4px;
+      border-left: 4px solid var(--card-accent, var(--primary));
+    }
+    .proc-card::before {
+      display: none;
+    }
+    .proc-top {
+      margin-bottom: 2px;
+    }
+    .proc-code {
+      font-size: 0.66rem;
+      padding: 2px 7px;
     }
     .proc-title {
-      font-size: 0.95rem;
+      font-size: 0.86rem;
+      margin-bottom: 0;
     }
-    .proc-desc {
-      font-size: 0.76rem;
-      margin-bottom: 10px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .proc-desc,
+    .proc-footer {
+      display: none;
     }
     .preview-toolbar {
       padding: 10px 12px;
@@ -1496,6 +1554,57 @@
       height: 44px;
       font-size: 1.3rem;
     }
+    .mobile-bottom-nav {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      gap: 4px;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .mbnav-btn {
+      flex: 1;
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .mbnav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .mbnav-btn.mbnav-cta {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 
   @media (max-width: 680px) {
@@ -1589,16 +1698,20 @@
     </div>
     <div class="header-actions">
       <button type="button" class="btn-hero btn-hero-primary" onclick="openScheduleRegModal()">
-        ➕ Đăng ký Lịch thủ thuật
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Đăng ký Lịch thủ thuật
       </button>
       <button type="button" class="btn-hero btn-hero-accent" onclick="openReportModal('shift')">
-        📊 Xuất báo cáo trực
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Xuất báo cáo trực
       </button>
       <button type="button" class="btn-hero btn-hero-ercp" onclick="openReportModal('ercp')">
-        📄 Xuất báo cáo ERCP
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Xuất báo cáo ERCP
       </button>
       <a href="https://drive.google.com/drive/folders/1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy" target="_blank" class="btn-hero btn-hero-secondary">
-        📁 Thư mục Báo cáo ngày
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Thư mục Báo cáo ngày
       </a>
       <span id="auth-user-pill" class="auth-user-pill" style="display:none;"></span>
       <button type="button" class="btn-hero btn-hero-secondary" onclick="logoutPortal()">
@@ -1758,6 +1871,30 @@
     <div><strong>Quy chuẩn dữ liệu:</strong> Kiểm tra chính xác mã hồ sơ bệnh án và phân loại tổn thương trước khi gửi phiếu.</div>
     <div>Khoa Nội soi Tiêu hóa</div>
   </div>
+
+  <!-- THANH ĐIỀU HƯỚNG VÙNG NGÓN CÁI (CHỈ HIỆN TRÊN ĐIỆN THOẠI <= 768px) -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Điều hướng nhanh điện thoại">
+    <button id="mbnav-weekly" type="button" class="mbnav-btn active" onclick="mobileJumpScheduleTab('weekly')">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Lịch TT</span>
+    </button>
+    <button id="mbnav-doctors" type="button" class="mbnav-btn" onclick="mobileJumpScheduleTab('doctors')">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Bác sĩ</span>
+    </button>
+    <button id="mbnav-nurses" type="button" class="mbnav-btn" onclick="mobileJumpScheduleTab('nurses')">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Điều dưỡng</span>
+    </button>
+    <button id="mbnav-case" type="button" class="mbnav-btn" onclick="openCaseModal('capcuu')">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Nhập ca</span>
+    </button>
+    <button id="mbnav-reg" type="button" class="mbnav-btn mbnav-cta" onclick="openScheduleRegModal()">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>+ Đăng ký</span>
+    </button>
+  </nav>
 
 </div>
 
@@ -2929,12 +3066,26 @@
     document.getElementById("btn-view-weekly").classList.toggle("active", mode === "weekly");
     document.getElementById("btn-view-doctors").classList.toggle("active", mode === "doctors");
     document.getElementById("btn-view-nurses").classList.toggle("active", mode === "nurses");
+    const mbWeekly = document.getElementById("mbnav-weekly");
+    const mbDoctors = document.getElementById("mbnav-doctors");
+    const mbNurses = document.getElementById("mbnav-nurses");
+    if (mbWeekly) mbWeekly.classList.toggle("active", mode === "weekly");
+    if (mbDoctors) mbDoctors.classList.toggle("active", mode === "doctors");
+    if (mbNurses) mbNurses.classList.toggle("active", mode === "nurses");
     syncDutyToolbarControls();
     if (mode === "doctors" || mode === "nurses") {
       if (!scheduleWeekMondayYmd) scheduleWeekMondayYmd = getMondayYmd(new Date());
       loadDutyWeek(scheduleWeekMondayYmd, false);
     } else {
       renderSchedule();
+    }
+  }
+
+  function mobileJumpScheduleTab(mode) {
+    setScheduleView(mode);
+    const sec = document.getElementById("preview-section");
+    if (sec && typeof sec.scrollIntoView === "function") {
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 

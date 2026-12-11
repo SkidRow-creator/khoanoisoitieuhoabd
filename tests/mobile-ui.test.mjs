@@ -28,17 +28,39 @@ function createDomStubs(overrides = {}) {
   return { elMap, getEl };
 }
 
-test('index.html includes viewport-fit=cover, 44px touch targets, 16px mobile inputs, and bottom-sheet modals', () => {
+test('index.html includes viewport-fit=cover, 44px touch targets, 16px mobile inputs, bottom-sheet modals, bottom nav, and SVG icons', () => {
   const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
 
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /safe-area-inset-bottom/);
+  assert.match(html, /touch-action:\s*manipulation/);
+  assert.match(html, /overscroll-behavior:\s*contain/);
+  assert.match(html, /prefers-reduced-motion/);
+  assert.match(html, /#f1f5f9/);
   assert.match(html, /\.mobile-schedule-view\s*\{/);
   assert.match(html, /\.mobile-day-strip\s*\{/);
+  assert.match(html, /\.mobile-bottom-nav\s*\{/);
+  assert.match(html, /id="mobile-bottom-nav"/);
+  assert.match(html, /id="mbnav-weekly"/);
+  assert.match(html, /id="mbnav-doctors"/);
+  assert.match(html, /id="mbnav-nurses"/);
+  assert.match(html, /scroll-snap-type:\s*x mandatory/);
   assert.match(html, /min-height:\s*44px/);
   assert.match(html, /font-size:\s*16px/);
   assert.match(html, /align-items:\s*flex-end/);
   assert.match(html, /\.duty-edit-input/);
+
+  // Action buttons should use crisp inline SVG icons instead of emoji symbols
+  for (const emoji of ['➕', '📊', '📄', '📁']) {
+    assert.ok(!html.includes(emoji), `Expected emoji icon ${emoji} to be replaced by inline SVG`);
+  }
+  assert.match(html, /<svg\s+[^>]*class="ui-icon"/);
+
+  // #mobile-bottom-nav must live inside #portal-root so it stays hidden on #auth-gate
+  const portalStart = html.indexOf('id="portal-root"');
+  const bottomNavIdx = html.indexOf('id="mobile-bottom-nav"');
+  const reportModalIdx = html.indexOf('id="report-modal"');
+  assert.ok(portalStart > 0 && bottomNavIdx > portalStart && bottomNavIdx < reportModalIdx);
 });
 
 test('index.html renders mobile day-switcher cards for weekly schedule and duty rosters (including edit mode)', () => {
@@ -130,4 +152,25 @@ test('index.html renders mobile day-switcher cards for weekly schedule and duty 
   assert.match(mobileDutyHtml, /Dạ Dày 1 — Chiều/);
   assert.match(mobileDutyHtml, /NGHỈ — BÙ/i);
   assert.match(mobileDutyHtml, /<span>T2<\/span>/);
+
+  // Bottom navigation active state stays synchronized with setScheduleView()
+  const mbWeeklyToggle = [];
+  const mbDoctorsToggle = [];
+  const mbNursesToggle = [];
+  ctx.document = {
+    getElementById: (id) => {
+      if (id === 'mbnav-weekly') return { classList: { toggle: (cls, val) => mbWeeklyToggle.push([cls, val]) } };
+      if (id === 'mbnav-doctors') return { classList: { toggle: (cls, val) => mbDoctorsToggle.push([cls, val]) } };
+      if (id === 'mbnav-nurses') return { classList: { toggle: (cls, val) => mbNursesToggle.push([cls, val]) } };
+      return getEl(id);
+    },
+    addEventListener() {},
+  };
+  vm.runInContext(`
+    loadDutyWeek = () => {};
+    setScheduleView('doctors');
+  `, ctx);
+  assert.deepEqual(mbDoctorsToggle.at(-1), ['active', true]);
+  assert.deepEqual(mbWeeklyToggle.at(-1), ['active', false]);
+  assert.deepEqual(mbNursesToggle.at(-1), ['active', false]);
 });

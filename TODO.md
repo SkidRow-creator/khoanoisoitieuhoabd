@@ -20,6 +20,8 @@
 - [x] Commit và đẩy gói tối ưu tải lịch + cập nhật `MEMORY.md`/`case-entry.test.mjs` lên GitHub Pages
 - [x] Tối ưu giao diện điện thoại trong `index.html` (header/5 thẻ 2 cột gọn, Thẻ theo từng ngày `.mobile-day-strip` cho 3 bảng tuần + chế độ sửa trực tiếp, input 16px chống zoom iOS, touch target >=44px, modal bottom-sheet, `tests/mobile-ui.test.mjs` — 25/25 pass)
 - [x] Commit và đẩy bản tối ưu giao diện điện thoại (`index.html`, `tests/mobile-ui.test.mjs`, docs) lên GitHub Pages
+- [x] Nâng cấp UI/UX mobile theo Phương án A (chuẩn `mobile-design` + `ui-ux-pro-max`: banner gọn + 5 chip nhập ca cuộn ngang 1 hàng, thanh điều hướng ngón cái `#mobile-bottom-nav`, SVG icon thay emoji, nền `#f1f5f9`, `touch-action`/`overscroll-behavior`/`prefers-reduced-motion`, 25/25 pass)
+- [x] Commit và đẩy bản nâng cấp UI/UX mobile Phương án A (`ARCHITECTURE.md`, `MEMORY.md`, `TODO.md`, `index.html`, `tests/mobile-ui.test.mjs`) lên GitHub Pages
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):

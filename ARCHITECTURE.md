@@ -72,13 +72,16 @@
     - `Dấu thời gian` (auto-generated Date), `Ngày hẹn` (required Date), `Họ và Tên bệnh nhân` (required uppercase text), `Năm sinh` (required 4-digit year), `Mã số hồ sơ` (required), `Khoa ` (required: `TQ1`, `TQ1B`, `TQ2`, `TQ2B`, `TQ4`, `Ung bướu` + `Mục khác`), `Phương pháp` (required: `ERCP`, `Nong`, `ESD`, `EUS` + `Mục khác`), `Bác sĩ thực hiện` (required: `Bs Hùng`, `Bs Sang`, `Bs Đức`, `Bs Khôi`, `Bs Thịnh`, `Bs Danh`, `Bs Nhân`, `Bs An` + `Mục khác`).
   - Only appends to `Câu trả lời biểu mẫu 3` (matching Google Form behavior) without mutating manual `Tuần ddMM - ddMM` tabs; UI displays a soft warning for weekend/past dates, keeps modal open after save for consecutive entries, persists drafts in `localStorage`, refreshes `loadScheduleData(true)`, and notifies if the selected week already has a dedicated `Tuần ...` tab.
 
-## 10. Mobile Responsive & Day-Card Architecture (Approved: Option 1)
-- **Scope:** Single-URL responsive design inside [index.html](index.html) preserving the desktop matrix layout at `> 768px` while transforming phone viewports (`<= 768px`, iOS Safari & Android Chrome) into a touch-first mobile UI.
-- **Header & Procedure Grid (`<= 768px`):**
-  - Compact `.portal-header` with `.btn-hero-primary` spanning full width and secondary action buttons arranged in a 2-column grid.
-  - `.procedure-grid` arranged in a compact 2-column layout with concise descriptions so the schedule board is quickly visible above/near the fold.
+## 10. Mobile Responsive & Day-Card Architecture (Approved: Option 1 + Option A UI Polish)
+- **Scope:** Single-URL responsive design inside [index.html](index.html) preserving the desktop matrix layout at `> 768px` while transforming phone viewports (`<= 768px`, iOS Safari & Android Chrome) into a thumb-first mobile app experience informed by `mobile-design` and `ui-ux-pro-max`.
+- **Header, Chip Strip & Surface (`<= 768px`):**
+  - Light `#f1f5f9` canvas surface separating elevated `#ffffff` cards; inline SVG icons replace UI emojis across action buttons.
+  - Compact `.portal-header` collapsing secondary report/Drive tools behind a compact toggle/row so header height stays minimal.
+  - `.procedure-grid` turns into a single-row horizontal scroll-snap chip strip (`flex`, `overflow-x: auto`) at `<= 768px`, bringing `KHỐI 3` (`Lịch thủ thuật & Công tác`) immediately above/near the fold on phone screens.
+- **Bottom Thumb Navigation (`#mobile-bottom-nav`):**
+  - Fixed bottom navigation inside `#portal-root` (shown only at `<= 768px` with `env(safe-area-inset-bottom)`) offering 5 one-handed actions: `Lịch TT`, `Bác sĩ`, `Điều dưỡng`, `Nhập ca`, and `+ Đăng ký`, synchronized with `setScheduleView()`.
 - **Mobile Day-Switcher Card Views (`.mobile-day-strip` & `.mobile-cards-list`):**
   - Shown at `<= 768px` (CSS toggles `.schedule-table` off and `.mobile-schedule-view` on, keeping full DOM parity and desktop behavior intact).
   - Supports switching `T2..T6` + `Cả tuần` for `Lịch thủ thuật` and `T2..CN` for `Lịch công tác Bác sĩ` / `Lịch công tác Điều dưỡng`, defaulting to today's weekday when within the displayed week (otherwise Monday / index `0`), and supporting direct day editing when `isDutyEditing` is active.
-- **Touch & iOS/Android Safeguards:**
-  - `viewport-fit=cover` + `safe-area-inset-bottom`, minimum `44px` touch targets on controls/choice pills, `16px` font-size on inputs/selects/textareas at `<= 768px` to prevent iOS Safari auto-zoom, and bottom-sheet modals at `<= 680px`.
+- **Touch, Motion & iOS/Android Safeguards:**
+  - `viewport-fit=cover` + `safe-area-inset-bottom`, `touch-action: manipulation`, `:active` tap scale feedback, `overscroll-behavior: contain` on `.modal-body`, `@media (prefers-reduced-motion: reduce)`, minimum `44px` touch targets, `16px` mobile inputs to prevent iOS Safari auto-zoom, and bottom-sheet modals at `<= 680px`.

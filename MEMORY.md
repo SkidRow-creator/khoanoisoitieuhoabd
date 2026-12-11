@@ -27,9 +27,10 @@
   - Seed mặc định tuần `2026-11-30` (`30/11 - 06/12/2026`) trong `DEFAULT_DUTY_SEED`; chỉnh sửa/sao chép tuần lưu vào Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` trong thư mục `11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F`.
   - Màu sắc `.duty-table` đã đồng bộ palette slate/blue/cream/teal của portal.
 - **Giao diện điện thoại (`<= 768px` trong `index.html`):**
-  - Rút gọn `.portal-header` (action grid 2 cột) + `.procedure-grid` (2 cột gọn).
+  - Rút gọn `.portal-header` (ẩn phụ đề desktop, action bar cuộn ngang gọn) + chuyển 5 thẻ nhập ca thành dải chip cuộn ngang 1 hàng (`scroll-snap-type: x mandatory`) để thấy ngay `Lịch thủ thuật` ở nửa trên màn hình.
+  - Bổ sung thanh điều hướng cố định dưới đáy `#mobile-bottom-nav` (5 nút ngón cái: `Lịch TT | Bác sĩ | Điều dưỡng | Nhập ca | + Đăng ký`) đồng bộ với `setScheduleView()`.
   - Bảng Lịch thủ thuật (T2–T6) và Lịch công tác Bác sĩ/Điều dưỡng tự chuyển sang Thẻ theo từng ngày (`.mobile-day-strip` `T2..T6`/`T2..CN` + `Cả tuần`, hỗ trợ sửa trực tiếp khi bật `Chỉnh sửa lịch tuần`).
-  - `viewport-fit=cover`, input `16px` chống zoom iOS, nút chạm `>= 44px`, modal bottom-sheet (`<= 680px`).
+  - Nền `#f1f5f9` tách lớp card, thay emoji nút bằng SVG `.ui-icon`, `viewport-fit=cover`, input `16px` chống zoom iOS, nút chạm `>= 44px`, `:active` feedback, `touch-action: manipulation`, `overscroll-behavior: contain`, `prefers-reduced-motion`, modal bottom-sheet (`<= 680px`).
 
 ## 3. Bộ kiểm thử hiện có
 - Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs`
