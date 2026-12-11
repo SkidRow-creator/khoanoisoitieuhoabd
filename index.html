@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Khoa Nội soi Tiêu hóa — Lịch thủ thuật &amp; Nhập liệu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5ed7'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -68,6 +70,16 @@
   .mobile-day-pill:active,
   .mbnav-btn:active {
     transform: scale(0.97);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 3px solid rgba(11, 94, 215, 0.4);
+    outline-offset: 2px;
   }
 
   .portal-container {
@@ -191,19 +203,8 @@
     }
   }
 
-  @media (max-width: 768px) {
-    .procedure-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .procedure-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .proc-card {
+    cursor: pointer;
     background: var(--bg-surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -495,6 +496,12 @@
     border-bottom: 2px solid #cbd5e1;
   }
 
+  .schedule-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+  }
+
   .schedule-table thead th.today-col {
     background: var(--primary-soft);
     color: var(--primary);
@@ -506,9 +513,38 @@
   }
 
   .method-cell {
+    position: sticky;
+    left: 0;
+    z-index: 1;
     width: 120px;
     font-weight: 700;
     background: var(--bg-subtle);
+  }
+
+  .duty-table td.duty-label-cell {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  .schedule-skeleton {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .skeleton-line {
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.3s ease-in-out infinite;
+  }
+
+  @keyframes skeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 
   .method-badge {
@@ -1508,6 +1544,9 @@
     }
     .schedule-filters {
       width: 100%;
+      display: grid;
+      grid-template-columns: minmax(118px, 38%) 1fr;
+      gap: 6px;
     }
     .filter-input,
     .filter-select,
@@ -1604,6 +1643,40 @@
     *, *::before, *::after {
       transition: none !important;
       animation: none !important;
+    }
+  }
+
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    body {
+      background: #ffffff !important;
+      padding: 0 !important;
+    }
+    .portal-header,
+    .section-label,
+    .procedure-grid,
+    .preview-toolbar,
+    .schedule-controls,
+    .mobile-bottom-nav,
+    .mobile-schedule-view,
+    .academic-footer,
+    .modal-backdrop {
+      display: none !important;
+    }
+    .preview-box {
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+    .schedule-table-wrap {
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    .schedule-table {
+      display: table !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      font-size: 10px !important;
     }
   }
 
@@ -1861,7 +1934,11 @@
     <div id="schedule-stats" class="schedule-stats"></div>
 
     <div id="schedule-content" class="schedule-table-wrap">
-      <div class="schedule-state">Đang tải dữ liệu lịch thủ thuật...</div>
+      <div class="schedule-skeleton" aria-label="Đang tải dữ liệu lịch thủ thuật">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+      </div>
     </div>
     <div id="schedule-weekend-note" class="weekend-note" style="display: none;"></div>
   </div>
@@ -2979,11 +3056,27 @@
     };
   }
 
+  function buildScheduleSkeletonHtml() {
+    return `
+      <div class="schedule-skeleton" aria-label="Đang tải dữ liệu">
+        <div class="skeleton-line" style="width:45%;height:26px;"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line" style="width:82%;"></div>
+      </div>
+    `;
+  }
+
   async function loadDutyWeek(weekYmd, forceRefresh) {
     if (!getSessionToken()) return;
     if (!forceRefresh && dutyCacheByWeek[weekYmd]) {
       renderSchedule();
       return;
+    }
+    const contentEl = document.getElementById("schedule-content");
+    if (contentEl && (scheduleViewMode === "doctors" || scheduleViewMode === "nurses")) {
+      contentEl.innerHTML = buildScheduleSkeletonHtml();
     }
     try {
       const res = await callGasGet({ action: "getDutySchedule", weekMondayYmd: weekYmd });
@@ -3023,7 +3116,7 @@
       }
     }
     if (scheduleViewMode === "weekly" && (forceRefresh || !scheduleItems.length)) {
-      contentEl.innerHTML = '<div class="schedule-state">Đang tải dữ liệu lịch thủ thuật...</div>';
+      contentEl.innerHTML = buildScheduleSkeletonHtml();
     }
     try {
       const res = await callGasGet({ action: "getSchedule", refresh: forceRefresh ? "1" : "0" });
@@ -3315,16 +3408,18 @@
     return `T${idx + 2}`;
   }
 
-  function buildMobileDayStripHtml(days, activeIdx, todayYmd, handlerName, includeAll) {
+  function buildMobileDayStripHtml(days, activeIdx, todayYmd, handlerName, includeAll, countsByYmd, totalCount) {
     const pills = days.map((d, idx) => {
       const isActive = activeIdx === idx;
       const isToday = d.ymd === todayYmd;
       const cls = `mobile-day-pill${isToday ? " today-pill" : ""}${isActive ? " active" : ""}`;
       const shortLbl = formatShortMobileDayLabel(d.label, idx);
-      return `<button type="button" class="${cls}" onclick="${handlerName}(${idx})"><span>${escapeHtml(shortLbl)}</span><small>${escapeHtml(d.shortDate)}${isToday ? " • Nay" : ""}</small></button>`;
+      const countTxt = countsByYmd ? ` • ${countsByYmd[d.ymd] || 0} ca` : (isToday ? " • Nay" : "");
+      return `<button type="button" class="${cls}" onclick="${handlerName}(${idx})"><span>${escapeHtml(shortLbl)}${isToday && countsByYmd ? " • Nay" : ""}</span><small>${escapeHtml(d.shortDate)}${escapeHtml(countTxt)}</small></button>`;
     }).join("");
+    const allCountTxt = typeof totalCount === "number" ? `${totalCount} ca` : "T2–T6";
     const allBtn = includeAll
-      ? `<button type="button" class="mobile-day-pill${activeIdx === "all" ? " active" : ""}" onclick="${handlerName}('all')"><span>Cả tuần</span><small>T2–T6</small></button>`
+      ? `<button type="button" class="mobile-day-pill${activeIdx === "all" ? " active" : ""}" onclick="${handlerName}('all')"><span>Cả tuần</span><small>${escapeHtml(allCountTxt)}</small></button>`
       : "";
     return `<div class="mobile-day-strip">${pills}${allBtn}</div>`;
   }
@@ -3351,7 +3446,16 @@
       : (typeof mobileScheduleDayIndex === "number" && mobileScheduleDayIndex >= 0 && mobileScheduleDayIndex < workDays.length
           ? mobileScheduleDayIndex
           : resolveDefaultMobileDayIndex(workDays, todayYmd));
-    const strip = buildMobileDayStripHtml(workDays, activeDay, todayYmd, "setMobileScheduleDay", true);
+    const countsByYmd = {};
+    let totalMonFri = 0;
+    workDays.forEach(d => { countsByYmd[d.ymd] = 0; });
+    filtered.forEach(it => {
+      if (countsByYmd[it.ngayYmd] !== undefined) {
+        countsByYmd[it.ngayYmd] += 1;
+        totalMonFri += 1;
+      }
+    });
+    const strip = buildMobileDayStripHtml(workDays, activeDay, todayYmd, "setMobileScheduleDay", true, countsByYmd, totalMonFri);
     const daysToRender = activeDay === "all" ? workDays : [workDays[activeDay]];
 
     const sectionsHtml = daysToRender.map(d => {

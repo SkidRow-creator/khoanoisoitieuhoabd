@@ -22,6 +22,8 @@
 - [x] Commit và đẩy bản tối ưu giao diện điện thoại (`index.html`, `tests/mobile-ui.test.mjs`, docs) lên GitHub Pages
 - [x] Nâng cấp UI/UX mobile theo Phương án A (chuẩn `mobile-design` + `ui-ux-pro-max`: banner gọn + 5 chip nhập ca cuộn ngang 1 hàng, thanh điều hướng ngón cái `#mobile-bottom-nav`, SVG icon thay emoji, nền `#f1f5f9`, `touch-action`/`overscroll-behavior`/`prefers-reduced-motion`, 25/25 pass)
 - [x] Commit và đẩy bản nâng cấp UI/UX mobile Phương án A (`ARCHITECTURE.md`, `MEMORY.md`, `TODO.md`, `index.html`, `tests/mobile-ui.test.mjs`) lên GitHub Pages
+- [x] Hoàn thiện 6 điểm polish giao diện web (backup vào `backup/pre-ui-polish-20261211-2136/`, thêm `<title>` + SVG favicon, `cursor: pointer` + `:focus-visible`, dọn dead CSS, hiện số ca trên từng ngày mobile, gộp bộ lọc mobile 1 hàng + sticky cột đầu, `@media print` khổ ngang + Skeleton loading, `tests/ui-polish.test.mjs` — 27/27 pass)
+- [x] Commit và đẩy bản polish giao diện (`ARCHITECTURE.md`, `MEMORY.md`, `TODO.md`, `index.html`, `tests/ui-polish.test.mjs`) lên GitHub Pages
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):

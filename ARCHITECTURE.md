@@ -83,5 +83,6 @@
 - **Mobile Day-Switcher Card Views (`.mobile-day-strip` & `.mobile-cards-list`):**
   - Shown at `<= 768px` (CSS toggles `.schedule-table` off and `.mobile-schedule-view` on, keeping full DOM parity and desktop behavior intact).
   - Supports switching `T2..T6` + `Cả tuần` for `Lịch thủ thuật` and `T2..CN` for `Lịch công tác Bác sĩ` / `Lịch công tác Điều dưỡng`, defaulting to today's weekday when within the displayed week (otherwise Monday / index `0`), and supporting direct day editing when `isDutyEditing` is active.
-- **Touch, Motion & iOS/Android Safeguards:**
-  - `viewport-fit=cover` + `safe-area-inset-bottom`, `touch-action: manipulation`, `:active` tap scale feedback, `overscroll-behavior: contain` on `.modal-body`, `@media (prefers-reduced-motion: reduce)`, minimum `44px` touch targets, `16px` mobile inputs to prevent iOS Safari auto-zoom, and bottom-sheet modals at `<= 680px`.
+- **Touch, Motion, Accessibility & Print Safeguards:**
+  - `viewport-fit=cover` + `safe-area-inset-bottom`, `touch-action: manipulation`, `:active` tap scale feedback, `:focus-visible` focus rings, `cursor: pointer` on `.proc-card`, `overscroll-behavior: contain` on `.modal-body`, `@media (prefers-reduced-motion: reduce)`, minimum `44px` touch targets, `16px` mobile inputs to prevent iOS Safari auto-zoom, and bottom-sheet modals at `<= 680px`.
+  - `<title>` + inline SVG favicon, shimmer skeleton loading (`buildScheduleSkeletonHtml`), sticky first columns on desktop/tablet tables (`.method-cell`, `.duty-table td.duty-label-cell`), per-day case counts on `.mobile-day-pill`, 1-row mobile filter grid, and landscape `@media print` styling for clean ward schedule printing.

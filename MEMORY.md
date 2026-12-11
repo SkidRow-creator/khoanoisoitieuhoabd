@@ -30,11 +30,11 @@
   - Rút gọn `.portal-header` (ẩn phụ đề desktop, action bar cuộn ngang gọn) + chuyển 5 thẻ nhập ca thành dải chip cuộn ngang 1 hàng (`scroll-snap-type: x mandatory`) để thấy ngay `Lịch thủ thuật` ở nửa trên màn hình.
   - Bổ sung thanh điều hướng cố định dưới đáy `#mobile-bottom-nav` (5 nút ngón cái: `Lịch TT | Bác sĩ | Điều dưỡng | Nhập ca | + Đăng ký`) đồng bộ với `setScheduleView()`.
   - Bảng Lịch thủ thuật (T2–T6) và Lịch công tác Bác sĩ/Điều dưỡng tự chuyển sang Thẻ theo từng ngày (`.mobile-day-strip` `T2..T6`/`T2..CN` + `Cả tuần`, hỗ trợ sửa trực tiếp khi bật `Chỉnh sửa lịch tuần`).
-  - Nền `#f1f5f9` tách lớp card, thay emoji nút bằng SVG `.ui-icon`, `viewport-fit=cover`, input `16px` chống zoom iOS, nút chạm `>= 44px`, `:active` feedback, `touch-action: manipulation`, `overscroll-behavior: contain`, `prefers-reduced-motion`, modal bottom-sheet (`<= 680px`).
+  - Nền `#f1f5f9` tách lớp card, thay emoji nút bằng SVG `.ui-icon`, `<title>` + SVG favicon, `:focus-visible`, sticky cột đầu trên tablet/laptop, `@media print` khổ A4 ngang, Skeleton loading, hiện số ca trực tiếp trên từng pill ngày mobile, gộp bộ lọc mobile 1 hàng, `viewport-fit=cover`, input `16px` chống zoom iOS, nút chạm `>= 44px`, `:active` feedback, `touch-action: manipulation`, `overscroll-behavior: contain`, `prefers-reduced-motion`, modal bottom-sheet (`<= 680px`).
 
 ## 3. Bộ kiểm thử hiện có
-- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs`
-- Kết quả lần chạy cuối: **25/25 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
+- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs tests/ui-polish.test.mjs`
+- Kết quả lần chạy cuối: **27/27 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
 
 ## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.
