@@ -405,4 +405,14 @@ test('index.html defines CASE_SCHEMAS for all 5 procedures and auto-fill helper 
   assert.equal(prefill['Mã số hồ sơ/ Mã bệnh nhân'], '26009999');
   assert.equal(prefill['Bác sĩ thực hiện'], 'BS Sang');
   assert.equal(prefill['Ngày làm thủ thuật'], '2026-12-01');
+
+  for (const schema of Object.values(ctx.CASE_SCHEMAS)) {
+    for (const field of schema.fields) {
+      assert.match(
+        field.span,
+        /^col-(3|4|6|8|12)$/,
+        `Invalid grid class on ${schema.key}.${field.header}: ${field.span}`
+      );
+    }
+  }
 });

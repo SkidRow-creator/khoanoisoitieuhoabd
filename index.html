@@ -1609,6 +1609,7 @@
   const GAS_URL_STORAGE_KEY = "nsth_apps_script_url";
   const GOOGLE_CLIENT_ID_STORAGE_KEY = "nsth_google_client_id";
   const AUTH_SESSION_STORAGE_KEY = "nsth_auth_session";
+  const SCHEDULE_CACHE_STORAGE_KEY = "nsth_schedule_cache_v1";
   const TEMPLATE_PPTX_PATH = "template-bao-cao-truc.pptx";
 
   let currentReportMode = "shift";
@@ -1666,6 +1667,39 @@
     } catch {}
   }
 
+  function readScheduleCache(email) {
+    try {
+      const raw = localStorage.getItem(SCHEDULE_CACHE_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items)) return null;
+      const targetEmail = String(email || "").trim().toLowerCase();
+      if (targetEmail && parsed.email && String(parsed.email).toLowerCase() !== targetEmail) {
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeScheduleCache(email, items, weekSummaries) {
+    try {
+      localStorage.setItem(SCHEDULE_CACHE_STORAGE_KEY, JSON.stringify({
+        email: String(email || "").trim().toLowerCase(),
+        savedAt: Date.now(),
+        items: Array.isArray(items) ? items : [],
+        weekSummaries: Array.isArray(weekSummaries) ? weekSummaries : []
+      }));
+    } catch {}
+  }
+
+  function clearScheduleCache() {
+    try {
+      localStorage.removeItem(SCHEDULE_CACHE_STORAGE_KEY);
+    } catch {}
+  }
+
   function showAuthStatus(kind, htmlMsg) {
     const box = document.getElementById("auth-status");
     if (!box) return;
@@ -1703,11 +1737,14 @@
 
   function handleAuthExpired(reasonMsg) {
     clearAuthSession();
+    clearScheduleCache();
     scheduleItems = [];
+    scheduleWeekSummaries = [];
     cachedShiftData = null;
     dutyCacheByWeek = {};
     isDutyEditing = false;
     closeCaseModal();
+    closeScheduleRegModal();
     closeReportModal();
     document.getElementById("portal-root").style.display = "none";
     document.getElementById("auth-gate").style.display = "flex";
@@ -1715,7 +1752,7 @@
     initGoogleSignInButton();
   }
 
-  function enterAuthenticatedPortal(user) {
+  function enterAuthenticatedPortal(user, preloadedSchedule) {
     currentAuthUser = user || null;
     hideAuthStatus();
     const pill = document.getElementById("auth-user-pill");
@@ -1726,12 +1763,25 @@
     document.getElementById("auth-gate").style.display = "none";
     document.getElementById("portal-root").style.display = "block";
     scheduleWeekMondayYmd = getMondayYmd(new Date());
+    if (preloadedSchedule && Array.isArray(preloadedSchedule.items)) {
+      scheduleItems = preloadedSchedule.items;
+      scheduleWeekSummaries = Array.isArray(preloadedSchedule.weekSummaries) ? preloadedSchedule.weekSummaries : [];
+      writeScheduleCache(user && user.email, scheduleItems, scheduleWeekSummaries);
+      renderSchedule();
+      const caseModal = document.getElementById("case-modal");
+      if (caseModal && caseModal.classList.contains("open")) {
+        renderCaseSchedulePicker();
+      }
+      return;
+    }
     loadScheduleData(false);
   }
 
   function logoutPortal() {
     clearAuthSession();
+    clearScheduleCache();
     scheduleItems = [];
+    scheduleWeekSummaries = [];
     cachedShiftData = null;
     dutyCacheByWeek = {};
     isDutyEditing = false;
@@ -1743,6 +1793,7 @@
       pill.style.display = "none";
     }
     closeCaseModal();
+    closeScheduleRegModal();
     closeReportModal();
     if (typeof google !== "undefined" && google.accounts && google.accounts.id) {
       google.accounts.id.disableAutoSelect();
@@ -2357,27 +2408,6 @@
     return styles[group] || { badge: "method-other", accent: "#64748b", chip: "" };
   }
 
-  async function loadScheduleData(forceRefresh) {
-    if (!getSessionToken()) return;
-    const contentEl = document.getElementById("schedule-content");
-    if (forceRefresh || !scheduleItems.length) {
-      contentEl.innerHTML = '<div class="schedule-state">Đang tải dữ liệu lịch thủ thuật...</div>';
-    }
-    try {
-      const res = await callGasGet({ action: "getSchedule" });
-      scheduleItems = res.items || [];
-      scheduleWeekSummaries = Array.isArray(res.weekSummaries) ? res.weekSummaries : [];
-    } catch (gasErr) {
-      contentEl.innerHTML = `<div class="schedule-state" style="color:#991b1b;">Không tải được lịch thủ thuật: ${escapeHtml(gasErr.message)}</div>`;
-      return;
-    }
-    renderSchedule();
-    const caseModal = document.getElementById("case-modal");
-    if (caseModal && caseModal.classList.contains("open")) {
-      renderCaseSchedulePicker();
-    }
-  }
-
   const DUTY_DAY_LABELS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "CN"];
 
   const DOCTOR_DUTY_ROWS = [
@@ -2516,15 +2546,25 @@
   async function loadScheduleData(forceRefresh) {
     if (!getSessionToken()) return;
     const contentEl = document.getElementById("schedule-content");
+    const userEmail = currentAuthUser && currentAuthUser.email;
+    if (!forceRefresh && !scheduleItems.length) {
+      const cached = readScheduleCache(userEmail);
+      if (cached && cached.items.length) {
+        scheduleItems = cached.items;
+        scheduleWeekSummaries = Array.isArray(cached.weekSummaries) ? cached.weekSummaries : [];
+        if (scheduleViewMode === "weekly") renderSchedule();
+      }
+    }
     if (scheduleViewMode === "weekly" && (forceRefresh || !scheduleItems.length)) {
       contentEl.innerHTML = '<div class="schedule-state">Đang tải dữ liệu lịch thủ thuật...</div>';
     }
     try {
-      const res = await callGasGet({ action: "getSchedule" });
+      const res = await callGasGet({ action: "getSchedule", refresh: forceRefresh ? "1" : "0" });
       scheduleItems = res.items || [];
       scheduleWeekSummaries = Array.isArray(res.weekSummaries) ? res.weekSummaries : [];
+      writeScheduleCache(userEmail, scheduleItems, scheduleWeekSummaries);
     } catch (gasErr) {
-      if (scheduleViewMode === "weekly") {
+      if (scheduleViewMode === "weekly" && !scheduleItems.length) {
         contentEl.innerHTML = `<div class="schedule-state" style="color:#991b1b;">Không tải được lịch thủ thuật: ${escapeHtml(gasErr.message)}</div>`;
       }
       return;
@@ -3929,13 +3969,14 @@
     }
     const slot = document.getElementById("auth-signin-slot");
     if (slot) {
-      slot.innerHTML = '<span style="font-size:0.84rem;color:var(--text-muted);">Đang kiểm tra phiên đăng nhập...</span>';
+      slot.innerHTML = '<span style="font-size:0.84rem;color:var(--text-muted);">Đang xác thực phiên &amp; tải lịch thủ thuật...</span>';
     }
     try {
-      const res = await callGasPost({ action: "verifySession", token: stored.token }, { skipAuth: true });
-      enterAuthenticatedPortal(res.user || stored.user);
+      const res = await callGasGet({ action: "getSchedule", token: stored.token, refresh: "0" }, { skipAuth: true });
+      enterAuthenticatedPortal(res.user || stored.user, res);
     } catch {
       clearAuthSession();
+      clearScheduleCache();
       initGoogleSignInButton();
     }
   }

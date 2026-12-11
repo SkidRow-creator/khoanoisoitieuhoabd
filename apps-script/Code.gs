@@ -147,7 +147,9 @@ function doGet(e) {
     }
 
     if (action === "getSchedule") {
-      return jsonResponse(getScheduleData_());
+      const data = getScheduleData_(params.refresh === "1");
+      data.user = { email: auth.email, name: auth.name || auth.email };
+      return jsonResponse(data);
     }
 
     if (action === "getDutySchedule") {
@@ -1131,11 +1133,96 @@ function parseWeeklyTabRows_(sheet, formLookup, refYear) {
   };
 }
 
+const SCHEDULE_CACHE_KEY = "SCHEDULE_DATA_V1";
+const SCHEDULE_CACHE_TTL_SEC = 120;
+const CACHE_CHUNK_SIZE = 90000;
+const MAX_CACHE_CHUNKS = 8;
+
+function getScriptCacheSafe_() {
+  try {
+    return typeof CacheService !== "undefined" ? CacheService.getScriptCache() : null;
+  } catch {
+    return null;
+  }
+}
+
+function getScriptCacheJson_(key) {
+  const cache = getScriptCacheSafe_();
+  if (!cache) return null;
+  try {
+    const raw = cache.get(key);
+    if (!raw) return null;
+    const meta = JSON.parse(raw);
+    if (meta && typeof meta === "object" && Number.isInteger(meta.__chunks)) {
+      let joined = "";
+      for (let i = 0; i < meta.__chunks; i++) {
+        const part = cache.get(`${key}_c${i}`);
+        if (part === null || part === undefined) return null;
+        joined += part;
+      }
+      return JSON.parse(joined);
+    }
+    return meta;
+  } catch {
+    return null;
+  }
+}
+
+function putScriptCacheJson_(key, obj, ttlSec) {
+  const cache = getScriptCacheSafe_();
+  if (!cache) return false;
+  try {
+    const raw = JSON.stringify(obj);
+    if (raw.length <= CACHE_CHUNK_SIZE) {
+      cache.put(key, raw, ttlSec);
+      return true;
+    }
+    const totalChunks = Math.ceil(raw.length / CACHE_CHUNK_SIZE);
+    if (totalChunks > MAX_CACHE_CHUNKS) return false;
+    for (let i = 0; i < totalChunks; i++) {
+      const chunk = raw.slice(i * CACHE_CHUNK_SIZE, (i + 1) * CACHE_CHUNK_SIZE);
+      cache.put(`${key}_c${i}`, chunk, ttlSec);
+    }
+    cache.put(key, JSON.stringify({ __chunks: totalChunks }), ttlSec);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearScriptCacheJson_(key) {
+  const cache = getScriptCacheSafe_();
+  if (!cache) return;
+  const keys = [key];
+  for (let i = 0; i < MAX_CACHE_CHUNKS; i++) {
+    keys.push(`${key}_c${i}`);
+  }
+  try {
+    if (typeof cache.removeAll === "function") {
+      cache.removeAll(keys);
+    } else {
+      keys.forEach((k) => cache.remove(k));
+    }
+  } catch {}
+}
+
 /**
  * Đọc lịch thủ thuật: ưu tiên các tab "Tuần ..." (nếu đã tạo), đối chiếu bổ sung Mã HS & Bác sĩ
  * từ "Câu trả lời biểu mẫu 3", và tự động lấy từ Form 3 cho các tuần chưa có tab riêng.
  */
-function getScheduleData_() {
+function getScheduleData_(forceRefresh) {
+  if (!forceRefresh) {
+    const cached = getScriptCacheJson_(SCHEDULE_CACHE_KEY);
+    if (cached && cached.ok && Array.isArray(cached.items)) {
+      return {
+        ok: true,
+        items: cached.items,
+        weekSummaries: Array.isArray(cached.weekSummaries) ? cached.weekSummaries : [],
+        cached: true,
+      };
+    }
+  }
+
   const ss = SpreadsheetApp.openById(CONFIG.SCHEDULE_SPREADSHEET_ID);
   const formSheet =
     ss.getSheetByName(CONFIG.SCHEDULE_SHEET_NAME) || ss.getSheets()[0];
@@ -1254,7 +1341,9 @@ function getScheduleData_() {
     .sort((a, b) => b.localeCompare(a))
     .map((k) => weekSummaryMap[k]);
 
-  return { ok: true, items: mergedItems, weekSummaries };
+  const payload = { ok: true, items: mergedItems, weekSummaries };
+  putScriptCacheJson_(SCHEDULE_CACHE_KEY, payload, SCHEDULE_CACHE_TTL_SEC);
+  return payload;
 }
 
 function normalizeHeaderKey_(headerText) {
@@ -1589,6 +1678,7 @@ function submitScheduleRegistration_(payload) {
     });
 
     sheet.getRange(targetRow, 1, 1, lastCol).setValues([rowValues]);
+    clearScriptCacheJson_(SCHEDULE_CACHE_KEY);
 
     const apptYmd = Utilities.formatDate(apptDate, CONFIG.TIMEZONE, "yyyy-MM-dd");
     const existingWeeklyTab = findWeeklyTabNameForYmd_(ss, apptYmd);
