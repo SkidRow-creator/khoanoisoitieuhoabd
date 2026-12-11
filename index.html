@@ -716,6 +716,9 @@
     background: #ffffff;
     width: 100%;
     max-width: 600px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
     border-radius: var(--radius-lg);
     box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     border: 1px solid var(--border);
@@ -723,6 +726,7 @@
   }
 
   .modal-head {
+    flex-shrink: 0;
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #ffffff;
     padding: 16px 22px;
@@ -926,6 +930,7 @@
     max-width: 820px;
   }
   .case-proc-tabs {
+    flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -1563,13 +1568,13 @@
 <!-- MODAL ĐĂNG KÝ LỊCH THỦ THUẬT -->
 <div id="schedule-reg-modal" class="modal-backdrop" onclick="if (event.target === this) closeScheduleRegModal()">
   <div class="modal-card case-modal-card" role="dialog" aria-modal="true" aria-labelledby="schedule-reg-modal-title">
-    <div class="modal-head">
+    <div class="modal-head" style="background: linear-gradient(135deg, #0f172a 0%, #0b5ed7 100%);">
       <h3 id="schedule-reg-modal-title">Đăng ký Lịch thủ thuật</h3>
       <button type="button" class="modal-close" onclick="closeScheduleRegModal()" aria-label="Đóng">×</button>
     </div>
 
     <div class="modal-body">
-      <div id="schedule-reg-date-warning" class="status-box warn" style="display:none;margin-bottom:12px;"></div>
+      <div id="schedule-reg-date-warning" class="status-box warn" style="display:none;"></div>
 
       <form id="schedule-reg-form" onsubmit="event.preventDefault(); submitScheduleRegEntry();">
         <div id="schedule-reg-form-fields" class="case-form-grid"></div>
@@ -3688,13 +3693,13 @@
   const SCHEDULE_REG_DRAFT_KEY = "nsth_schedule_reg_draft";
   const SCHEDULE_REG_SCHEMA = {
     fields: [
-      { header: "Ngày hẹn", label: "Ngày hẹn", type: "date", required: true, span: "half" },
-      { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "half", placeholder: "VD: NGUYEN VAN A" },
-      { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "half", placeholder: "VD: 1982" },
-      { header: "Mã số hồ sơ", label: "Mã số hồ sơ", type: "text", required: true, span: "half", placeholder: "VD: 2601234" },
-      { header: "Khoa ", label: "Khoa", type: "radio_other", required: true, span: "full", options: ["TQ1", "TQ1B", "TQ2", "TQ2B", "TQ4", "Ung bướu"] },
-      { header: "Phương pháp", label: "Phương pháp", type: "radio_other", required: true, span: "full", options: ["ERCP", "Nong", "ESD", "EUS"] },
-      { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: true, span: "full", options: ["Bs Hùng", "Bs Sang", "Bs Đức", "Bs Khôi", "Bs Thịnh", "Bs Danh", "Bs Nhân", "Bs An"] }
+      { header: "Ngày hẹn", label: "Ngày hẹn", type: "date", required: true, span: "col-6" },
+      { header: "Mã số hồ sơ", label: "Mã số hồ sơ", type: "text", required: true, span: "col-6", placeholder: "VD: 2601234" },
+      { header: "Họ và Tên bệnh nhân", label: "Họ và Tên bệnh nhân", type: "text", required: true, span: "col-8", placeholder: "VD: NGUYỄN VĂN A" },
+      { header: "Năm sinh", label: "Năm sinh", type: "text", required: true, span: "col-4", placeholder: "VD: 1982" },
+      { header: "Khoa ", label: "Khoa", type: "radio_other", required: true, span: "col-12", options: ["TQ1", "TQ1B", "TQ2", "TQ2B", "TQ4", "Ung bướu"] },
+      { header: "Phương pháp", label: "Phương pháp", type: "radio_other", required: true, span: "col-12", options: ["ERCP", "Nong", "ESD", "EUS"] },
+      { header: "Bác sĩ thực hiện", label: "Bác sĩ thực hiện", type: "radio_other", required: true, span: "col-12", options: ["Bs Hùng", "Bs Sang", "Bs Đức", "Bs Khôi", "Bs Thịnh", "Bs Danh", "Bs Nhân", "Bs An"] }
     ]
   };
 

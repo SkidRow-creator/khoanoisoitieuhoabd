@@ -403,4 +403,12 @@ test('index.html defines #schedule-reg-modal, SCHEDULE_REG_SCHEMA, triggers, and
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<script id="embedded-pptx-template"/);
   assert.ok(scriptMatch, 'Could not extract main inline <script>');
   new vm.Script(scriptMatch[1]);
+
+  const regSchemaMatch = html.match(/const SCHEDULE_REG_SCHEMA\s*=\s*(\{[\s\S]*?\});/);
+  assert.ok(regSchemaMatch, 'Could not parse SCHEDULE_REG_SCHEMA');
+  const regSchema = vm.runInNewContext(`(${regSchemaMatch[1]})`);
+  assert.equal(regSchema.fields.length, 7);
+  for (const field of regSchema.fields) {
+    assert.match(field.span, /^col-(3|4|6|8|12)$/, `Invalid grid class on ${field.header}: ${field.span}`);
+  }
 });
