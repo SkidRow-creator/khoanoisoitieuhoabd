@@ -4,7 +4,8 @@
 - **GitHub Repo (Public):** `https://github.com/SkidRow-creator/khoanoisoitieuhoabd.git` (nhánh `main`, commit mới nhất trước handoff: `bd2bcc1`).
 - **GitHub Pages (Live):** `https://skidrow-creator.github.io/khoanoisoitieuhoabd/` (`https_enforced: true`, `status: built`).
 - **Local Dev Server:** Chạy thử nghiệm bằng `E:\python\python.exe -m http.server 8080 -d "d:\alldevneeds\Lich-khoa-nsth"` tại `http://localhost:8080/`.
-- **Apps Script Web App URL đang dùng:** `https://script.google.com/macros/s/AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw/exec` (đã xác nhận `action=ping` trả về `ok: true, authRequired: true, clientIdConfigured: true`).
+- **Apps Script Web App URL đang dùng:** `https://script.google.com/macros/s/AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw/exec` (Deployment `@7`, đã xác nhận `action=ping` trả về `ok: true, authRequired: true, clientIdConfigured: true`).
+- **Apps Script `clasp` CLI:** Đã cấu hình `.clasp.json` (`scriptId: 1iiiQufwkxrM5PxORo6ATIGoKlssIn-awmFJqUKYSu5JwvERvrXSMLKK9`, `rootDir: "apps-script"`) và `apps-script/appsscript.json`; `.clasprc.json` đã được chặn trong `.gitignore`. Để đẩy & cập nhật bản triển khai sau này: `clasp push --force` rồi `clasp deploy -i AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw -d "..."`.
 - **Google OAuth Client ID (Web):** `409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com`
   - File `client_secret_*.json` nằm cục bộ trên máy, **đã được chặn bởi `.gitignore` (`client_secret*.json`)** và chưa bao giờ commit lên Git.
 - **Email được phép đăng nhập (`ALLOWED_EMAILS`):** `nhanthu0165@gmail.com`, `nsth.bvbd@gmail.com` (có thể ghi đè qua `ScriptProperties` trên Apps Script với key `ALLOWED_EMAILS`).
@@ -17,14 +18,15 @@
   - 5 thẻ thủ thuật mở Modal `#case-modal` ngay trên web, vẫn giữ link `Form gốc ↗` dự phòng.
   - `Code.gs` map cột theo tiêu đề dòng 1 (`buildHeaderIndexMap_` có `trim()`, hỗ trợ `"Hình ảnh "` có khoảng trắng cuối ở ESD/Nong), dùng `LockService`, tìm dòng cuối qua cột dữ liệu chính (`findLastDataRow_`) để không nhảy qua công thức cột `Tuổi` (`=2026-E...`) ở sheet ERCP.
 - **Bảng theo dõi 3 tab (`KHỐI 3`):**
-  - Đã bỏ `Danh sách chi tiết` và nút `Nhập ca` trên thẻ lịch tuần; giữ bộ lọc phương pháp (`#schedule-method-filter`) và ô tìm kiếm bệnh nhân (`#schedule-search`) trên tab `Lịch thủ thuật (T2–T6)`.
+  - Đã bỏ `Danh sách chi tiết` và nút `Nhập ca` trên thẻ lịch tuần; giữ bộ lọc phương pháp (`#schedule-method-filter`), ô tìm kiếm bệnh nhân (`#schedule-search`), thêm dropdown chọn tuần nhanh (`#schedule-week-jump`) và chip nhảy nhanh tới các tuần sắp tới trong `#schedule-stats` trên tab `Lịch thủ thuật (T2–T6)`.
+  - Đồng bộ lịch thủ thuật (`getScheduleData_` trong `Code.gs`) dùng chiến lược Hybrid Merge: ưu tiên đọc mọi tab `Tuần ddMM - ddMM` cho tuần đã lập sheet tuần (giữ nguyên các ca chuyển ngày/thêm tay), tự ghép `mahs` và `bacSi` từ `Câu trả lời biểu mẫu 3` theo `Họ tên + Năm sinh`, và fallback về `Câu trả lời biểu mẫu 3` cho tuần chưa tạo tab tuần (kèm trả về `weekSummaries`).
   - Tab 1: `Lịch thủ thuật (T2–T6)` | Tab 2: `Lịch công tác Bác sĩ` (11 hàng × 7 ngày) | Tab 3: `Lịch công tác Điều dưỡng` (14 tiểu mục × 7 ngày).
   - Seed mặc định tuần `2026-11-30` (`30/11 - 06/12/2026`) trong `DEFAULT_DUTY_SEED`; chỉnh sửa/sao chép tuần lưu vào Google Sheet `Lịch công tác Bác sĩ & Điều dưỡng` trong thư mục `11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F`.
   - Màu sắc `.duty-table` đã đồng bộ palette slate/blue/cream/teal của portal.
 
 ## 3. Bộ kiểm thử hiện có
-- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs`
-- Kết quả lần chạy cuối: **13/13 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`).
+- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs`
+- Kết quả lần chạy cuối: **15/15 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`).
 
 ## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.

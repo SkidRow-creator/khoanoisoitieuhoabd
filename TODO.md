@@ -10,10 +10,14 @@
 - [x] Cấu hình Google OAuth 2.0 Web Client ID (`409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com`) và bật GitHub Pages (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/`)
 - [x] Cập nhật URL Apps Script Web App mới nhất (`AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw`) vào `index.html`
 - [x] Chuyển Khung theo dõi sang 3 tab (`Lịch thủ thuật (T2–T6)`, `Lịch công tác Bác sĩ`, `Lịch công tác Điều dưỡng`), bỏ `Danh sách chi tiết`/nút `Nhập ca` trên bảng tuần, giữ bộ lọc phương pháp & tìm kiếm bệnh nhân trên tab Lịch thủ thuật, tinh chỉnh bảng màu đồng bộ, thêm sửa & sao chép lịch công tác theo tuần lưu Google Sheets
-- [x] Viết và chạy vượt qua toàn bộ unit tests (`tests/auth.test.mjs`, `tests/case-entry.test.mjs`, `tests/duty-schedule.test.mjs` — 13/13 pass)
+- [x] Đồng bộ lịch thủ thuật từ các tab `Tuần ddMM - ddMM` (ưu tiên tab tuần + làm giàu `Mã HS`/`Bác sĩ` từ `Câu trả lời biểu mẫu 3` + fallback Form 3 cho tuần chưa có tab), bổ sung chọn tuần nhanh `#schedule-week-jump` và chip tuần sắp tới trong `index.html`
+- [x] Viết và chạy vượt qua toàn bộ unit tests (`tests/auth.test.mjs`, `tests/case-entry.test.mjs`, `tests/duty-schedule.test.mjs`, `tests/schedule-sync.test.mjs` — 15/15 pass)
+- [x] Cấu hình `clasp` (`.clasp.json`, `apps-script/appsscript.json`), đẩy `apps-script/Code.gs` và cập nhật bản triển khai `@7` vào đúng URL `/exec` hiện tại (`AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw`)
+- [x] Commit và đẩy các thay đổi (`index.html`, `apps-script/Code.gs`, `.clasp.json`, `apps-script/appsscript.json`, `.gitignore`, `tests/`, docs) lên GitHub Pages
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):
+  - [ ] Kiểm tra hiển thị và chọn nhanh tuần mới (ví dụ `14/12 – 18/12`) từ `#schedule-week-jump` và chip tuần sắp tới
   - [ ] Kiểm tra Google Cloud Console (`OAuth consent screen`) đã thêm `nsth.bvbd@gmail.com` vào Test users hoặc Publish App
   - [ ] Kiểm tra nút `Lưu lịch tuần` ở 2 tab Bác sĩ / Điều dưỡng tạo & ghi đúng vào Sheet `Lịch công tác Bác sĩ & Điều dưỡng`
   - [ ] Gửi thử 1 ca cho từng phân hệ (Cấp cứu, ERCP, ESD, Nong, EUS) và kiểm tra dữ liệu thực tế trên Google Sheets
@@ -21,5 +25,5 @@
 - [ ] Tạo link rút gọn `https://tinyurl.com/khoansthbd` trên giao diện TinyURL (alias còn trống)
 - [ ] Bảo trì & tối ưu dài hạn (tùy chọn khi mở rộng):
   - [ ] Tách `index.html` (~3.500 dòng) thành module `css/` và `js/`, self-host `jszip.min.js` vào `vendor/`
-  - [ ] Cấu hình `clasp` đồng bộ `apps-script/Code.gs` trực tiếp với Script Project trên Google
+  - [x] Cấu hình `clasp` đồng bộ `apps-script/Code.gs` trực tiếp với Script Project trên Google (`1iiiQufwkxrM5PxORo6ATIGoKlssIn-awmFJqUKYSu5JwvERvrXSMLKK9`)
   - [ ] Thiết lập GitHub Actions tự động chạy `node --test` khi push/PR

@@ -918,55 +918,339 @@ function appendLabeledLine_(body, label, value) {
   text.setBold(0, label.length - 1, true);
 }
 
+function normalizePatientLookupKey_(name) {
+  return String(name || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+}
+
+function formatUtcYmd_(dateObj) {
+  const y = dateObj.getUTCFullYear();
+  const m = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatUtcDmy_(dateObj) {
+  const y = dateObj.getUTCFullYear();
+  const m = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dateObj.getUTCDate()).padStart(2, "0");
+  return `${d}/${m}/${y}`;
+}
+
+function addDaysUtc_(dateObj, days) {
+  const dt = new Date(dateObj.getTime());
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt;
+}
+
+function getMondayYmdFromYmd_(ymd) {
+  const parts = String(ymd || "").split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return "";
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  const dow = dt.getUTCDay();
+  const diff = dow === 0 ? -6 : 1 - dow;
+  return formatUtcYmd_(addDaysUtc_(dt, diff));
+}
+
+function resolveMondayDateFromDm_(day, month, refYear) {
+  const candidates = [refYear, refYear + 1, refYear - 1];
+  for (let i = 0; i < candidates.length; i++) {
+    const dt = new Date(Date.UTC(candidates[i], month - 1, day));
+    if (
+      dt.getUTCMonth() === month - 1 &&
+      dt.getUTCDate() === day &&
+      dt.getUTCDay() === 1
+    ) {
+      return dt;
+    }
+  }
+  return new Date(Date.UTC(refYear, month - 1, day));
+}
+
+function isRecognizedMethodLabel_(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (!s || /^https?:\/\//.test(s)) return false;
+  return (
+    s.includes("ercp") ||
+    s.includes("esd") ||
+    s.includes("nong") ||
+    s.includes("eus") ||
+    s.includes("siêu âm")
+  );
+}
+
+function parsePatientCellText_(raw) {
+  const text = String(raw || "").trim().replace(/\s+/g, " ");
+  if (!text) return null;
+  const m = text.match(/^(.*?)\s*\((\d{4})\)\s*$/);
+  if (m && m[1].trim()) {
+    return {
+      ten: m[1].trim().toUpperCase(),
+      namsinh: m[2],
+    };
+  }
+  return {
+    ten: text.toUpperCase(),
+    namsinh: "",
+  };
+}
+
+function findFormEnrichment_(formLookup, ten, namsinh, mondayYmd) {
+  const nameKey = normalizePatientLookupKey_(ten);
+  if (!nameKey) return null;
+  const exactKey = namsinh ? `${nameKey}|${namsinh}` : "";
+  const candidates =
+    (exactKey && formLookup.byNameYear[exactKey]) ||
+    formLookup.byName[nameKey] ||
+    [];
+  if (!candidates.length) return null;
+  const sameWeek = candidates.find(
+    (c) => getMondayYmdFromYmd_(c.ngayYmd) === mondayYmd,
+  );
+  return sameWeek || candidates[candidates.length - 1];
+}
+
+function parseWeeklyTabRows_(sheet, formLookup, refYear) {
+  const values = sheet.getDataRange().getValues();
+  if (!values || values.length < 4) return null;
+
+  let dayRowIdx = -1;
+  let dayCols = [];
+  for (let r = 0; r < Math.min(values.length, 5); r++) {
+    const row = values[r];
+    const foundCols = [];
+    for (let c = 1; c < row.length; c++) {
+      const cell = String(row[c] || "").trim();
+      const m = cell.match(/thứ\s*([2-6])\s*\(\s*(\d{1,2})\/(\d{1,2})\s*\)/i);
+      if (m) {
+        foundCols.push({
+          colIdx: c,
+          dowNum: Number(m[1]),
+          day: Number(m[2]),
+          month: Number(m[3]),
+        });
+      }
+    }
+    if (foundCols.length >= 1) {
+      dayRowIdx = r;
+      dayCols = foundCols;
+      break;
+    }
+  }
+
+  if (dayRowIdx === -1 || !dayCols.length) return null;
+
+  const firstDay = dayCols[0];
+  const mondayBase = resolveMondayDateFromDm_(
+    firstDay.day,
+    firstDay.month,
+    refYear,
+  );
+  const mondayDate = addDaysUtc_(mondayBase, -(firstDay.dowNum - 2));
+  const mondayYmd = formatUtcYmd_(mondayDate);
+  const fridayDate = addDaysUtc_(mondayDate, 4);
+  const label = `${formatUtcDmy_(mondayDate).slice(0, 5)} – ${formatUtcDmy_(fridayDate).slice(0, 5)}`;
+
+  const dayMeta = dayCols.map((dc) => {
+    const dt = addDaysUtc_(mondayDate, dc.dowNum - 2);
+    return {
+      colIdx: dc.colIdx,
+      khoaIdx: dc.colIdx + 1,
+      ngayYmd: formatUtcYmd_(dt),
+      ngayDmy: formatUtcDmy_(dt),
+    };
+  });
+
+  // Bỏ qua dòng sub-header ("Họ tên BN (Năm sinh) | Khoa") nếu có
+  let startRow = dayRowIdx + 1;
+  if (
+    startRow < values.length &&
+    String(values[startRow][dayCols[0].colIdx] || "")
+      .toLowerCase()
+      .includes("họ tên")
+  ) {
+    startRow++;
+  }
+
+  let currentMethod = "";
+  const items = [];
+
+  for (let r = startRow; r < values.length; r++) {
+    const row = values[r];
+    const rawColA = String(row[0] || "").trim();
+    if (rawColA) {
+      if (isRecognizedMethodLabel_(rawColA)) {
+        currentMethod = rawColA;
+      } else {
+        continue;
+      }
+    }
+    if (!currentMethod) continue;
+
+    for (let d = 0; d < dayMeta.length; d++) {
+      const dm = dayMeta[d];
+      const rawPatient = row[dm.colIdx];
+      if (!rawPatient || String(rawPatient).trim() === "") continue;
+      const parsed = parsePatientCellText_(rawPatient);
+      if (!parsed) continue;
+
+      const khoa =
+        dm.khoaIdx < row.length ? String(row[dm.khoaIdx] || "").trim() : "";
+      const match = findFormEnrichment_(
+        formLookup,
+        parsed.ten,
+        parsed.namsinh,
+        mondayYmd,
+      );
+
+      items.push({
+        ngayYmd: dm.ngayYmd,
+        ngayDmy: dm.ngayDmy,
+        ten: parsed.ten,
+        namsinh: parsed.namsinh || (match ? match.namsinh : ""),
+        mahs: match ? match.mahs : "",
+        khoa: khoa || (match ? match.khoa : ""),
+        phuongPhap: currentMethod,
+        bacSi: match ? match.bacSi : "",
+        source: "tab",
+      });
+    }
+  }
+
+  return {
+    mondayYmd,
+    label,
+    tabName: sheet.getName(),
+    items,
+  };
+}
+
 /**
- * Đọc toàn bộ lịch thủ thuật từ tab "Câu trả lời biểu mẫu 3" để hiển thị bảng trên web
+ * Đọc lịch thủ thuật: ưu tiên các tab "Tuần ..." (nếu đã tạo), đối chiếu bổ sung Mã HS & Bác sĩ
+ * từ "Câu trả lời biểu mẫu 3", và tự động lấy từ Form 3 cho các tuần chưa có tab riêng.
  */
 function getScheduleData_() {
   const ss = SpreadsheetApp.openById(CONFIG.SCHEDULE_SPREADSHEET_ID);
-  const sheet =
+  const formSheet =
     ss.getSheetByName(CONFIG.SCHEDULE_SHEET_NAME) || ss.getSheets()[0];
-  const values = sheet.getDataRange().getValues();
-  if (!values || values.length < 2) {
-    return { ok: true, items: [] };
+  const formValues = formSheet ? formSheet.getDataRange().getValues() : [];
+
+  const formItems = [];
+  const formLookup = { byNameYear: {}, byName: {} };
+  let maxYear = parseInt(
+    Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy"),
+    10,
+  );
+
+  if (formValues && formValues.length >= 2) {
+    const headers = formValues[0];
+    const col = {
+      ngayHen: findColumnIndex_(headers, ["ngày hẹn", "ngày"]),
+      ten: findColumnIndex_(headers, ["họ và tên", "tên bệnh nhân", "họ tên"]),
+      namsinh: findColumnIndex_(headers, ["năm sinh"]),
+      mahs: findColumnIndex_(headers, ["mã số hồ sơ", "mã hồ sơ", "mã số"]),
+      khoa: findColumnIndex_(headers, ["khoa"]),
+      phuongPhap: findColumnIndex_(headers, ["phương pháp"]),
+      bacSi: findColumnIndex_(headers, ["bác sĩ", "bs thực hiện"]),
+    };
+
+    for (let i = 1; i < formValues.length; i++) {
+      const row = formValues[i];
+      const ten = cellText_(row, col.ten, "");
+      if (!ten) continue;
+
+      const rawDate =
+        col.ngayHen !== -1 ? parseDateValue_(row[col.ngayHen]) : null;
+      const ngayYmd = rawDate
+        ? Utilities.formatDate(rawDate, CONFIG.TIMEZONE, "yyyy-MM-dd")
+        : "";
+      if (!ngayYmd) continue;
+
+      const yr = parseInt(ngayYmd.slice(0, 4), 10);
+      if (!isNaN(yr) && yr > maxYear) maxYear = yr;
+
+      const item = {
+        ngayYmd,
+        ngayDmy: Utilities.formatDate(rawDate, CONFIG.TIMEZONE, "dd/MM/yyyy"),
+        ten: ten.toUpperCase(),
+        namsinh: cellText_(row, col.namsinh, "").replace(/\.0$/, ""),
+        mahs: cellText_(row, col.mahs, "").replace(/\.0$/, ""),
+        khoa: cellText_(row, col.khoa, ""),
+        phuongPhap: cellText_(row, col.phuongPhap, ""),
+        bacSi: cellText_(row, col.bacSi, ""),
+        source: "form",
+      };
+      formItems.push(item);
+
+      const nameKey = normalizePatientLookupKey_(item.ten);
+      if (!formLookup.byName[nameKey]) formLookup.byName[nameKey] = [];
+      formLookup.byName[nameKey].push(item);
+      if (item.namsinh) {
+        const nyKey = `${nameKey}|${item.namsinh}`;
+        if (!formLookup.byNameYear[nyKey]) formLookup.byNameYear[nyKey] = [];
+        formLookup.byNameYear[nyKey].push(item);
+      }
+    }
   }
 
-  const headers = values[0];
-  const col = {
-    ngayHen: findColumnIndex_(headers, ["ngày hẹn", "ngày"]),
-    ten: findColumnIndex_(headers, ["họ và tên", "tên bệnh nhân", "họ tên"]),
-    namsinh: findColumnIndex_(headers, ["năm sinh"]),
-    mahs: findColumnIndex_(headers, ["mã số hồ sơ", "mã hồ sơ", "mã số"]),
-    khoa: findColumnIndex_(headers, ["khoa"]),
-    phuongPhap: findColumnIndex_(headers, ["phương pháp"]),
-    bacSi: findColumnIndex_(headers, ["bác sĩ", "bs thực hiện"]),
-  };
+  const mergedItems = [];
+  const coveredWeekMondays = {};
+  const weekSummaryMap = {};
 
-  const items = [];
-  for (let i = 1; i < values.length; i++) {
-    const row = values[i];
-    const ten = cellText_(row, col.ten, "");
-    if (!ten) continue;
+  const allSheets = ss.getSheets();
+  for (let s = 0; s < allSheets.length; s++) {
+    const sh = allSheets[s];
+    const sname = sh.getName();
+    if (!/^tuần\s+/i.test(sname)) continue;
+    const parsedTab = parseWeeklyTabRows_(sh, formLookup, maxYear);
+    if (!parsedTab) continue;
 
-    const rawDate =
-      col.ngayHen !== -1 ? parseDateValue_(row[col.ngayHen]) : null;
-    const ngayYmd = rawDate
-      ? Utilities.formatDate(rawDate, CONFIG.TIMEZONE, "yyyy-MM-dd")
-      : "";
-    if (!ngayYmd) continue;
-
-    items.push({
-      ngayYmd,
-      ngayDmy: Utilities.formatDate(rawDate, CONFIG.TIMEZONE, "dd/MM/yyyy"),
-      ten: ten.toUpperCase(),
-      namsinh: cellText_(row, col.namsinh, "").replace(/\.0$/, ""),
-      mahs: cellText_(row, col.mahs, "").replace(/\.0$/, ""),
-      khoa: cellText_(row, col.khoa, ""),
-      phuongPhap: cellText_(row, col.phuongPhap, ""),
-      bacSi: cellText_(row, col.bacSi, ""),
-    });
+    coveredWeekMondays[parsedTab.mondayYmd] = true;
+    parsedTab.items.forEach((it) => mergedItems.push(it));
+    weekSummaryMap[parsedTab.mondayYmd] = {
+      mondayYmd: parsedTab.mondayYmd,
+      label: parsedTab.label,
+      count: parsedTab.items.length,
+      source: "tab",
+      tabName: parsedTab.tabName,
+    };
   }
 
-  return { ok: true, items };
+  formItems.forEach((it) => {
+    const mon = getMondayYmdFromYmd_(it.ngayYmd);
+    if (!mon) return;
+    const parts = it.ngayYmd.split("-").map(Number);
+    const dow = new Date(
+      Date.UTC(parts[0], parts[1] - 1, parts[2]),
+    ).getUTCDay();
+    const isWeekend = dow === 0 || dow === 6;
+
+    if (!coveredWeekMondays[mon] || isWeekend) {
+      mergedItems.push(it);
+      if (!weekSummaryMap[mon]) {
+        const mParts = mon.split("-").map(Number);
+        const monDt = new Date(Date.UTC(mParts[0], mParts[1] - 1, mParts[2]));
+        const friDt = addDaysUtc_(monDt, 4);
+        weekSummaryMap[mon] = {
+          mondayYmd: mon,
+          label: `${formatUtcDmy_(monDt).slice(0, 5)} – ${formatUtcDmy_(friDt).slice(0, 5)}`,
+          count: 0,
+          source: "form",
+        };
+      }
+      if (!coveredWeekMondays[mon]) {
+        weekSummaryMap[mon].count += 1;
+      }
+    }
+  });
+
+  const weekSummaries = Object.keys(weekSummaryMap)
+    .sort((a, b) => b.localeCompare(a))
+    .map((k) => weekSummaryMap[k]);
+
+  return { ok: true, items: mergedItems, weekSummaries };
 }
 
 function normalizeHeaderKey_(headerText) {

@@ -5,3 +5,4 @@
 backup/
 client_secret*.json
 .env*
+.clasprc.json

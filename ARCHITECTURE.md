@@ -6,9 +6,10 @@
 - **Backend API:** Google Apps Script Web App ([apps-script/Code.gs](apps-script/Code.gs)) deployed under the department Google account to read private/internal Google Sheets, generate ERCP Google Docs/DOCX exports, and save generated `.pptx` files to Google Drive.
 
 ## 2. Data Sources & Shift Filtering
-- **Procedure Schedule (`1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA`, tab `Câu trả lời biểu mẫu 3`):**
+- **Procedure Schedule (`1P8Gj1p2tKNJDISZdwJn-PRFrW9snnYK0qWrDmgT3efA`):**
   - Rendered natively inside `index.html` as a Weekly T2–T6 matrix grouped by method (`ERCP`, `ESD`, `Nong`, `EUS`), alongside two weekly duty roster tabs (`Lịch công tác Bác sĩ` and `Lịch công tác Điều dưỡng`).
   - Loaded exclusively via authenticated Apps Script `GET action=getSchedule` (replacing public `gviz/tq` so department Sheets can remain restricted).
+  - **Hybrid Merge Strategy (Option 1):** `getScheduleData_()` scans all `Tuần ddMM - ddMM` tabs as the authoritative weekly schedule for weeks that have a dedicated tab (preserving manual day moves/edits), enriches `mahs` and `bacSi` by matching patient name/birth-year against `Câu trả lời biểu mẫu 3`, and falls back to `Câu trả lời biểu mẫu 3` for weeks without a `Tuần ...` tab (plus weekend Sat/Sun entries). Returns `weekSummaries` for quick week jumping in the UI.
 - **Shift window:** `07:00:00` on selected date `D` to `06:59:59.999` (exclusive of `07:00:00`) on `D + 1`, timezone `Asia/Ho_Chi_Minh`.
 - **ERCP Source (`1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys`, tab `Câu trả lời biểu mẫu 1`):**
   - Filter emergency shift cases where `Chương trình hay cấp cứu` contains `"cấp cứu"` and `Dấu thời gian` falls inside `[07:00 D, 07:00 D+1)`.

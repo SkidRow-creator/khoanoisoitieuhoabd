@@ -1383,11 +1383,14 @@
     </div>
 
     <div class="schedule-controls">
-      <div class="week-nav">
+      <div class="week-nav" style="flex-wrap:wrap;">
         <button type="button" class="week-btn" onclick="shiftScheduleWeek(-1)">◀ Tuần trước</button>
         <span id="schedule-week-label" class="week-label">Tuần hiện tại</span>
         <button type="button" class="week-btn" onclick="shiftScheduleWeek(0)">Tuần này</button>
         <button type="button" class="week-btn" onclick="shiftScheduleWeek(1)">Tuần sau ▶</button>
+        <select id="schedule-week-jump" class="filter-select" onchange="jumpToScheduleWeek(this.value)" title="Chọn nhanh tuần có lịch">
+          <option value="">-- Chọn tuần có lịch --</option>
+        </select>
       </div>
       <div id="schedule-filters" class="schedule-filters">
         <select id="schedule-method-filter" class="filter-select" onchange="renderSchedule()">
@@ -1570,6 +1573,7 @@
   let currentReportMode = "shift";
   let cachedShiftData = null;
   let scheduleItems = [];
+  let scheduleWeekSummaries = [];
   let scheduleViewMode = "weekly";
   let scheduleWeekMondayYmd = "";
   let currentAuthUser = null;
@@ -2321,6 +2325,7 @@
     try {
       const res = await callGasGet({ action: "getSchedule" });
       scheduleItems = res.items || [];
+      scheduleWeekSummaries = Array.isArray(res.weekSummaries) ? res.weekSummaries : [];
     } catch (gasErr) {
       contentEl.innerHTML = `<div class="schedule-state" style="color:#991b1b;">Không tải được lịch thủ thuật: ${escapeHtml(gasErr.message)}</div>`;
       return;
@@ -2476,6 +2481,7 @@
     try {
       const res = await callGasGet({ action: "getSchedule" });
       scheduleItems = res.items || [];
+      scheduleWeekSummaries = Array.isArray(res.weekSummaries) ? res.weekSummaries : [];
     } catch (gasErr) {
       if (scheduleViewMode === "weekly") {
         contentEl.innerHTML = `<div class="schedule-state" style="color:#991b1b;">Không tải được lịch thủ thuật: ${escapeHtml(gasErr.message)}</div>`;
@@ -2516,6 +2522,60 @@
       loadDutyWeek(scheduleWeekMondayYmd, false);
     } else {
       renderSchedule();
+    }
+  }
+
+  function renderWeekJumpOptions() {
+    const sel = document.getElementById("schedule-week-jump");
+    if (!sel) return;
+    const summaries = scheduleWeekSummaries.length
+      ? scheduleWeekSummaries
+      : Object.values(
+          scheduleItems.reduce((acc, it) => {
+            if (!it.ngayYmd) return acc;
+            const [y, m, d] = it.ngayYmd.split("-").map(Number);
+            const mon = getMondayYmd(new Date(y, m - 1, d));
+            if (!acc[mon]) {
+              const fri = addDaysYmd(mon, 4);
+              acc[mon] = {
+                mondayYmd: mon,
+                label: `${formatDmyFromYmd(mon).slice(0, 5)} – ${formatDmyFromYmd(fri).slice(0, 5)}`,
+                count: 0,
+                source: "form"
+              };
+            }
+            acc[mon].count += 1;
+            return acc;
+          }, {})
+        ).sort((a, b) => b.mondayYmd.localeCompare(a.mondayYmd));
+
+    const opts = ['<option value="">-- Chọn nhanh tuần --</option>'];
+    summaries.forEach(w => {
+      const tag = w.source === "tab" ? "Tab tuần" : "Form";
+      opts.push(`<option value="${escapeHtml(w.mondayYmd)}">Tuần ${escapeHtml(w.label)} (${w.count} ca • ${tag})</option>`);
+    });
+    sel.innerHTML = opts.join("");
+    if (scheduleWeekMondayYmd && summaries.some(w => w.mondayYmd === scheduleWeekMondayYmd)) {
+      sel.value = scheduleWeekMondayYmd;
+    } else {
+      sel.value = "";
+    }
+  }
+
+  function jumpToScheduleWeek(mondayYmd) {
+    if (!mondayYmd) return;
+    isDutyEditing = false;
+    dutyDraftRows = null;
+    dutyStatusMsg = "";
+    scheduleWeekMondayYmd = mondayYmd;
+    if (scheduleViewMode === "doctors" || scheduleViewMode === "nurses") {
+      loadDutyWeek(scheduleWeekMondayYmd, false);
+    } else {
+      renderSchedule();
+    }
+    const caseModal = document.getElementById("case-modal");
+    if (caseModal && caseModal.classList.contains("open")) {
+      renderCaseSchedulePicker();
     }
   }
 
@@ -2641,12 +2701,24 @@
       const g = normalizeMethodGroup(it.phuongPhap);
       if (counts[g] !== undefined) counts[g]++;
     });
+    const currentMon = getMondayYmd(new Date());
+    const upcoming = scheduleWeekSummaries.filter(
+      w => w.mondayYmd > currentMon && w.mondayYmd !== scheduleWeekMondayYmd
+    );
+    const upcomingChips = upcoming.slice(0, 2).map(w => `
+      <button type="button" class="week-btn" style="padding:3px 9px;font-size:0.76rem;border-color:#93c5fd;background:#eff6ff;color:#1d4ed8;"
+        onclick="jumpToScheduleWeek('${escapeHtml(w.mondayYmd)}')">
+        Tuần mới ${escapeHtml(w.label)} (${w.count} ca) →
+      </button>
+    `).join("");
+
     document.getElementById("schedule-stats").innerHTML = `
       <span class="stat-chip">Tổng: ${items.length} ca</span>
       <span class="stat-chip ercp">ERCP: ${counts.ERCP}</span>
       <span class="stat-chip esd">ESD: ${counts.ESD}</span>
       <span class="stat-chip nong">Nong: ${counts.Nong}</span>
       <span class="stat-chip eus">EUS: ${counts.EUS}</span>
+      ${upcomingChips}
     `;
   }
 
@@ -2769,6 +2841,7 @@
 
     document.getElementById("schedule-week-label").textContent =
       `Tuần ${formatDmyFromYmd(scheduleWeekMondayYmd).slice(0, 5)} – ${formatDmyFromYmd(endLabelDate).slice(0, 5)}`;
+    renderWeekJumpOptions();
 
     const contentEl = document.getElementById("schedule-content");
     const weekendEl = document.getElementById("schedule-weekend-note");
