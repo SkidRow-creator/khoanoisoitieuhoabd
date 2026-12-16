@@ -29,7 +29,11 @@ const CONFIG = {
   TIMEZONE: "Asia/Ho_Chi_Minh",
   GOOGLE_CLIENT_ID:
     "409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com",
-  ALLOWED_EMAILS: ["nhanthu0165@gmail.com", "nsth.bvbd@gmail.com"],
+  ALLOWED_EMAILS: [
+    "nhanthu0165@gmail.com",
+    "nsth.bvbd@gmail.com",
+    "binhanstu14@gmail.com",
+  ],
   SESSION_TTL_MS: 12 * 60 * 60 * 1000,
 };
 
