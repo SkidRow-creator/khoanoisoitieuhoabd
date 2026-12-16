@@ -409,3 +409,15 @@ test('index.html includes Xuất báo cáo trực (.docx) button and handleExpor
   assert.match(html, /action:\s*"exportShiftDocx"/);
   assert.match(html, /docxDownloadUrl/);
 });
+
+test('Code.gs guards against unsupported TableCell.getParagraphs() and colored headings in shift DOCX', () => {
+  const codeSrc = fs.readFileSync(CODE_GS_PATH, 'utf8');
+  assert.doesNotMatch(codeSrc, /\.getParagraphs\s*\(/, 'TableCell.getParagraphs() does not exist in Google Apps Script');
+  assert.match(codeSrc, /function getCellParagraphs_\(/);
+  assert.match(codeSrc, /text\.setItalic\(\s*!!o\.italic\s*\)/, 'styleParagraphText_ must unconditionally reset italic');
+
+  const fnMatch = codeSrc.match(/function createShiftReportDoc_[\s\S]*?\n\}/);
+  assert.ok(fnMatch, 'createShiftReportDoc_ must exist');
+  assert.doesNotMatch(fnMatch[0], /\bcolor\s*:/, 'Shift DOCX must keep automatic black text without color overrides');
+  assert.doesNotMatch(fnMatch[0], /setForegroundColor/, 'Shift DOCX must keep automatic black text without setForegroundColor');
+});

@@ -35,7 +35,7 @@
 
 ## 3. Bộ kiểm thử hiện có
 - Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs tests/ui-polish.test.mjs tests/duty-image-export.test.mjs tests/pptx-template.test.mjs tests/shift-docx.test.mjs`
-- Kết quả lần chạy cuối: **40/40 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `DocumentApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
+- Kết quả lần chạy cuối: **41/41 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `DocumentApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
 
 ## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.
@@ -48,4 +48,12 @@
    - **Tuyệt đối không** dùng tên class tự chế như `half`/`full` (làm mọi trường co thành 1/12 cột đứng). Mọi modal form mới dùng `.case-form-grid` bắt buộc phải dùng `col-3|col-4|col-6|col-8|col-12` và có unit test kiểm tra `span` trong `tests/case-entry.test.mjs` / `tests/schedule-reg.test.mjs`.
 2. **Header `.modal-head` khi modal cao gần bằng viewport:**
    - `.modal-card` phải giữ `max-height: 92vh; display: flex; flex-direction: column;` với `.modal-head { flex-shrink: 0; }` để thanh tiêu đề modal không bị đẩy ra ngoài mép trên màn hình nhỏ / iframe.
+3. **Google Apps Script `DocumentApp` API thật (`TableCell`, `Text`, `Paragraph`):**
+   - `TableCell` **không** có `.getParagraphs()`; bắt buộc dùng `getCellParagraphs_(cell)` qua `cell.getNumChildren()` + `cell.getChild(i)` kiểm tra `DocumentApp.ElementType.PARAGRAPH`.
+   - `setFontFamily`, `setFontSize`, `setBold`, `setItalic`, `setForegroundColor` gọi trên `Text` (`para.editAsText()`) qua `styleParagraphText_()`, không gọi trực tiếp trên `Paragraph`. Mock trong `tests/shift-docx.test.mjs` không được giả lập `.getParagraphs()` và có guard tĩnh chặn `.getParagraphs(`.
+4. **Chống kế thừa `italic` / `bold` khi dùng `body.appendParagraph()` trong Google Docs:**
+   - `body.appendParagraph()` trên Google Docs tự kế thừa style `italic` / `bold` từ đoạn ngay trước đó (ví dụ dòng ghi chú `"Không có ca ..."` in nghiêng làm toàn bộ phần `III. ERCP CẤP CỨU` phía sau bị nghiêng theo).
+   - Mọi helper format đoạn (`styleParagraphText_()`, `appendLabeledLine_()`) bắt buộc phải gọi tường minh `text.setItalic(!!o.italic)` / `text.setItalic(false)` và test mock phải mô phỏng kế thừa `lastBodyParaItalic` + kiểm tra trường hợp `Can thiệp CC = 0 ca` & `ERCP CC >= 1 ca`.
+5. **Báo cáo trực Word (`.docx`) chuẩn in trắng đen:**
+   - Dùng **chữ màu đen tự động** (tuyệt đối không truyền `color` / `setForegroundColor` trong `createShiftReportDoc_`), tiêu đề bảng dùng nền xám nhạt `#f3f4f6`, viền `#4b5563`, giữ dòng `TP. Hồ Chí Minh, ngày ...` cuối trang và không chèn khối ký tên.
 
