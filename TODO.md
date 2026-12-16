@@ -28,17 +28,19 @@
 - [x] Sửa lỗi mất/cắt chữ cột 1 ở ảnh PNG Điều dưỡng (`groupSpan === 0` đè chữ gộp & lệch đường kẻ ngang, `30/30 pass`) và thêm quyền truy cập cho `binhanstu14@gmail.com` trong `Code.gs` (`31/31 pass`)
 - [x] Bổ sung chọn tua trực `#case-shift-box` (`shiftDate` — Phương án A) cho `ERCP Cấp cứu` và `Can thiệp cấp cứu` khi nhập bù sau 07:00 sáng hôm sau (`tests/case-entry.test.mjs` — `33/33 pass`, deploy `@11`)
 - [x] Sửa lỗi chồng chữ tiêu đề `BÁO CÁO TRỰC NỘI SOI TIÊU HÓA {{SHIFT_DATE}}` lên logo bệnh viện trên slide 2 và slide ERCP của `template-bao-cao-truc.pptx` + `#embedded-pptx-template` trong `index.html` (`tests/pptx-template.test.mjs` — `35/35 pass`)
-- [x] Tạo Báo cáo trực `.docx` / Google Docs (`#btn-export-shift-docx` cạnh `.pptx`, `exportShiftDocx_` & `createShiftReportDoc_` chuẩn hành chính BV Bình Dân + tổng kết ca cấp cứu + bảng Can thiệp CC + chi tiết ERCP CC + chữ ký BS trực, `tests/shift-docx.test.mjs` — `38/38 pass`)
+- [x] Tạo Báo cáo trực `.docx` / Google Docs (`#btn-export-shift-docx` cạnh `.pptx`, `exportShiftDocx_` & `createShiftReportDoc_` chuẩn hành chính BV Bình Dân + tổng kết ca cấp cứu + bảng Can thiệp CC + chi tiết ERCP CC + chữ ký BS trực, `tests/shift-docx.test.mjs` — `38/38 pass`), đồng thời sửa chuẩn API `DocumentApp` (`getCellParagraphs_`, `styleParagraphText_`, deploy `@13`)
+- [x] Nâng cấp `#case-shift-box` cho phép lùi/tiến nhiều tua liên tiếp (`stepCaseShiftDate(-1/+1)`), chọn nhanh 4 tua gần nhất (`#case-shift-presets`) hoặc chọn bất kỳ ngày nào (`tests/case-entry.test.mjs` — `39/39 pass`)
+- [x] Xác minh endpoint live: GitHub Pages trả HTTP `200` (đã có bản mới nhất `2849f9a`) và Apps Script `@13` (`action=ping`) trả `ok: true, authRequired: true, clientIdConfigured: true`
 
 ## Việc cần làm tiếp (Phiên sau)
-- [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):
+- [ ] Xác nhận thao tác thực tế trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/`) bằng tài khoản Google của khoa:
   - [ ] Kiểm tra hiển thị và chọn nhanh tuần mới (ví dụ `14/12 – 18/12`) từ `#schedule-week-jump` và chip tuần sắp tới
-  - [ ] Kiểm tra Google Cloud Console (`OAuth consent screen`) đã thêm `nsth.bvbd@gmail.com` vào Test users hoặc Publish App
+  - [ ] Kiểm tra Google Cloud Console (`OAuth consent screen`) đã thêm `nsth.bvbd@gmail.com` và `binhanstu14@gmail.com` vào Test users (hoặc bấm Publish App)
   - [ ] Kiểm tra nút `Lưu lịch tuần` ở 2 tab Bác sĩ / Điều dưỡng tạo & ghi đúng vào Sheet `Lịch công tác Bác sĩ & Điều dưỡng`
-  - [ ] Gửi thử 1 ca cho từng phân hệ (Cấp cứu, ERCP, ESD, Nong, EUS) và kiểm tra dữ liệu thực tế trên Google Sheets
+  - [ ] Gửi thử 1 ca thật cho từng phân hệ (Cấp cứu, ERCP, ESD, Nong, EUS) + thử xuất Báo cáo trực `.pptx` / `.docx`
 - [ ] Khóa quyền chia sẻ các Google Sheets khoa sang chế độ Riêng tư / Chỉ người được chia sẻ (tắt public view)
 - [ ] Tạo link rút gọn `https://tinyurl.com/khoansthbd` trên giao diện TinyURL (alias còn trống)
-- [ ] Bảo trì & tối ưu dài hạn (tùy chọn khi mở rộng):
-  - [ ] Tách `index.html` (~3.500 dòng) thành module `css/` và `js/`, self-host `jszip.min.js` vào `vendor/`
+- [ ] Bảo trì & tối ưu dài hạn (tùy chọn — cần xác nhận trước khi làm):
+  - [ ] Tách `index.html` (~5.500 dòng) thành module `css/` và `js/`, self-host `jszip.min.js` vào `vendor/`
   - [x] Cấu hình `clasp` đồng bộ `apps-script/Code.gs` trực tiếp với Script Project trên Google (`1iiiQufwkxrM5PxORo6ATIGoKlssIn-awmFJqUKYSu5JwvERvrXSMLKK9`)
-  - [ ] Thiết lập GitHub Actions tự động chạy `node --test` khi push/PR
+  - [ ] Thiết lập GitHub Actions tự động chạy `node --test` khi push/PR (chỉ triển khai khi người dùng đồng ý sửa CI/CD)
