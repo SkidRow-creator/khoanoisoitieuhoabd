@@ -12,22 +12,28 @@ const INDEX_HTML_PATH = path.join(ROOT, 'index.html');
 function createFakeDocBody() {
   const paragraphs = [];
   const tables = [];
+  let lastBodyParaItalic = false;
 
   function makeTextEditor(holder) {
     return {
       setBold(start, end, val) { holder.bold = val === undefined ? start : val; return this; },
-      setItalic(start, end, val) { holder.italic = val === undefined ? start : val; return this; },
+      setItalic(start, end, val) {
+        const nextVal = val === undefined ? !!start : !!val;
+        holder.italic = nextVal;
+        if (paragraphs.includes(holder)) lastBodyParaItalic = nextVal;
+        return this;
+      },
       setForegroundColor(c) { holder.foregroundColor = c; return this; },
       setFontSize() { return this; },
       setFontFamily() { return this; },
     };
   }
 
-  function makeParagraph(text = '') {
+  function makeParagraph(text = '', inheritBodyItalic = false) {
     const p = {
       text: String(text),
       bold: false,
-      italic: false,
+      italic: inheritBodyItalic ? lastBodyParaItalic : false,
       foregroundColor: null,
       fontSize: 11,
       alignment: null,
@@ -39,6 +45,7 @@ function createFakeDocBody() {
       editAsText() { return makeTextEditor(this); },
     };
     paragraphs.push(p);
+    if (inheritBodyItalic) lastBodyParaItalic = p.italic;
     return p;
   }
 
@@ -90,7 +97,7 @@ function createFakeDocBody() {
     setMarginRight() {},
     setPageWidth() {},
     setPageHeight() {},
-    appendParagraph(txt) { return makeParagraph(txt); },
+    appendParagraph(txt) { return makeParagraph(txt, true); },
     appendTable(rowsData) { return makeTable(rowsData); },
     getAllText() {
       const pText = paragraphs.map((p) => p.text).join('\n');
@@ -352,6 +359,33 @@ test('Code.gs doPost requires auth for exportShiftDocx and creates formatted A4 
   // Neutral grayscale table header (#f3f4f6) instead of blue/teal
   const summaryHeaderCell = doc._body._tables[1].rows[0][0];
   assert.equal(summaryHeaderCell.bgColor, '#f3f4f6');
+  assert.match(fullText, /TP\. Hồ Chí Minh, ngày \d{2} tháng \d{2} năm \d{4}/);
+});
+
+test('Code.gs exportShiftDocx_ resets italic style on ERCP emergency section when Endo emergency is 0', () => {
+  const ctx = createShiftDocxContext({
+    endoRows: [],
+    ercpRows: [
+      ['16/12/2026 01:45:00', '16/12/2026', 'Cấp cứu', 'lê thị b', '1959', '26002002', 'Đau HSP, sốt', 'Sỏi túi mật', '16.2', '4.1/2.8', 'Sỏi OMC 12mm', 'Nhiễm trùng đường mật', 'ERCP - ES lấy sỏi', 'BS Đức'],
+    ],
+  });
+
+  const res = ctx.exportShiftDocx_('2026-12-15', 'BS Đức');
+  assert.equal(res.ok, true);
+  assert.equal(res.endoCount, 0);
+  assert.equal(res.ercpCount, 1);
+
+  const paras = ctx._createdDocs[0]._body._paragraphs;
+  const emptyEndoPara = paras.find((p) => p.text.includes('Không có ca nội soi can thiệp cấp cứu'));
+  assert.equal(emptyEndoPara.italic, true);
+
+  const ercpParas = paras.filter((p) =>
+    /III\. ERCP CẤP CỨU|LÊ THỊ B|Triệu chứng|Tiền căn|Cận lâm sàng|WBC|Bilirubin|Chẩn đoán|Phương pháp điều trị|Bác sĩ thực hiện/.test(p.text)
+  );
+  assert.ok(ercpParas.length >= 8);
+  for (const p of ercpParas) {
+    assert.equal(p.italic, false, `ERCP paragraph unexpectedly italic: "${p.text}"`);
+  }
 });
 
 test('Code.gs exportShiftDocx_ handles zero emergency cases gracefully', () => {

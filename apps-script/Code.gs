@@ -947,7 +947,7 @@ function appendErcpCaseBlock_(
   const pDiv = body.appendParagraph(
     "--------------------------------------------------------------------------------",
   );
-  pDiv.editAsText().setBold(false);
+  styleParagraphText_(pDiv, { size: 10.5, bold: false, italic: false });
 }
 
 function exportShiftDocx_(shiftDateInput, doctorOnCallInput) {
@@ -999,7 +999,7 @@ function styleParagraphText_(para, opts) {
   text.setFontFamily(o.fontFamily || "Arial");
   if (o.size !== undefined) text.setFontSize(o.size);
   if (o.bold !== undefined) text.setBold(!!o.bold);
-  if (o.italic !== undefined) text.setItalic(!!o.italic);
+  text.setItalic(!!o.italic);
   if (o.color) text.setForegroundColor(o.color);
   return para;
 }
@@ -1186,6 +1186,27 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
     });
   }
 
+  body.appendParagraph("");
+
+  // 6. Dòng ngày tháng năm cuối trang (không có phần ký ghi tên)
+  const nowParts = Utilities.formatDate(
+    new Date(),
+    CONFIG.TIMEZONE,
+    "dd/MM/yyyy",
+  ).split("/");
+  const dateTbl = body.appendTable([
+    [
+      "",
+      `TP. Hồ Chí Minh, ngày ${nowParts[0]} tháng ${nowParts[1]} năm ${nowParts[2]}`,
+    ],
+  ]);
+  dateTbl.setBorderWidth(0);
+  styleTableCell_(dateTbl.getRow(0).getCell(1), {
+    size: 10.5,
+    italic: true,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
+
   doc.saveAndClose();
   DriveApp.getFileById(doc.getId()).moveTo(folder);
   return doc;
@@ -1194,6 +1215,9 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
 function appendLabeledLine_(body, label, value) {
   const p = body.appendParagraph(label + value);
   const text = p.editAsText();
+  text.setFontFamily("Arial");
+  text.setFontSize(10.5);
+  text.setItalic(false);
   text.setBold(false);
   text.setBold(0, label.length - 1, true);
 }
