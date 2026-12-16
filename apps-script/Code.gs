@@ -1052,11 +1052,10 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
 
   body.appendParagraph("");
 
-  // 2. Tiêu đề chính
+  // 2. Tiêu đề chính (chữ đen tự động)
   styleParagraphText_(body.appendParagraph("BÁO CÁO TUA TRỰC"), {
     size: 16,
     bold: true,
-    color: "#1e3a8a",
     align: DocumentApp.HorizontalAlignment.CENTER,
   });
 
@@ -1085,7 +1084,6 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
   styleParagraphText_(body.appendParagraph("I. TỔNG KẾT SỐ CA TRONG TUA"), {
     size: 12,
     bold: true,
-    color: "#1e3a8a",
   });
 
   const summaryTbl = body.appendTable([
@@ -1094,13 +1092,13 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
     ["ERCP cấp cứu", `${ercpCount} ca`],
     ["Tổng cộng ca cấp cứu trong tua", `${totalCount} ca`],
   ]);
-  summaryTbl.setBorderColor("#cbd5e1");
-  styleTableHeaderRow_(summaryTbl, "#e0ecff");
+  summaryTbl.setBorderColor("#4b5563");
+  styleTableHeaderRow_(summaryTbl, "#f3f4f6");
   for (let r = 1; r < summaryTbl.getNumRows(); r++) {
     const isTotal = r === summaryTbl.getNumRows() - 1;
     for (let c = 0; c < 2; c++) {
       styleTableCell_(summaryTbl.getRow(r).getCell(c), {
-        bgColor: isTotal ? "#f8fafc" : "",
+        bgColor: isTotal ? "#f9fafb" : "",
         size: 10.5,
         bold: isTotal,
         align:
@@ -1119,7 +1117,6 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
     {
       size: 12,
       bold: true,
-      color: "#1e3a8a",
     },
   );
 
@@ -1152,8 +1149,8 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
       ]);
     });
     const endoTbl = body.appendTable(endoRows);
-    endoTbl.setBorderColor("#cbd5e1");
-    styleTableHeaderRow_(endoTbl, "#ccfbf1");
+    endoTbl.setBorderColor("#4b5563");
+    styleTableHeaderRow_(endoTbl, "#f3f4f6");
     for (let r = 1; r < endoTbl.getNumRows(); r++) {
       for (let c = 0; c < 7; c++) {
         styleTableCell_(endoTbl.getRow(r).getCell(c), {
@@ -1175,7 +1172,6 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
     {
       size: 12,
       bold: true,
-      color: "#1e3a8a",
     },
   );
 
@@ -1189,27 +1185,6 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
       appendErcpCaseBlock_(body, ca, idx, true, true);
     });
   }
-
-  body.appendParagraph("");
-
-  // 6. Phần ký tên cuối trang
-  const nowParts = Utilities.formatDate(
-    new Date(),
-    CONFIG.TIMEZONE,
-    "dd/MM/yyyy",
-  ).split("/");
-  const signTbl = body.appendTable([
-    [
-      "",
-      `TP. Hồ Chí Minh, ngày ${nowParts[0]} tháng ${nowParts[1]} năm ${nowParts[2]}\nBÁC SĨ TRỰC\n(Ký và ghi rõ họ tên)\n\n\n${doctorName}`,
-    ],
-  ]);
-  signTbl.setBorderWidth(0);
-  styleTableCell_(signTbl.getRow(0).getCell(1), {
-    size: 10.5,
-    bold: true,
-    align: DocumentApp.HorizontalAlignment.CENTER,
-  });
 
   doc.saveAndClose();
   DriveApp.getFileById(doc.getId()).moveTo(folder);

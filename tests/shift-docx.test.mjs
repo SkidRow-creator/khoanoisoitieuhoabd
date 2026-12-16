@@ -17,7 +17,7 @@ function createFakeDocBody() {
     return {
       setBold(start, end, val) { holder.bold = val === undefined ? start : val; return this; },
       setItalic(start, end, val) { holder.italic = val === undefined ? start : val; return this; },
-      setForegroundColor() { return this; },
+      setForegroundColor(c) { holder.foregroundColor = c; return this; },
       setFontSize() { return this; },
       setFontFamily() { return this; },
     };
@@ -28,6 +28,7 @@ function createFakeDocBody() {
       text: String(text),
       bold: false,
       italic: false,
+      foregroundColor: null,
       fontSize: 11,
       alignment: null,
       getType: () => 'PARAGRAPH',
@@ -48,13 +49,14 @@ function createFakeDocBody() {
           const cellPara = makeParagraph(cellTxt);
           return {
             text: String(cellTxt),
+            bgColor: null,
             getNumChildren: () => 1,
             getChild(idx) {
               if (idx !== 0) throw new Error('Index out of bounds');
               return cellPara;
             },
             editAsText() { return makeTextEditor(cellPara); },
-            setBackgroundColor() { return this; },
+            setBackgroundColor(c) { this.bgColor = c; return this; },
             setPaddingTop() { return this; },
             setPaddingBottom() { return this; },
             setPaddingLeft() { return this; },
@@ -339,8 +341,17 @@ test('Code.gs doPost requires auth for exportShiftDocx and creates formatted A4 
   assert.doesNotMatch(fullText, /ngoài tua/i);
   assert.match(fullText, /LÊ THỊ B/);
   assert.doesNotMatch(fullText, /CHƯƠNG TRÌNH/);
-  assert.match(fullText, /BÁC SĨ TRỰC/);
-  assert.match(fullText, /BS Cao Nhân/);
+  assert.match(fullText, /Bác sĩ trực: BS Cao Nhân/);
+  assert.doesNotMatch(fullText, /BÁC SĨ TRỰC/);
+  assert.doesNotMatch(fullText, /Ký và ghi rõ họ tên/);
+
+  // Automatic black text: no colored foreground overrides on any paragraph
+  const coloredParas = doc._body._paragraphs.filter((p) => p.foregroundColor !== null);
+  assert.equal(coloredParas.length, 0, 'Shift DOCX must use automatic black text with no foregroundColor overrides');
+
+  // Neutral grayscale table header (#f3f4f6) instead of blue/teal
+  const summaryHeaderCell = doc._body._tables[1].rows[0][0];
+  assert.equal(summaryHeaderCell.bgColor, '#f3f4f6');
 });
 
 test('Code.gs exportShiftDocx_ handles zero emergency cases gracefully', () => {
