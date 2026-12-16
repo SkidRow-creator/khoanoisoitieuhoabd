@@ -30,12 +30,9 @@ function createFakeDocBody() {
       italic: false,
       fontSize: 11,
       alignment: null,
-      setFontSize(sz) { this.fontSize = sz; return this; },
-      setBold(b) { this.bold = !!b; return this; },
-      setItalic(it) { this.italic = !!it; return this; },
+      getType: () => 'PARAGRAPH',
+      asParagraph() { return this; },
       setAlignment(a) { this.alignment = a; return this; },
-      setFontFamily() { return this; },
-      setForegroundColor() { return this; },
       setSpacingBefore() { return this; },
       setSpacingAfter() { return this; },
       editAsText() { return makeTextEditor(this); },
@@ -47,17 +44,24 @@ function createFakeDocBody() {
   function makeTable(rowsData = []) {
     const tblObj = {
       rows: rowsData.map((r) =>
-        r.map((cellTxt) => ({
-          text: String(cellTxt),
-          getParagraphs() { return [makeParagraph(cellTxt)]; },
-          editAsText() { return makeTextEditor(this); },
-          setBackgroundColor() { return this; },
-          setPaddingTop() { return this; },
-          setPaddingBottom() { return this; },
-          setPaddingLeft() { return this; },
-          setPaddingRight() { return this; },
-          setWidth() { return this; },
-        }))
+        r.map((cellTxt) => {
+          const cellPara = makeParagraph(cellTxt);
+          return {
+            text: String(cellTxt),
+            getNumChildren: () => 1,
+            getChild(idx) {
+              if (idx !== 0) throw new Error('Index out of bounds');
+              return cellPara;
+            },
+            editAsText() { return makeTextEditor(cellPara); },
+            setBackgroundColor() { return this; },
+            setPaddingTop() { return this; },
+            setPaddingBottom() { return this; },
+            setPaddingLeft() { return this; },
+            setPaddingRight() { return this; },
+            setWidth() { return this; },
+          };
+        })
       ),
       borderWidth: 1,
       setBorderWidth(w) { this.borderWidth = w; return this; },
@@ -222,6 +226,7 @@ function createShiftDocxContext({ ercpRows = [], endoRows = [] } = {}) {
     },
     DocumentApp: {
       HorizontalAlignment: { LEFT: 'LEFT', CENTER: 'CENTER', RIGHT: 'RIGHT' },
+      ElementType: { PARAGRAPH: 'PARAGRAPH', LIST_ITEM: 'LIST_ITEM', TABLE: 'TABLE' },
       create(title) {
         const body = createFakeDocBody();
         const docId = `doc-${createdDocs.length + 1}`;

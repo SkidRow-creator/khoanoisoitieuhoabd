@@ -4,7 +4,7 @@
 - **GitHub Repo (Public):** `https://github.com/SkidRow-creator/khoanoisoitieuhoabd.git` (nhánh `main`, commit mới nhất trước handoff: `bd2bcc1`).
 - **GitHub Pages (Live):** `https://skidrow-creator.github.io/khoanoisoitieuhoabd/` (`https_enforced: true`, `status: built`).
 - **Local Dev Server:** Chạy thử nghiệm bằng `E:\python\python.exe -m http.server 8080 -d "d:\alldevneeds\Lich-khoa-nsth"` tại `http://localhost:8080/`.
-- **Apps Script Web App URL đang dùng:** `https://script.google.com/macros/s/AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw/exec` (Deployment `@12`, đã xác nhận `action=ping` trả về `ok: true, authRequired: true, clientIdConfigured: true`).
+- **Apps Script Web App URL đang dùng:** `https://script.google.com/macros/s/AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw/exec` (Deployment `@13`, đã xác nhận `action=ping` trả về `ok: true, authRequired: true, clientIdConfigured: true`).
 - **Apps Script `clasp` CLI:** Đã cấu hình `.clasp.json` (`scriptId: 1iiiQufwkxrM5PxORo6ATIGoKlssIn-awmFJqUKYSu5JwvERvrXSMLKK9`, `rootDir: "apps-script"`) và `apps-script/appsscript.json`; `.clasprc.json` đã được chặn trong `.gitignore`. Để đẩy & cập nhật bản triển khai sau này: `clasp push --force` rồi `clasp deploy -i AKfycbySoKMK3nX93oHGH5tvuLkzX1zf2_t6rbGBYLqKt2RhoC7y0cnMf70a1SY1YZUuhiuw -d "..."`.
 - **Google OAuth Client ID (Web):** `409275792679-2jaugju9lj7go98ifc3f3f18fkcf2c01.apps.googleusercontent.com`
   - File `client_secret_*.json` nằm cục bộ trên máy, **đã được chặn bởi `.gitignore` (`client_secret*.json`)** và chưa bao giờ commit lên Git.

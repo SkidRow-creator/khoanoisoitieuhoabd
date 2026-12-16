@@ -920,16 +920,13 @@ function appendErcpCaseBlock_(
   const pHeader = body.appendParagraph(
     `${idx + 1}. ${ca.ten}    ${ca.namsinh}${agePart} - Mã HS: ${ca.mahs}${timeSuffix}`,
   );
-  pHeader.setFontSize(11);
-  pHeader.setFontFamily("Arial");
-  pHeader.editAsText().setBold(true);
+  styleParagraphText_(pHeader, { size: 11, bold: true });
 
   appendLabeledLine_(body, "   Triệu chứng lâm sàng: ", ca.lamsang);
   appendLabeledLine_(body, "   Tiền căn: ", ca.tiencan);
 
   const pCls = body.appendParagraph("   Cận lâm sàng:");
-  pCls.setFontFamily("Arial");
-  pCls.editAsText().setBold(true);
+  styleParagraphText_(pCls, { size: 10.5, bold: true });
   appendLabeledLine_(body, "      - WBC: ", ca.wbc);
   appendLabeledLine_(body, "      - Bilirubin TP/TT: ", ca.bili);
   if (ca.clskhac) {
@@ -981,19 +978,51 @@ function exportShiftDocx_(shiftDateInput, doctorOnCallInput) {
   };
 }
 
+function getCellParagraphs_(cell) {
+  const out = [];
+  const count = cell.getNumChildren();
+  for (let i = 0; i < count; i++) {
+    const child = cell.getChild(i);
+    if (child.getType() === DocumentApp.ElementType.PARAGRAPH) {
+      out.push(child.asParagraph());
+    }
+  }
+  return out;
+}
+
+function styleParagraphText_(para, opts) {
+  const o = opts || {};
+  if (o.align !== undefined && o.align !== null) {
+    para.setAlignment(o.align);
+  }
+  const text = para.editAsText();
+  text.setFontFamily(o.fontFamily || "Arial");
+  if (o.size !== undefined) text.setFontSize(o.size);
+  if (o.bold !== undefined) text.setBold(!!o.bold);
+  if (o.italic !== undefined) text.setItalic(!!o.italic);
+  if (o.color) text.setForegroundColor(o.color);
+  return para;
+}
+
+function styleTableCell_(cell, opts) {
+  const o = opts || {};
+  if (o.bgColor) cell.setBackgroundColor(o.bgColor);
+  const paras = getCellParagraphs_(cell);
+  for (let i = 0; i < paras.length; i++) {
+    styleParagraphText_(paras[i], o);
+  }
+}
+
 function styleTableHeaderRow_(table, bgColor) {
   const headerRow = table.getRow(0);
   const numCells = headerRow.getNumCells();
   for (let c = 0; c < numCells; c++) {
-    const cell = headerRow.getCell(c);
-    cell.setBackgroundColor(bgColor);
-    const paras = cell.getParagraphs();
-    for (let p = 0; p < paras.length; p++) {
-      paras[p].setFontFamily("Arial");
-      paras[p].setFontSize(10);
-      paras[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-      paras[p].editAsText().setBold(true);
-    }
+    styleTableCell_(headerRow.getCell(c), {
+      bgColor,
+      size: 10,
+      bold: true,
+      align: DocumentApp.HorizontalAlignment.CENTER,
+    });
   }
 }
 
@@ -1014,36 +1043,37 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
   ]);
   headerTbl.setBorderWidth(0);
   for (let c = 0; c < 2; c++) {
-    const cell = headerTbl.getRow(0).getCell(c);
-    const paras = cell.getParagraphs();
-    for (let p = 0; p < paras.length; p++) {
-      paras[p].setFontFamily("Arial");
-      paras[p].setFontSize(10);
-      paras[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-      paras[p].editAsText().setBold(true);
-    }
+    styleTableCell_(headerTbl.getRow(0).getCell(c), {
+      size: 10,
+      bold: true,
+      align: DocumentApp.HorizontalAlignment.CENTER,
+    });
   }
 
   body.appendParagraph("");
 
   // 2. Tiêu đề chính
-  const pTitle = body.appendParagraph("BÁO CÁO TUA TRỰC");
-  pTitle.setFontFamily("Arial");
-  pTitle.setFontSize(16);
-  pTitle.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  pTitle.editAsText().setBold(true).setForegroundColor("#1e3a8a");
+  styleParagraphText_(body.appendParagraph("BÁO CÁO TUA TRỰC"), {
+    size: 16,
+    bold: true,
+    color: "#1e3a8a",
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
 
-  const pSub = body.appendParagraph(`Tua trực: ${shiftData.shiftRangeDoc}`);
-  pSub.setFontFamily("Arial");
-  pSub.setFontSize(11);
-  pSub.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  pSub.editAsText().setBold(true);
+  styleParagraphText_(
+    body.appendParagraph(`Tua trực: ${shiftData.shiftRangeDoc}`),
+    {
+      size: 11,
+      bold: true,
+      align: DocumentApp.HorizontalAlignment.CENTER,
+    },
+  );
 
-  const pDoc = body.appendParagraph(`Bác sĩ trực: ${doctorName}`);
-  pDoc.setFontFamily("Arial");
-  pDoc.setFontSize(11);
-  pDoc.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-  pDoc.editAsText().setBold(true);
+  styleParagraphText_(body.appendParagraph(`Bác sĩ trực: ${doctorName}`), {
+    size: 11,
+    bold: true,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
 
   body.appendParagraph("");
 
@@ -1052,10 +1082,11 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
   const ercpCount = shiftData.ercpEmergency.length;
   const totalCount = endoCount + ercpCount;
 
-  const pSec1 = body.appendParagraph("I. TỔNG KẾT SỐ CA TRONG TUA");
-  pSec1.setFontFamily("Arial");
-  pSec1.setFontSize(12);
-  pSec1.editAsText().setBold(true).setForegroundColor("#1e3a8a");
+  styleParagraphText_(body.appendParagraph("I. TỔNG KẾT SỐ CA TRONG TUA"), {
+    size: 12,
+    bold: true,
+    color: "#1e3a8a",
+  });
 
   const summaryTbl = body.appendTable([
     ["Phân hệ cấp cứu (07h – 07h)", "Số lượng"],
@@ -1068,39 +1099,35 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
   for (let r = 1; r < summaryTbl.getNumRows(); r++) {
     const isTotal = r === summaryTbl.getNumRows() - 1;
     for (let c = 0; c < 2; c++) {
-      const cell = summaryTbl.getRow(r).getCell(c);
-      if (isTotal) cell.setBackgroundColor("#f8fafc");
-      const paras = cell.getParagraphs();
-      for (let p = 0; p < paras.length; p++) {
-        paras[p].setFontFamily("Arial");
-        paras[p].setFontSize(10.5);
-        paras[p].setAlignment(
+      styleTableCell_(summaryTbl.getRow(r).getCell(c), {
+        bgColor: isTotal ? "#f8fafc" : "",
+        size: 10.5,
+        bold: isTotal,
+        align:
           c === 1
             ? DocumentApp.HorizontalAlignment.CENTER
             : DocumentApp.HorizontalAlignment.LEFT,
-        );
-        paras[p].editAsText().setBold(isTotal);
-      }
+      });
     }
   }
 
   body.appendParagraph("");
 
   // 4. Phần II - Nội soi can thiệp cấp cứu
-  const pSec2 = body.appendParagraph(
-    `II. NỘI SOI CAN THIỆP CẤP CỨU (${endoCount} ca)`,
+  styleParagraphText_(
+    body.appendParagraph(`II. NỘI SOI CAN THIỆP CẤP CỨU (${endoCount} ca)`),
+    {
+      size: 12,
+      bold: true,
+      color: "#1e3a8a",
+    },
   );
-  pSec2.setFontFamily("Arial");
-  pSec2.setFontSize(12);
-  pSec2.editAsText().setBold(true).setForegroundColor("#1e3a8a");
 
   if (endoCount === 0) {
-    const pEmptyEndo = body.appendParagraph(
-      "Không có ca nội soi can thiệp cấp cứu trong tua trực.",
+    styleParagraphText_(
+      body.appendParagraph("Không có ca nội soi can thiệp cấp cứu trong tua trực."),
+      { size: 10.5, italic: true },
     );
-    pEmptyEndo.setFontFamily("Arial");
-    pEmptyEndo.setFontSize(10.5);
-    pEmptyEndo.editAsText().setItalic(true);
   } else {
     const endoRows = [
       [
@@ -1129,14 +1156,13 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
     styleTableHeaderRow_(endoTbl, "#ccfbf1");
     for (let r = 1; r < endoTbl.getNumRows(); r++) {
       for (let c = 0; c < 7; c++) {
-        const paras = endoTbl.getRow(r).getCell(c).getParagraphs();
-        for (let p = 0; p < paras.length; p++) {
-          paras[p].setFontFamily("Arial");
-          paras[p].setFontSize(10);
-          if (c === 0 || c === 2 || c === 3) {
-            paras[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-          }
-        }
+        styleTableCell_(endoTbl.getRow(r).getCell(c), {
+          size: 10,
+          align:
+            c === 0 || c === 2 || c === 3
+              ? DocumentApp.HorizontalAlignment.CENTER
+              : DocumentApp.HorizontalAlignment.LEFT,
+        });
       }
     }
   }
@@ -1144,18 +1170,20 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
   body.appendParagraph("");
 
   // 5. Phần III - ERCP cấp cứu
-  const pSec3 = body.appendParagraph(`III. ERCP CẤP CỨU (${ercpCount} ca)`);
-  pSec3.setFontFamily("Arial");
-  pSec3.setFontSize(12);
-  pSec3.editAsText().setBold(true).setForegroundColor("#1e3a8a");
+  styleParagraphText_(
+    body.appendParagraph(`III. ERCP CẤP CỨU (${ercpCount} ca)`),
+    {
+      size: 12,
+      bold: true,
+      color: "#1e3a8a",
+    },
+  );
 
   if (ercpCount === 0) {
-    const pEmptyErcp = body.appendParagraph(
-      "Không có ca ERCP cấp cứu trong tua trực.",
+    styleParagraphText_(
+      body.appendParagraph("Không có ca ERCP cấp cứu trong tua trực."),
+      { size: 10.5, italic: true },
     );
-    pEmptyErcp.setFontFamily("Arial");
-    pEmptyErcp.setFontSize(10.5);
-    pEmptyErcp.editAsText().setItalic(true);
   } else {
     shiftData.ercpEmergency.forEach((ca, idx) => {
       appendErcpCaseBlock_(body, ca, idx, true, true);
@@ -1177,15 +1205,11 @@ function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
     ],
   ]);
   signTbl.setBorderWidth(0);
-  const signParas = signTbl.getRow(0).getCell(1).getParagraphs();
-  for (let p = 0; p < signParas.length; p++) {
-    signParas[p].setFontFamily("Arial");
-    signParas[p].setFontSize(10.5);
-    signParas[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-    if (signParas[p].editAsText) {
-      signParas[p].editAsText().setBold(true);
-    }
-  }
+  styleTableCell_(signTbl.getRow(0).getCell(1), {
+    size: 10.5,
+    bold: true,
+    align: DocumentApp.HorizontalAlignment.CENTER,
+  });
 
   doc.saveAndClose();
   DriveApp.getFileById(doc.getId()).moveTo(folder);
