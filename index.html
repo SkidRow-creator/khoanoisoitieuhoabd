@@ -2060,7 +2060,7 @@
     </div>
 
     <div class="modal-tabs">
-      <button type="button" id="mtab-shift" class="modal-tab active" onclick="switchReportMode('shift')">Báo cáo trực (.pptx)</button>
+      <button type="button" id="mtab-shift" class="modal-tab active" onclick="switchReportMode('shift')">Báo cáo trực (.pptx / .docx)</button>
       <button type="button" id="mtab-ercp" class="modal-tab" onclick="switchReportMode('ercp')">Báo cáo ERCP (Docs / .docx)</button>
     </div>
 
@@ -2088,6 +2088,9 @@
         <div class="btn-row">
           <button type="button" id="btn-export-pptx" class="btn-action btn-primary" onclick="handleExportPptx()">
             Xuất báo cáo trực (.pptx) &amp; Lưu Drive
+          </button>
+          <button type="button" id="btn-export-shift-docx" class="btn-action btn-teal" onclick="handleExportShiftDocx()">
+            Xuất báo cáo trực (.docx)
           </button>
           <a href="https://drive.google.com/drive/folders/11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F" target="_blank" class="btn-open-full">
             Mở thư mục Drive dự án ↗
@@ -2993,6 +2996,43 @@
       }
     } catch (err) {
       showReportStatus("err", escapeHtml(err.message));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function handleExportShiftDocx() {
+    const btn = document.getElementById("btn-export-shift-docx");
+    btn.disabled = true;
+    try {
+      const ymd = document.getElementById("report-shift-date").value;
+      if (!cachedShiftData || cachedShiftData.shiftDateYmd !== ymd) {
+        showReportStatus("info", "Đang tải dữ liệu tua trực...");
+        cachedShiftData = await callGasGet({ action: "getShiftData", shiftDate: ymd });
+      }
+      const doctorOnCall = document.getElementById("doctor-on-call").value.trim() || cachedShiftData.suggestedDoctor || "";
+      showReportStatus("info", "Đang tạo Báo cáo trực Google Docs / .docx trên Drive...");
+
+      const res = await callGasPost({
+        action: "exportShiftDocx",
+        shiftDate: ymd,
+        doctorOnCall
+      });
+
+      showReportStatus(
+        "ok",
+        `Đã tạo báo cáo trực <strong>${escapeHtml(res.title || "")}</strong> (` +
+        `Nội soi CC: ${res.endoCount || 0} ca, ERCP CC: ${res.ercpCount || 0} ca • Tổng: ${res.totalCount || 0} ca):<br>` +
+        `<a href="${escapeHtml(res.docUrl)}" target="_blank">Mở Google Doc ↗</a> | ` +
+        `<a href="${escapeHtml(res.docxDownloadUrl)}" target="_blank">Tải .docx ⬇</a>` +
+        `<div style="margin-top:6px;"><a href="${escapeHtml(res.folderUrl)}" target="_blank">Mở thư mục "${escapeHtml(res.folderName || "Báo cáo trực DOCX theo ngày")}" ↗</a></div>`
+      );
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : err);
+      const hint = msg.includes("Unsupported POST action")
+        ? "<br><em>Lưu ý: Bạn cần cập nhật bản triển khai mới của Google Apps Script để dùng tính năng xuất .docx.</em>"
+        : "";
+      showReportStatus("err", `${escapeHtml(msg)}${hint}`);
     } finally {
       btn.disabled = false;
     }

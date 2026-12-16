@@ -21,6 +21,7 @@ const CONFIG = {
   DATA_SHEET_NAME: "Câu trả lời biểu mẫu 1",
   PROJECT_ROOT_FOLDER_ID: "11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F",
   PPTX_SUBFOLDER_NAME: "Báo cáo trực PPTX theo ngày",
+  DOCX_SUBFOLDER_NAME: "Báo cáo trực DOCX theo ngày",
   ERCP_DOCS_FOLDER_ID: "1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy",
   ESD_FILES_FOLDER_ID:
     "11RUYtn-0kXDc_yaxyqbsa7ESi_o7eTgxBQ2dixtTAVMiMI4gH-IJlyR7JS9IRg6-XMcsuRme",
@@ -207,6 +208,12 @@ function doPost(e) {
       const shiftDate = payload.shiftDate || formatYmd_(new Date());
       const mode = payload.mode || "all";
       return jsonResponse(exportErcpReports_(shiftDate, mode));
+    }
+
+    if (action === "exportShiftDocx") {
+      const shiftDate = payload.shiftDate || formatYmd_(new Date());
+      const doctorOnCall = String(payload.doctorOnCall || "").trim();
+      return jsonResponse(exportShiftDocx_(shiftDate, doctorOnCall));
     }
 
     if (action === "getShiftData") {
@@ -714,6 +721,7 @@ function getShiftData_(shiftDateInput) {
   return {
     ok: true,
     shiftDate: win.startDmy,
+    shiftDateDash: win.startDash,
     shiftDateYmd: win.ymd,
     shiftRangePpt: win.shiftRangePpt,
     shiftRangeDoc: win.shiftRangeDoc,
@@ -723,12 +731,16 @@ function getShiftData_(shiftDateInput) {
   };
 }
 
-function getOrCreatePptxSubfolder_() {
+function getOrCreateProjectSubfolder_(folderName) {
   const rootFolder = DriveApp.getFolderById(CONFIG.PROJECT_ROOT_FOLDER_ID);
-  const existing = rootFolder.getFoldersByName(CONFIG.PPTX_SUBFOLDER_NAME);
+  const existing = rootFolder.getFoldersByName(folderName);
   return existing.hasNext()
     ? existing.next()
-    : rootFolder.createFolder(CONFIG.PPTX_SUBFOLDER_NAME);
+    : rootFolder.createFolder(folderName);
+}
+
+function getOrCreatePptxSubfolder_() {
+  return getOrCreateProjectSubfolder_(CONFIG.PPTX_SUBFOLDER_NAME);
 }
 
 function savePptxToDrive_(fileName, base64Data) {
@@ -887,34 +899,293 @@ function createErcpDoc_(
   body.appendParagraph("");
 
   danhSachCa.forEach((ca, idx) => {
-    const timeSuffix =
-      includeTimestamp && ca.thoiGian ? `   [Lúc ${ca.thoiGian}]` : "";
-    const pHeader = body.appendParagraph(
-      `${idx + 1}. ${ca.ten}    ${ca.namsinh} (${ca.tuoi} tuổi) - Mã HS: ${ca.mahs}${timeSuffix}`,
-    );
-    pHeader.setFontSize(11);
-    pHeader.editAsText().setBold(true);
-
-    appendLabeledLine_(body, "   Triệu chứng lâm sàng: ", ca.lamsang);
-    appendLabeledLine_(body, "   Tiền căn: ", ca.tiencan);
-
-    const pCls = body.appendParagraph("   Cận lâm sàng:");
-    pCls.editAsText().setBold(true);
-    appendLabeledLine_(body, "      - WBC: ", ca.wbc);
-    appendLabeledLine_(body, "      - Bilirubin TP/TT: ", ca.bili);
-    if (ca.clskhac) {
-      appendLabeledLine_(body, "      - Kết quả khác: ", ca.clskhac);
-    }
-    appendLabeledLine_(body, "      - MSCT / Siêu âm: ", ca.hinhanh);
-
-    appendLabeledLine_(body, "   Chẩn đoán: ", ca.chandoan);
-    appendLabeledLine_(body, "   Phương pháp điều trị: ", ca.dieutri);
-
-    const pDiv = body.appendParagraph(
-      "--------------------------------------------------------------------------------",
-    );
-    pDiv.editAsText().setBold(false);
+    appendErcpCaseBlock_(body, ca, idx, includeTimestamp, false);
   });
+
+  doc.saveAndClose();
+  DriveApp.getFileById(doc.getId()).moveTo(folder);
+  return doc;
+}
+
+function appendErcpCaseBlock_(
+  body,
+  ca,
+  idx,
+  includeTimestamp,
+  includeDoctor,
+) {
+  const timeSuffix =
+    includeTimestamp && ca.thoiGian ? `   [Lúc ${ca.thoiGian}]` : "";
+  const agePart = ca.tuoi ? ` (${ca.tuoi} tuổi)` : "";
+  const pHeader = body.appendParagraph(
+    `${idx + 1}. ${ca.ten}    ${ca.namsinh}${agePart} - Mã HS: ${ca.mahs}${timeSuffix}`,
+  );
+  pHeader.setFontSize(11);
+  pHeader.setFontFamily("Arial");
+  pHeader.editAsText().setBold(true);
+
+  appendLabeledLine_(body, "   Triệu chứng lâm sàng: ", ca.lamsang);
+  appendLabeledLine_(body, "   Tiền căn: ", ca.tiencan);
+
+  const pCls = body.appendParagraph("   Cận lâm sàng:");
+  pCls.setFontFamily("Arial");
+  pCls.editAsText().setBold(true);
+  appendLabeledLine_(body, "      - WBC: ", ca.wbc);
+  appendLabeledLine_(body, "      - Bilirubin TP/TT: ", ca.bili);
+  if (ca.clskhac) {
+    appendLabeledLine_(body, "      - Kết quả khác: ", ca.clskhac);
+  }
+  appendLabeledLine_(body, "      - MSCT / Siêu âm: ", ca.hinhanh);
+
+  appendLabeledLine_(body, "   Chẩn đoán: ", ca.chandoan);
+  appendLabeledLine_(body, "   Phương pháp điều trị: ", ca.dieutri);
+  if (includeDoctor) {
+    appendLabeledLine_(
+      body,
+      "   Bác sĩ thực hiện: ",
+      ca.bacsi || "Chưa ghi nhận",
+    );
+  }
+
+  const pDiv = body.appendParagraph(
+    "--------------------------------------------------------------------------------",
+  );
+  pDiv.editAsText().setBold(false);
+}
+
+function exportShiftDocx_(shiftDateInput, doctorOnCallInput) {
+  const shiftData = getShiftData_(shiftDateInput);
+  const doctorName =
+    String(doctorOnCallInput || "").trim() ||
+    shiftData.suggestedDoctor ||
+    "Chưa phân công";
+  const folder = getOrCreateProjectSubfolder_(CONFIG.DOCX_SUBFOLDER_NAME);
+  const docTitle = `Bao-cao-truc-NSTH-${shiftData.shiftDateDash}`;
+  const doc = createShiftReportDoc_(docTitle, shiftData, doctorName, folder);
+
+  return {
+    ok: true,
+    docId: doc.getId(),
+    title: docTitle,
+    docUrl: doc.getUrl(),
+    docxDownloadUrl: `https://docs.google.com/document/d/${doc.getId()}/export?format=docx`,
+    folderName: folder.getName(),
+    folderUrl: folder.getUrl(),
+    shiftDate: shiftData.shiftDate,
+    shiftRangeDoc: shiftData.shiftRangeDoc,
+    doctorOnCall: doctorName,
+    endoCount: shiftData.endoEmergency.length,
+    ercpCount: shiftData.ercpEmergency.length,
+    totalCount:
+      shiftData.endoEmergency.length + shiftData.ercpEmergency.length,
+  };
+}
+
+function styleTableHeaderRow_(table, bgColor) {
+  const headerRow = table.getRow(0);
+  const numCells = headerRow.getNumCells();
+  for (let c = 0; c < numCells; c++) {
+    const cell = headerRow.getCell(c);
+    cell.setBackgroundColor(bgColor);
+    const paras = cell.getParagraphs();
+    for (let p = 0; p < paras.length; p++) {
+      paras[p].setFontFamily("Arial");
+      paras[p].setFontSize(10);
+      paras[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+      paras[p].editAsText().setBold(true);
+    }
+  }
+}
+
+function createShiftReportDoc_(docTitle, shiftData, doctorName, folder) {
+  const doc = DocumentApp.create(docTitle);
+  const body = doc.getBody();
+  body.setMarginTop(48);
+  body.setMarginBottom(48);
+  body.setMarginLeft(52);
+  body.setMarginRight(52);
+
+  // 1. Header hành chính 2 cột không viền
+  const headerTbl = body.appendTable([
+    [
+      "SỞ Y TẾ TP. HỒ CHÍ MINH\nBỆNH VIỆN BÌNH DÂN\nKHOA NỘI SOI TIÊU HÓA",
+      "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\nĐộc lập - Tự do - Hạnh phúc",
+    ],
+  ]);
+  headerTbl.setBorderWidth(0);
+  for (let c = 0; c < 2; c++) {
+    const cell = headerTbl.getRow(0).getCell(c);
+    const paras = cell.getParagraphs();
+    for (let p = 0; p < paras.length; p++) {
+      paras[p].setFontFamily("Arial");
+      paras[p].setFontSize(10);
+      paras[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+      paras[p].editAsText().setBold(true);
+    }
+  }
+
+  body.appendParagraph("");
+
+  // 2. Tiêu đề chính
+  const pTitle = body.appendParagraph("BÁO CÁO TUA TRỰC");
+  pTitle.setFontFamily("Arial");
+  pTitle.setFontSize(16);
+  pTitle.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  pTitle.editAsText().setBold(true).setForegroundColor("#1e3a8a");
+
+  const pSub = body.appendParagraph(`Tua trực: ${shiftData.shiftRangeDoc}`);
+  pSub.setFontFamily("Arial");
+  pSub.setFontSize(11);
+  pSub.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  pSub.editAsText().setBold(true);
+
+  const pDoc = body.appendParagraph(`Bác sĩ trực: ${doctorName}`);
+  pDoc.setFontFamily("Arial");
+  pDoc.setFontSize(11);
+  pDoc.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  pDoc.editAsText().setBold(true);
+
+  body.appendParagraph("");
+
+  // 3. Phần I - Tổng kết số ca trong tua
+  const endoCount = shiftData.endoEmergency.length;
+  const ercpCount = shiftData.ercpEmergency.length;
+  const totalCount = endoCount + ercpCount;
+
+  const pSec1 = body.appendParagraph("I. TỔNG KẾT SỐ CA TRONG TUA");
+  pSec1.setFontFamily("Arial");
+  pSec1.setFontSize(12);
+  pSec1.editAsText().setBold(true).setForegroundColor("#1e3a8a");
+
+  const summaryTbl = body.appendTable([
+    ["Phân hệ cấp cứu (07h – 07h)", "Số lượng"],
+    ["Nội soi can thiệp cấp cứu", `${endoCount} ca`],
+    ["ERCP cấp cứu", `${ercpCount} ca`],
+    ["Tổng cộng ca cấp cứu trong tua", `${totalCount} ca`],
+  ]);
+  summaryTbl.setBorderColor("#cbd5e1");
+  styleTableHeaderRow_(summaryTbl, "#e0ecff");
+  for (let r = 1; r < summaryTbl.getNumRows(); r++) {
+    const isTotal = r === summaryTbl.getNumRows() - 1;
+    for (let c = 0; c < 2; c++) {
+      const cell = summaryTbl.getRow(r).getCell(c);
+      if (isTotal) cell.setBackgroundColor("#f8fafc");
+      const paras = cell.getParagraphs();
+      for (let p = 0; p < paras.length; p++) {
+        paras[p].setFontFamily("Arial");
+        paras[p].setFontSize(10.5);
+        paras[p].setAlignment(
+          c === 1
+            ? DocumentApp.HorizontalAlignment.CENTER
+            : DocumentApp.HorizontalAlignment.LEFT,
+        );
+        paras[p].editAsText().setBold(isTotal);
+      }
+    }
+  }
+
+  body.appendParagraph("");
+
+  // 4. Phần II - Nội soi can thiệp cấp cứu
+  const pSec2 = body.appendParagraph(
+    `II. NỘI SOI CAN THIỆP CẤP CỨU (${endoCount} ca)`,
+  );
+  pSec2.setFontFamily("Arial");
+  pSec2.setFontSize(12);
+  pSec2.editAsText().setBold(true).setForegroundColor("#1e3a8a");
+
+  if (endoCount === 0) {
+    const pEmptyEndo = body.appendParagraph(
+      "Không có ca nội soi can thiệp cấp cứu trong tua trực.",
+    );
+    pEmptyEndo.setFontFamily("Arial");
+    pEmptyEndo.setFontSize(10.5);
+    pEmptyEndo.editAsText().setItalic(true);
+  } else {
+    const endoRows = [
+      [
+        "STT",
+        "Họ & Tên",
+        "Mã HS",
+        "Năm sinh",
+        "Chẩn đoán",
+        "Phương pháp điều trị",
+        "BS thực hiện",
+      ],
+    ];
+    shiftData.endoEmergency.forEach((ca, idx) => {
+      endoRows.push([
+        String(idx + 1),
+        ca.ten || "",
+        ca.mahs || "",
+        ca.namsinh || "",
+        ca.chandoan || "",
+        ca.dieutri || "",
+        ca.bacsi || "",
+      ]);
+    });
+    const endoTbl = body.appendTable(endoRows);
+    endoTbl.setBorderColor("#cbd5e1");
+    styleTableHeaderRow_(endoTbl, "#ccfbf1");
+    for (let r = 1; r < endoTbl.getNumRows(); r++) {
+      for (let c = 0; c < 7; c++) {
+        const paras = endoTbl.getRow(r).getCell(c).getParagraphs();
+        for (let p = 0; p < paras.length; p++) {
+          paras[p].setFontFamily("Arial");
+          paras[p].setFontSize(10);
+          if (c === 0 || c === 2 || c === 3) {
+            paras[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+          }
+        }
+      }
+    }
+  }
+
+  body.appendParagraph("");
+
+  // 5. Phần III - ERCP cấp cứu
+  const pSec3 = body.appendParagraph(`III. ERCP CẤP CỨU (${ercpCount} ca)`);
+  pSec3.setFontFamily("Arial");
+  pSec3.setFontSize(12);
+  pSec3.editAsText().setBold(true).setForegroundColor("#1e3a8a");
+
+  if (ercpCount === 0) {
+    const pEmptyErcp = body.appendParagraph(
+      "Không có ca ERCP cấp cứu trong tua trực.",
+    );
+    pEmptyErcp.setFontFamily("Arial");
+    pEmptyErcp.setFontSize(10.5);
+    pEmptyErcp.editAsText().setItalic(true);
+  } else {
+    shiftData.ercpEmergency.forEach((ca, idx) => {
+      appendErcpCaseBlock_(body, ca, idx, true, true);
+    });
+  }
+
+  body.appendParagraph("");
+
+  // 6. Phần ký tên cuối trang
+  const nowParts = Utilities.formatDate(
+    new Date(),
+    CONFIG.TIMEZONE,
+    "dd/MM/yyyy",
+  ).split("/");
+  const signTbl = body.appendTable([
+    [
+      "",
+      `TP. Hồ Chí Minh, ngày ${nowParts[0]} tháng ${nowParts[1]} năm ${nowParts[2]}\nBÁC SĨ TRỰC\n(Ký và ghi rõ họ tên)\n\n\n${doctorName}`,
+    ],
+  ]);
+  signTbl.setBorderWidth(0);
+  const signParas = signTbl.getRow(0).getCell(1).getParagraphs();
+  for (let p = 0; p < signParas.length; p++) {
+    signParas[p].setFontFamily("Arial");
+    signParas[p].setFontSize(10.5);
+    signParas[p].setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+    if (signParas[p].editAsText) {
+      signParas[p].editAsText().setBold(true);
+    }
+  }
 
   doc.saveAndClose();
   DriveApp.getFileById(doc.getId()).moveTo(folder);

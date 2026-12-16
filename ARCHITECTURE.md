@@ -101,3 +101,9 @@
   - Frontend `#case-shift-box` (`#case-shift-date` + 1-click previous-shift button) defaults to `getActiveShiftYmd(new Date())` (`hour < 7` -> previous calendar day, `hour >= 7` -> today).
   - If left on the active shift, no override is sent and `submitCase_` logs real server `now`.
   - When overridden to another shift date (e.g., entering a late night/early morning `15/12` emergency case after `07:00` on `16/12`), `resolveCaseTimestamp_` records `Dấu thời gian = 06:59:00` on `shiftDate + 1` (`new Date(win.end.getTime() - 60 * 1000)`), ensuring `getShiftData_` (PPTX report) and `exportErcpReports_` (ERCP Docs) both group the case into the intended shift automatically.
+
+## 13. Shift Report DOCX Export (Approved: Phase 1 — Shift Summary + Drive Docs)
+- **Trigger & UI:** `#btn-export-shift-docx` (`Xuất báo cáo trực (.docx)`) inside `#panel-shift` alongside `#btn-export-pptx`, calling `handleExportShiftDocx()` -> `POST action=exportShiftDocx`.
+- **Backend Generation (`apps-script/Code.gs` -> `exportShiftDocx_`, `createShiftReportDoc_`):**
+  - Reuses `getShiftData_(shiftDate)` (`07:00 D -> < 07:00 D+1`), creates an A4 Google Doc in `CONFIG.DOCX_SUBFOLDER_NAME` (`"Báo cáo trực DOCX theo ngày"` under `PROJECT_ROOT_FOLDER_ID`) via shared `getOrCreateProjectSubfolder_()`, and returns Google Doc URL, `.docx` export link, and folder URL.
+  - Sections: Borderless 2-column administrative header (`BỆNH VIỆN BÌNH DÂN` / `KHOA NỘI SOI TIÊU HÓA` + National Motto), `BÁO CÁO TUA TRỰC` title & `Bác sĩ trực`, Part I Summary Table (Endo emergency, ERCP emergency, total — cleanly extensible to Phase 2 daytime scheduled counts later), Part II Endo emergency 7-column table, Part III ERCP emergency blocks via shared `appendErcpCaseBlock_()`, and bottom-right signature block (`BÁC SĨ TRỰC`).
