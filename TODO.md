@@ -27,6 +27,7 @@
 - [x] Bổ sung tính năng Lưu ảnh PNG cho 2 bảng Lịch công tác Bác sĩ & Điều dưỡng (không áp dụng cho Lịch thủ thuật T2–T6): nút `#btn-export-duty-image`, renderer Canvas 2x `3120px` theo Mẫu 2 ("Thẻ Y khoa Hiện đại"), Modal xem trước `#duty-image-modal`, `tests/duty-image-export.test.mjs` — 29/29 pass
 - [x] Sửa lỗi mất/cắt chữ cột 1 ở ảnh PNG Điều dưỡng (`groupSpan === 0` đè chữ gộp & lệch đường kẻ ngang, `30/30 pass`) và thêm quyền truy cập cho `binhanstu14@gmail.com` trong `Code.gs` (`31/31 pass`)
 - [x] Bổ sung chọn tua trực `#case-shift-box` (`shiftDate` — Phương án A) cho `ERCP Cấp cứu` và `Can thiệp cấp cứu` khi nhập bù sau 07:00 sáng hôm sau (`tests/case-entry.test.mjs` — `33/33 pass`, deploy `@11`)
+- [x] Sửa lỗi chồng chữ tiêu đề `BÁO CÁO TRỰC NỘI SOI TIÊU HÓA {{SHIFT_DATE}}` lên logo bệnh viện trên slide 2 và slide ERCP của `template-bao-cao-truc.pptx` + `#embedded-pptx-template` trong `index.html` (`tests/pptx-template.test.mjs` — `35/35 pass`)
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/` & `localhost:8080`):

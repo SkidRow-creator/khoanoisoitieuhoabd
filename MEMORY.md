@@ -34,8 +34,8 @@
   - Nền `#f1f5f9` tách lớp card, thay emoji nút bằng SVG `.ui-icon`, `<title>` + SVG favicon, `:focus-visible`, sticky cột đầu trên tablet/laptop, `@media print` khổ A4 ngang, Skeleton loading, hiện số ca trực tiếp trên từng pill ngày mobile, gộp bộ lọc mobile 1 hàng, `viewport-fit=cover`, input `16px` chống zoom iOS, nút chạm `>= 44px`, `:active` feedback, `touch-action: manipulation`, `overscroll-behavior: contain`, `prefers-reduced-motion`, modal bottom-sheet (`<= 680px`).
 
 ## 3. Bộ kiểm thử hiện có
-- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs tests/ui-polish.test.mjs tests/duty-image-export.test.mjs`
-- Kết quả lần chạy cuối: **33/33 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
+- Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs tests/ui-polish.test.mjs tests/duty-image-export.test.mjs tests/pptx-template.test.mjs`
+- Kết quả lần chạy cuối: **35/35 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
 
 ## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.
