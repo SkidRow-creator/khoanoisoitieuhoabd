@@ -923,6 +923,36 @@
     border-radius: 6px;
     font-weight: 500;
   }
+  .case-shift-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .case-shift-head {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #9a3412;
+  }
+  .case-shift-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .case-shift-controls .form-input {
+    width: auto;
+    min-width: 155px;
+  }
+  .case-shift-note {
+    font-size: 0.78rem;
+    color: #7c2d12;
+    line-height: 1.45;
+  }
 
   .summary-box {
     background: var(--bg-subtle);
@@ -2132,6 +2162,15 @@
 
       <form id="case-entry-form" onsubmit="event.preventDefault(); submitCaseEntry();">
         <div id="case-form-fields" class="case-form-grid"></div>
+        <div id="case-shift-box" class="case-shift-box" style="display:none;">
+          <div class="case-shift-head">Tua trực ghi nhận ca cấp cứu (07:00 D → 07:00 D+1)</div>
+          <div class="case-shift-controls">
+            <input type="date" id="case-shift-date" class="form-input" onchange="onCaseShiftDateChange(this.value)">
+            <button type="button" id="btn-case-shift-prev" class="btn-open-full" onclick="setCaseShiftPrevDay()">Chuyển về tua hôm qua</button>
+            <button type="button" id="btn-case-shift-curr" class="btn-open-full" style="background:#f1f5f9;color:#334155;" onclick="setCaseShiftCurrent()">Tua hiện tại</button>
+          </div>
+          <div id="case-shift-note" class="case-shift-note"></div>
+        </div>
       </form>
 
       <div id="case-status" class="status-box"></div>
@@ -4501,6 +4540,97 @@
   let activeCaseKey = "capcuu";
   let caseFormValues = {};
   let caseAttachments = [];
+  let caseShiftOverrideYmd = "";
+
+  function getActiveShiftYmd(dateObj) {
+    const dt = dateObj instanceof Date ? dateObj : new Date();
+    const baseDt = dt.getHours() < 7
+      ? new Date(dt.getTime() - 24 * 60 * 60 * 1000)
+      : dt;
+    return formatYmd(baseDt);
+  }
+
+  function isEmergencyShiftApplicable() {
+    if (activeCaseKey === "capcuu") return true;
+    if (activeCaseKey === "ercp") {
+      return String(caseFormValues["Chương trình hay cấp cứu"] || "")
+        .trim()
+        .toLowerCase()
+        .includes("cấp cứu");
+    }
+    return false;
+  }
+
+  function getEffectiveSubmitShiftDate(nowDate) {
+    if (!isEmergencyShiftApplicable()) return "";
+    const liveYmd = getActiveShiftYmd(nowDate || new Date());
+    const chosen = String(caseShiftOverrideYmd || "").trim();
+    if (!chosen || chosen === liveYmd) return "";
+    return chosen;
+  }
+
+  function syncCaseShiftBox() {
+    const box = document.getElementById("case-shift-box");
+    if (!box) return;
+    if (!isEmergencyShiftApplicable()) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "flex";
+    const liveYmd = getActiveShiftYmd(new Date());
+    const prevYmd = addDaysYmd(liveYmd, -1);
+    const effectiveYmd = caseShiftOverrideYmd || liveYmd;
+    const isOverridden = effectiveYmd !== liveYmd;
+
+    const inputEl = document.getElementById("case-shift-date");
+    if (inputEl) inputEl.value = effectiveYmd;
+
+    const prevBtn = document.getElementById("btn-case-shift-prev");
+    if (prevBtn) {
+      prevBtn.textContent = `Chuyển về tua ${formatDmyFromYmd(prevYmd).slice(0, 5)}`;
+      prevBtn.style.display = effectiveYmd === prevYmd ? "none" : "inline-block";
+    }
+    const currBtn = document.getElementById("btn-case-shift-curr");
+    if (currBtn) {
+      currBtn.style.display = isOverridden ? "inline-block" : "none";
+    }
+
+    const noteEl = document.getElementById("case-shift-note");
+    if (noteEl) {
+      const nextYmd = addDaysYmd(effectiveYmd, 1);
+      const shiftSpan = `07:00 ${formatDmyFromYmd(effectiveYmd)} → 07:00 ${formatDmyFromYmd(nextYmd)}`;
+      if (isOverridden) {
+        noteEl.innerHTML =
+          `Đang chọn nhập bù cho <strong>tua trực ${escapeHtml(formatDmyFromYmd(effectiveYmd))}</strong> (${escapeHtml(shiftSpan)}). ` +
+          `Dấu thời gian sẽ ghi về <strong>06:59 ${escapeHtml(formatDmyFromYmd(nextYmd))}</strong> để báo cáo trực &amp; ERCP tự gom đúng vào ngày này.`;
+      } else {
+        noteEl.innerHTML =
+          `Mặc định tính vào tua trực hiện tại: <strong>${escapeHtml(formatDmyFromYmd(effectiveYmd))}</strong> (${escapeHtml(shiftSpan)}). ` +
+          `Nếu ca làm đêm hôm qua hoặc rạng sáng nhưng giờ mới nhập bù, bấm nút <strong>Chuyển về tua ${escapeHtml(formatDmyFromYmd(prevYmd).slice(0, 5))}</strong>.`;
+      }
+    }
+  }
+
+  function onCaseShiftDateChange(ymd) {
+    const val = String(ymd || "").trim();
+    const liveYmd = getActiveShiftYmd(new Date());
+    caseShiftOverrideYmd = val && val !== liveYmd ? val : "";
+    saveCaseDraft();
+    syncCaseShiftBox();
+  }
+
+  function setCaseShiftPrevDay() {
+    const liveYmd = getActiveShiftYmd(new Date());
+    caseShiftOverrideYmd = addDaysYmd(liveYmd, -1);
+    saveCaseDraft();
+    syncCaseShiftBox();
+  }
+
+  function setCaseShiftCurrent() {
+    caseShiftOverrideYmd = "";
+    saveCaseDraft();
+    syncCaseShiftBox();
+  }
 
   function resolveProcedureKeyFromMethod(rawMethod) {
     const group = normalizeMethodGroup(rawMethod);
@@ -4537,7 +4667,9 @@
 
   function saveCaseDraft() {
     try {
-      localStorage.setItem(getCaseDraftKey(activeCaseKey), JSON.stringify(caseFormValues));
+      const payload = { ...caseFormValues };
+      if (caseShiftOverrideYmd) payload.__shiftDate = caseShiftOverrideYmd;
+      localStorage.setItem(getCaseDraftKey(activeCaseKey), JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
@@ -4548,6 +4680,8 @@
       localStorage.removeItem(getCaseDraftKey(activeCaseKey));
     } catch {}
     caseFormValues = { "Ngày làm thủ thuật": formatYmd(new Date()) };
+    if (activeCaseKey === "ercp") caseFormValues["Chương trình hay cấp cứu"] = "Chương trình";
+    caseShiftOverrideYmd = "";
     caseAttachments = [];
     document.getElementById("case-prefill-select").value = "";
     document.getElementById("case-prefill-note").style.display = "none";
@@ -4598,10 +4732,12 @@
         onclick="switchCaseProcedure('${s.key}')">${escapeHtml(s.tabLabel)}</button>
     `).join("");
 
-    const draft = loadCaseDraft(activeCaseKey);
+    const rawDraft = loadCaseDraft(activeCaseKey);
+    const { __shiftDate, ...fieldDraft } = rawDraft || {};
+    caseShiftOverrideYmd = String(__shiftDate || "").trim();
     caseFormValues = {
       "Ngày làm thủ thuật": formatYmd(new Date()),
-      ...draft
+      ...fieldDraft
     };
     if (activeCaseKey === "ercp" && !caseFormValues["Chương trình hay cấp cứu"]) {
       caseFormValues["Chương trình hay cấp cứu"] = "Chương trình";
@@ -4797,6 +4933,7 @@
         </div>
       `;
     }).join("");
+    syncCaseShiftBox();
   }
 
   function onCaseTextChange(idx, value) {
@@ -4804,6 +4941,9 @@
     if (!f) return;
     caseFormValues[f.header] = value;
     saveCaseDraft();
+    if (f.header === "Chương trình hay cấp cứu") {
+      syncCaseShiftBox();
+    }
   }
 
   function renderRadioOtherFieldHtml(fid, f, idx, rawVal, textHandlerName, radioHandlerName) {
@@ -4986,9 +5126,11 @@
         payloadFields[f.header] = String(caseFormValues[f.header] || "").trim();
       });
 
+      const shiftDate = getEffectiveSubmitShiftDate(new Date());
       const res = await callGasPost({
         action: "submitCase",
         procedureKey: schema.key,
+        ...(shiftDate ? { shiftDate } : {}),
         fields: payloadFields,
         attachments: caseAttachments
       });
@@ -4996,6 +5138,7 @@
       try { localStorage.removeItem(getCaseDraftKey(schema.key)); } catch {}
       caseFormValues = { "Ngày làm thủ thuật": formatYmd(new Date()) };
       if (schema.key === "ercp") caseFormValues["Chương trình hay cấp cứu"] = "Chương trình";
+      caseShiftOverrideYmd = "";
       caseAttachments = [];
       document.getElementById("case-prefill-select").value = "";
       document.getElementById("case-prefill-note").style.display = "none";
@@ -5004,9 +5147,12 @@
       const imgNote = (res.attachmentUrls && res.attachmentUrls.length)
         ? `<br>Đã tải lên ${res.attachmentUrls.length} ảnh vào Google Drive.`
         : "";
+      const shiftNote = res.timestampAdjusted && res.shiftDate
+        ? `<br>Đã ghi nhận vào <strong>tua trực ${escapeHtml(formatDmyFromYmd(res.shiftDate))}</strong>.`
+        : "";
       showCaseStatus(
         "ok",
-        `Đã lưu thành công ca <strong>${escapeHtml(res.label || schema.tabLabel)}</strong> tại dòng <strong>#${res.rowNumber}</strong> (${escapeHtml(res.timestamp || "")}).${imgNote}`
+        `Đã lưu thành công ca <strong>${escapeHtml(res.label || schema.tabLabel)}</strong> tại dòng <strong>#${res.rowNumber}</strong> (${escapeHtml(res.timestamp || "")}).${shiftNote}${imgNote}`
       );
     } catch (err) {
       const msg = String(err && err.message ? err.message : err);

@@ -93,3 +93,11 @@
   - Renders **Template 2 (Modern Medical Card)** on an offscreen HTML5 `<canvas>` (`1560px` logical width at `2x` pixel scale -> `3120px` crisp PNG) with zero external libraries.
   - Preserves `#f1f5f9` card canvas, navy medical gradient banner (`#0f172a -> #1e3a8a`), soft rounded table cells, highlighted today column, red assignment labels, yellow morning rows, green `NGHỈ — BÙ (CHIỀU)` row, grouped 2-row nurse labels, automatic text wrapping, and live draft values when `isDutyEditing` is active.
   - Opens `#duty-image-modal` displaying the generated PNG preview (`<img>`), image metadata, and explicit `Tải ảnh PNG` download action (`Lich-cong-tac-Bac-si_dd-MM-yyyy.png` / `Lich-cong-tac-Dieu-duong_dd-MM-yyyy.png`).
+
+## 12. Emergency Shift Date Override (`submitCase` Option A)
+- **Scope:** Strictly applies to `capcuu` (`Can thiệp cấp cứu`) and `ercp` when `Chương trình hay cấp cứu` contains `cấp cứu`; never alters `Chương trình` ERCP (which filters by `Ngày làm thủ thuật`) or ESD/Nong/EUS.
+- **No Schema Mutation on Sheets:** Keeps original Google Form/Sheet columns untouched (`Dấu thời gian` stays the shift-window filter key in `isInShiftWindow_`).
+- **Behavior:**
+  - Frontend `#case-shift-box` (`#case-shift-date` + 1-click previous-shift button) defaults to `getActiveShiftYmd(new Date())` (`hour < 7` -> previous calendar day, `hour >= 7` -> today).
+  - If left on the active shift, no override is sent and `submitCase_` logs real server `now`.
+  - When overridden to another shift date (e.g., entering a late night/early morning `15/12` emergency case after `07:00` on `16/12`), `resolveCaseTimestamp_` records `Dấu thời gian = 06:59:00` on `shiftDate + 1` (`new Date(win.end.getTime() - 60 * 1000)`), ensuring `getShiftData_` (PPTX report) and `exportErcpReports_` (ERCP Docs) both group the case into the intended shift automatically.

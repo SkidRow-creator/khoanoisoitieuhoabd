@@ -1456,6 +1456,62 @@ function saveCaseAttachments_(folderId, attachments, dateYmd, mahs) {
   return urls;
 }
 
+function getActiveShiftYmd_(dateObj) {
+  const dt = dateObj instanceof Date ? dateObj : new Date();
+  const formatted = Utilities.formatDate(
+    dt,
+    CONFIG.TIMEZONE,
+    "dd/MM/yyyy HH:mm:ss",
+  );
+  const hour = parseInt(formatted.slice(11, 13), 10);
+  const baseDt =
+    !isNaN(hour) && hour < 7
+      ? new Date(dt.getTime() - 24 * 60 * 60 * 1000)
+      : dt;
+  return formatYmd_(baseDt);
+}
+
+function resolveCaseTimestamp_(procedureKey, fields, requestedShiftDate, now) {
+  const isEmergencyCase =
+    procedureKey === "capcuu" ||
+    (procedureKey === "ercp" &&
+      String(fields["Chương trình hay cấp cứu"] || "")
+        .trim()
+        .toLowerCase()
+        .includes("cấp cứu"));
+  const liveShiftYmd = getActiveShiftYmd_(now);
+  const reqShift = String(requestedShiftDate || "").trim();
+
+  if (!isEmergencyCase || !reqShift) {
+    return {
+      timestamp: now,
+      shiftDate: isEmergencyCase ? liveShiftYmd : "",
+      timestampAdjusted: false,
+    };
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reqShift)) {
+    return {
+      error: "Định dạng ngày tua trực không hợp lệ (YYYY-MM-DD).",
+    };
+  }
+
+  if (reqShift === liveShiftYmd) {
+    return {
+      timestamp: now,
+      shiftDate: liveShiftYmd,
+      timestampAdjusted: false,
+    };
+  }
+
+  const win = buildShiftWindow_(reqShift);
+  return {
+    timestamp: new Date(win.end.getTime() - 60 * 1000),
+    shiftDate: win.ymd,
+    timestampAdjusted: true,
+  };
+}
+
 function submitCase_(payload) {
   const procedureKey = String((payload && payload.procedureKey) || "")
     .trim()
@@ -1495,6 +1551,18 @@ function submitCase_(payload) {
     return { ok: false, error: "Ngày làm thủ thuật không hợp lệ." };
   }
 
+  const now = new Date();
+  const shiftResolution = resolveCaseTimestamp_(
+    procedureKey,
+    fields,
+    payload && payload.shiftDate,
+    now,
+  );
+  if (shiftResolution.error) {
+    return { ok: false, error: shiftResolution.error };
+  }
+  const writeTimestamp = shiftResolution.timestamp;
+
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -1508,7 +1576,6 @@ function submitCase_(payload) {
     const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
     const headerMap = buildHeaderIndexMap_(headers);
     const targetRow = findLastDataRow_(sheet, headerMap) + 1;
-    const now = new Date();
     const procYmd = Utilities.formatDate(
       procDate,
       CONFIG.TIMEZONE,
@@ -1530,7 +1597,7 @@ function submitCase_(payload) {
 
     const tsCol = headerMap["dấu thời gian"];
     if (tsCol) {
-      sheet.getRange(targetRow, tsCol).setValue(now);
+      sheet.getRange(targetRow, tsCol).setValue(writeTimestamp);
     }
 
     Object.keys(fields).forEach((fieldName) => {
@@ -1568,8 +1635,10 @@ function submitCase_(payload) {
       procedureKey,
       label: proc.label,
       rowNumber: targetRow,
+      shiftDate: shiftResolution.shiftDate,
+      timestampAdjusted: shiftResolution.timestampAdjusted,
       timestamp: Utilities.formatDate(
-        now,
+        writeTimestamp,
         CONFIG.TIMEZONE,
         "dd/MM/yyyy HH:mm:ss",
       ),

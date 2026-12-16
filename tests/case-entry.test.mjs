@@ -193,7 +193,11 @@ function extractFrontendCaseHelpers() {
       removeItem(k) { this._map.delete(k); }
     },
     document: {
-      getElementById: () => stubEl(),
+      _els: {},
+      getElementById(id) {
+        if (!this._els[id]) this._els[id] = stubEl();
+        return this._els[id];
+      },
       addEventListener() {}
     },
     window: {}
@@ -206,6 +210,7 @@ function extractFrontendCaseHelpers() {
   } catch {
     ctx.CASE_SCHEMAS = undefined;
   }
+  ctx._els = ctx.document._els;
   return ctx;
 }
 
@@ -415,4 +420,165 @@ test('index.html defines CASE_SCHEMAS for all 5 procedures and auto-fill helper 
       );
     }
   }
+});
+
+test('Code.gs submitCase_ supports shiftDate override for emergency ERCP & capcuu so late-entered night cases belong to previous shift', () => {
+  const ercpHeaders = [
+    'Dấu thời gian',
+    'Ngày làm thủ thuật',
+    'Chương trình hay cấp cứu',
+    'Họ và Tên bệnh nhân',
+    'Năm sinh',
+    'Mã số hồ sơ/ Mã bệnh nhân',
+    'Triệu chứng lâm sàng',
+    'Tiền căn',
+    'Bạch cầu',
+    'Bili TP/TT',
+    'Kết quả MSCT/Siêu âm/MRI',
+    'Chẩn đoán',
+    'Phương pháp điều trị',
+    'Bác sĩ thực hiện'
+  ];
+  const capcuuHeaders = [
+    'Dấu thời gian',
+    'Ngày làm thủ thuật',
+    'Bác sĩ thực hiện',
+    'Họ và Tên bệnh nhân',
+    'Năm sinh',
+    'Mã số hồ sơ/ Mã bệnh nhân',
+    'Chẩn đoán',
+    'Phương pháp điều trị'
+  ];
+
+  const ercpSheet = createFakeSheet(ercpHeaders);
+  const capcuuSheet = createFakeSheet(capcuuHeaders);
+  const ctx = createAppsScriptContext({
+    sheetsById: {
+      '1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys': ercpSheet,
+      '15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc': capcuuSheet
+    }
+  });
+
+  // 1. ERCP Cap cuu overridden to shift 2026-12-15 (e.g. entered late on 2026-12-16)
+  const ercpRes = ctx.submitCase_({
+    procedureKey: 'ercp',
+    shiftDate: '2026-12-15',
+    fields: {
+      'Ngày làm thủ thuật': '2026-12-15',
+      'Chương trình hay cấp cứu': 'Cấp cứu',
+      'Họ và Tên bệnh nhân': 'nguyen van dem',
+      'Năm sinh': '1965',
+      'Mã số hồ sơ/ Mã bệnh nhân': '26001122',
+      'Triệu chứng lâm sàng': 'Đau hạ sườn phải',
+      'Tiền căn': 'Không',
+      'Bạch cầu': '14',
+      'Bili TP/TT': '3.5 / 2.1',
+      'Kết quả MSCT/Siêu âm/MRI': 'Sỏi OMC',
+      'Chẩn đoán': 'Nhiễm trùng đường mật',
+      'Phương pháp điều trị': 'ERCP - ES lấy sỏi ống mật chủ',
+      'Bác sĩ thực hiện': 'BS Danh'
+    }
+  });
+
+  assert.equal(ercpRes.ok, true);
+  assert.equal(ercpRes.shiftDate, '2026-12-15');
+  assert.equal(ercpRes.timestampAdjusted, true);
+  assert.equal(ercpRes.timestamp, '16/12/2026 06:59:00');
+
+  // 2. Can thiep cap cuu overridden to shift 2026-12-15
+  const ccRes = ctx.submitCase_({
+    procedureKey: 'capcuu',
+    shiftDate: '2026-12-15',
+    fields: {
+      'Ngày làm thủ thuật': '2026-12-16',
+      'Họ và Tên bệnh nhân': 'tran thi khuya',
+      'Năm sinh': '1970',
+      'Mã số hồ sơ/ Mã bệnh nhân': '26001133',
+      'Chẩn đoán': 'XH tiêu hóa',
+      'Phương pháp điều trị': 'Nội soi dạ dày kẹp clip cầm máu',
+      'Bác sĩ thực hiện': 'BS Nhân'
+    }
+  });
+  assert.equal(ccRes.ok, true);
+  assert.equal(ccRes.shiftDate, '2026-12-15');
+  assert.equal(ccRes.timestampAdjusted, true);
+
+  // Verify getShiftData_ places both in 2026-12-15 shift and NOT 2026-12-16 shift
+  const shift15 = ctx.getShiftData_('2026-12-15');
+  assert.equal(shift15.ercpEmergency.length, 1);
+  assert.equal(shift15.ercpEmergency[0].ten, 'NGUYEN VAN DEM');
+  assert.equal(shift15.endoEmergency.length, 1);
+  assert.equal(shift15.endoEmergency[0].ten, 'TRAN THI KHUYA');
+
+  const shift16 = ctx.getShiftData_('2026-12-16');
+  assert.equal(shift16.ercpEmergency.length, 0);
+  assert.equal(shift16.endoEmergency.length, 0);
+
+  // 3. Scheduled ERCP ignores shiftDate adjustment (filtered by Ngay lam thu thuat anyway)
+  const progRes = ctx.submitCase_({
+    procedureKey: 'ercp',
+    shiftDate: '2026-12-15',
+    fields: {
+      'Ngày làm thủ thuật': '2026-12-15',
+      'Chương trình hay cấp cứu': 'Chương trình',
+      'Họ và Tên bệnh nhân': 'le van ct',
+      'Năm sinh': '1980',
+      'Mã số hồ sơ/ Mã bệnh nhân': '26001144',
+      'Triệu chứng lâm sàng': 'Vàng da',
+      'Tiền căn': 'Không',
+      'Bạch cầu': '8',
+      'Bili TP/TT': '2.0',
+      'Kết quả MSCT/Siêu âm/MRI': 'Giãn OMC',
+      'Chẩn đoán': 'Sỏi OMC',
+      'Phương pháp điều trị': 'ERCP - ES lấy sỏi ống mật chủ'
+    }
+  });
+  assert.equal(progRes.ok, true);
+  assert.equal(progRes.timestampAdjusted, false);
+});
+
+test('index.html exposes #case-shift-box and shift override helper only for emergency ERCP and capcuu', () => {
+  const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+  assert.match(html, /id="case-shift-box"/);
+  assert.match(html, /id="case-shift-date"/);
+
+  const ctx = extractFrontendCaseHelpers();
+  vm.runInContext(`
+    activeCaseKey = 'ercp';
+    caseFormValues = { 'Chương trình hay cấp cứu': 'Chương trình' };
+    syncCaseShiftBox();
+  `, ctx);
+  assert.equal(ctx._els['case-shift-box'].style.display, 'none');
+
+  vm.runInContext(`
+    caseFormValues['Chương trình hay cấp cứu'] = 'Cấp cứu';
+    syncCaseShiftBox();
+  `, ctx);
+  assert.notEqual(ctx._els['case-shift-box'].style.display, 'none');
+
+  vm.runInContext(`
+    activeCaseKey = 'capcuu';
+    caseFormValues = {};
+    syncCaseShiftBox();
+  `, ctx);
+  assert.notEqual(ctx._els['case-shift-box'].style.display, 'none');
+
+  const morningShift = vm.runInContext(`getActiveShiftYmd(new Date('2026-12-16T06:30:00'))`, ctx);
+  const daytimeShift = vm.runInContext(`getActiveShiftYmd(new Date('2026-12-16T08:30:00'))`, ctx);
+  assert.equal(morningShift, '2026-12-15');
+  assert.equal(daytimeShift, '2026-12-16');
+
+  const noOverride = vm.runInContext(`
+    activeCaseKey = 'ercp';
+    caseFormValues = { 'Chương trình hay cấp cứu': 'Cấp cứu' };
+    caseShiftOverrideYmd = '2026-12-16';
+    getEffectiveSubmitShiftDate(new Date('2026-12-16T08:30:00'));
+  `, ctx);
+  assert.equal(noOverride, '');
+
+  const withOverride = vm.runInContext(`
+    caseShiftOverrideYmd = '2026-12-15';
+    getEffectiveSubmitShiftDate(new Date('2026-12-16T08:30:00'));
+  `, ctx);
+  assert.equal(withOverride, '2026-12-15');
 });
