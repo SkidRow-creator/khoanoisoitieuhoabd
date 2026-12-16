@@ -31,6 +31,7 @@
 - [x] Tạo Báo cáo trực `.docx` / Google Docs (`#btn-export-shift-docx` cạnh `.pptx`, `exportShiftDocx_` & `createShiftReportDoc_` chuẩn hành chính BV Bình Dân + tổng kết ca cấp cứu + bảng Can thiệp CC + chi tiết ERCP CC + chữ ký BS trực, `tests/shift-docx.test.mjs` — `38/38 pass`), đồng thời sửa chuẩn API `DocumentApp` (`getCellParagraphs_`, `styleParagraphText_`, deploy `@13`)
 - [x] Nâng cấp `#case-shift-box` cho phép lùi/tiến nhiều tua liên tiếp (`stepCaseShiftDate(-1/+1)`), chọn nhanh 4 tua gần nhất (`#case-shift-presets`) hoặc chọn bất kỳ ngày nào (`tests/case-entry.test.mjs` — `39/39 pass`)
 - [x] Xác minh endpoint live: GitHub Pages trả HTTP `200` (đã có bản mới nhất `2849f9a`) và Apps Script `@13` (`action=ping`) trả `ok: true, authRequired: true, clientIdConfigured: true`
+- [x] Tạo link rút gọn `https://tinyurl.com/khoansthbd` trỏ về `https://skidrow-creator.github.io/khoanoisoitieuhoabd/`
 
 ## Việc cần làm tiếp (Phiên sau)
 - [ ] Xác nhận thao tác thực tế trên live (`https://skidrow-creator.github.io/khoanoisoitieuhoabd/`) bằng tài khoản Google của khoa:
@@ -39,7 +40,6 @@
   - [ ] Kiểm tra nút `Lưu lịch tuần` ở 2 tab Bác sĩ / Điều dưỡng tạo & ghi đúng vào Sheet `Lịch công tác Bác sĩ & Điều dưỡng`
   - [ ] Gửi thử 1 ca thật cho từng phân hệ (Cấp cứu, ERCP, ESD, Nong, EUS) + thử xuất Báo cáo trực `.pptx` / `.docx`
 - [ ] Khóa quyền chia sẻ các Google Sheets khoa sang chế độ Riêng tư / Chỉ người được chia sẻ (tắt public view)
-- [ ] Tạo link rút gọn `https://tinyurl.com/khoansthbd` trên giao diện TinyURL (alias còn trống)
 - [ ] Bảo trì & tối ưu dài hạn (tùy chọn — cần xác nhận trước khi làm):
   - [ ] Tách `index.html` (~5.500 dòng) thành module `css/` và `js/`, self-host `jszip.min.js` vào `vendor/`
   - [x] Cấu hình `clasp` đồng bộ `apps-script/Code.gs` trực tiếp với Script Project trên Google (`1iiiQufwkxrM5PxORo6ATIGoKlssIn-awmFJqUKYSu5JwvERvrXSMLKK9`)
