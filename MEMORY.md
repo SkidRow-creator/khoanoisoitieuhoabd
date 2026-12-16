@@ -35,7 +35,7 @@
 
 ## 3. Bộ kiểm thử hiện có
 - Chạy bằng: `node --test tests/auth.test.mjs tests/case-entry.test.mjs tests/duty-schedule.test.mjs tests/schedule-sync.test.mjs tests/schedule-reg.test.mjs tests/schedule-perf.test.mjs tests/mobile-ui.test.mjs tests/ui-polish.test.mjs tests/duty-image-export.test.mjs tests/pptx-template.test.mjs tests/shift-docx.test.mjs`
-- Kết quả lần chạy cuối: **38/38 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `DocumentApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
+- Kết quả lần chạy cuối: **39/39 pass** (dùng `vm` sandbox và mock `SpreadsheetApp`, `DriveApp`, `DocumentApp`, `UrlFetchApp`, `PropertiesService`, `LockService`, `CacheService`).
 
 ## 4. Điểm lưu ý khi mở phiên làm việc tiếp theo
 1. Kiểm tra mục `TODO.md` -> phần **Việc cần làm tiếp**.

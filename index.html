@@ -948,6 +948,31 @@
     width: auto;
     min-width: 155px;
   }
+  .case-shift-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .case-shift-chip {
+    border: 1px solid #fdba74;
+    background: #ffffff;
+    color: #9a3412;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .case-shift-chip:hover {
+    background: #ffedd5;
+  }
+  .case-shift-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
   .case-shift-note {
     font-size: 0.78rem;
     color: #7c2d12;
@@ -2168,10 +2193,12 @@
         <div id="case-shift-box" class="case-shift-box" style="display:none;">
           <div class="case-shift-head">Tua trực ghi nhận ca cấp cứu (07:00 D → 07:00 D+1)</div>
           <div class="case-shift-controls">
+            <button type="button" class="week-btn" onclick="stepCaseShiftDate(-1)">◀ Lùi 1 tua</button>
             <input type="date" id="case-shift-date" class="form-input" onchange="onCaseShiftDateChange(this.value)">
-            <button type="button" id="btn-case-shift-prev" class="btn-open-full" onclick="setCaseShiftPrevDay()">Chuyển về tua hôm qua</button>
+            <button type="button" id="btn-case-shift-next" class="week-btn" onclick="stepCaseShiftDate(1)">Tiến 1 tua ▶</button>
             <button type="button" id="btn-case-shift-curr" class="btn-open-full" style="background:#f1f5f9;color:#334155;" onclick="setCaseShiftCurrent()">Tua hiện tại</button>
           </div>
+          <div id="case-shift-presets" class="case-shift-presets"></div>
           <div id="case-shift-note" class="case-shift-note"></div>
         </div>
       </form>
@@ -4618,21 +4645,26 @@
     }
     box.style.display = "flex";
     const liveYmd = getActiveShiftYmd(new Date());
-    const prevYmd = addDaysYmd(liveYmd, -1);
     const effectiveYmd = caseShiftOverrideYmd || liveYmd;
     const isOverridden = effectiveYmd !== liveYmd;
 
     const inputEl = document.getElementById("case-shift-date");
     if (inputEl) inputEl.value = effectiveYmd;
 
-    const prevBtn = document.getElementById("btn-case-shift-prev");
-    if (prevBtn) {
-      prevBtn.textContent = `Chuyển về tua ${formatDmyFromYmd(prevYmd).slice(0, 5)}`;
-      prevBtn.style.display = effectiveYmd === prevYmd ? "none" : "inline-block";
-    }
     const currBtn = document.getElementById("btn-case-shift-curr");
     if (currBtn) {
       currBtn.style.display = isOverridden ? "inline-block" : "none";
+    }
+
+    const presetsEl = document.getElementById("case-shift-presets");
+    if (presetsEl) {
+      presetsEl.innerHTML = [0, -1, -2, -3].map(offset => {
+        const ymd = addDaysYmd(liveYmd, offset);
+        const shortDmy = formatDmyFromYmd(ymd).slice(0, 5);
+        const label = offset === 0 ? `Tua nay (${shortDmy})` : `Tua ${shortDmy}`;
+        const activeCls = effectiveYmd === ymd ? " active" : "";
+        return `<button type="button" class="case-shift-chip${activeCls}" onclick="onCaseShiftDateChange('${ymd}')">${escapeHtml(label)}</button>`;
+      }).join("");
     }
 
     const noteEl = document.getElementById("case-shift-note");
@@ -4641,12 +4673,12 @@
       const shiftSpan = `07:00 ${formatDmyFromYmd(effectiveYmd)} → 07:00 ${formatDmyFromYmd(nextYmd)}`;
       if (isOverridden) {
         noteEl.innerHTML =
-          `Đang chọn nhập bù cho <strong>tua trực ${escapeHtml(formatDmyFromYmd(effectiveYmd))}</strong> (${escapeHtml(shiftSpan)}). ` +
-          `Dấu thời gian sẽ ghi về <strong>06:59 ${escapeHtml(formatDmyFromYmd(nextYmd))}</strong> để báo cáo trực &amp; ERCP tự gom đúng vào ngày này.`;
+          `Đang chọn ghi nhận vào <strong>tua trực ${escapeHtml(formatDmyFromYmd(effectiveYmd))}</strong> (${escapeHtml(shiftSpan)}). ` +
+          `Dấu thời gian sẽ ghi về <strong>06:59 ${escapeHtml(formatDmyFromYmd(nextYmd))}</strong> để báo cáo trực &amp; ERCP tự gom đúng vào tua này.`;
       } else {
         noteEl.innerHTML =
           `Mặc định tính vào tua trực hiện tại: <strong>${escapeHtml(formatDmyFromYmd(effectiveYmd))}</strong> (${escapeHtml(shiftSpan)}). ` +
-          `Nếu ca làm đêm hôm qua hoặc rạng sáng nhưng giờ mới nhập bù, bấm nút <strong>Chuyển về tua ${escapeHtml(formatDmyFromYmd(prevYmd).slice(0, 5))}</strong>.`;
+          `Có thể bấm <strong>◀ Lùi 1 tua</strong>, chọn chip ngày gần đây, hoặc chọn ngày bất kỳ trong ô lịch bên trên.`;
       }
     }
   }
@@ -4659,11 +4691,14 @@
     syncCaseShiftBox();
   }
 
-  function setCaseShiftPrevDay() {
+  function stepCaseShiftDate(deltaDays) {
     const liveYmd = getActiveShiftYmd(new Date());
-    caseShiftOverrideYmd = addDaysYmd(liveYmd, -1);
-    saveCaseDraft();
-    syncCaseShiftBox();
+    const currentYmd = caseShiftOverrideYmd || liveYmd;
+    onCaseShiftDateChange(addDaysYmd(currentYmd, deltaDays));
+  }
+
+  function setCaseShiftPrevDay() {
+    stepCaseShiftDate(-1);
   }
 
   function setCaseShiftCurrent() {

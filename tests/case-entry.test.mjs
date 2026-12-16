@@ -582,3 +582,28 @@ test('index.html exposes #case-shift-box and shift override helper only for emer
   `, ctx);
   assert.equal(withOverride, '2026-12-15');
 });
+
+test('index.html supports stepping and choosing any earlier shift date in #case-shift-box', () => {
+  const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+  assert.match(html, /id="case-shift-presets"/);
+  assert.match(html, /stepCaseShiftDate\(-1\)/);
+  assert.match(html, /stepCaseShiftDate\(1\)/);
+
+  const ctx = extractFrontendCaseHelpers();
+  vm.runInContext(`
+    activeCaseKey = 'ercp';
+    caseFormValues = { 'Chương trình hay cấp cứu': 'Cấp cứu' };
+    caseShiftOverrideYmd = '2026-12-15';
+    stepCaseShiftDate(-1);
+    stepCaseShiftDate(-1);
+  `, ctx);
+
+  assert.equal(ctx._els['case-shift-date'].value, '2026-12-13');
+  assert.match(ctx._els['case-shift-presets'].innerHTML, /13\/12/);
+
+  vm.runInContext(`
+    stepCaseShiftDate(1);
+    onCaseShiftDateChange('2026-12-10');
+  `, ctx);
+  assert.equal(ctx._els['case-shift-date'].value, '2026-12-10');
+});
