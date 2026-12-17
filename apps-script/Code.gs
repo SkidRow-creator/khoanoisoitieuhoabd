@@ -597,12 +597,25 @@ function mapColumns_(headers) {
   };
 }
 
-function cellText_(row, idx, fallback) {
+function cellText_(row, idx, fallback, displayRow, coercedDateSep) {
   if (idx === -1 || idx >= row.length) return fallback || "";
   const v = row[idx];
   if (v === null || v === undefined) return fallback || "";
-  if (v instanceof Date)
-    return Utilities.formatDate(v, CONFIG.TIMEZONE, "dd/MM/yyyy");
+  if (v instanceof Date) {
+    const disp =
+      displayRow && idx < displayRow.length
+        ? String(displayRow[idx] || "").trim()
+        : "";
+    if (/^\d{1,2}[./]\d{1,2}$/.test(disp)) {
+      return disp;
+    }
+    const dmy = Utilities.formatDate(v, CONFIG.TIMEZONE, "dd/MM/yyyy");
+    if (coercedDateSep) {
+      const parts = dmy.split("/");
+      return `${parseInt(parts[0], 10)}${coercedDateSep}${parseInt(parts[1], 10)}`;
+    }
+    return dmy;
+  }
   const s = v.toString().trim();
   return s || fallback || "";
 }
@@ -623,11 +636,40 @@ function computeAge_(namSinhStr, tuoiStr) {
 function readSheetRows_(spreadsheetId) {
   const ss = SpreadsheetApp.openById(spreadsheetId);
   const sheet = ss.getSheetByName(CONFIG.DATA_SHEET_NAME) || ss.getSheets()[0];
-  const values = sheet.getDataRange().getValues();
-  if (!values || values.length < 2) return { col: {}, rows: [] };
+  const range = sheet.getDataRange();
+  const values = range.getValues();
+  if (!values || values.length < 2) {
+    return { col: {}, rows: [], displayRows: [] };
+  }
+  const displayValues =
+    typeof range.getDisplayValues === "function"
+      ? range.getDisplayValues()
+      : null;
   return {
     col: mapColumns_(values[0]),
     rows: values.slice(1),
+    displayRows: displayValues ? displayValues.slice(1) : [],
+  };
+}
+
+function buildErcpCaseInfo_(row, displayRow, col, ten) {
+  const namsinh = cellText_(row, col.namsinh, "", displayRow);
+  return {
+    thoiGian: formatTimeHmDm_(row, col),
+    ten: ten.toUpperCase(),
+    namsinh,
+    tuoi: computeAge_(namsinh, cellText_(row, col.tuoi, "", displayRow)),
+    mahs: cellText_(row, col.mahs, "", displayRow),
+    lamsang: cellText_(row, col.lamsang, "Không ghi nhận", displayRow),
+    tiencan: cellText_(row, col.tiencan, "Chưa ghi nhận", displayRow),
+    // Ngăn Google Sheets biến số thập phân (vd: 11.8) hoặc tỉ số (7/2) thành dd/MM/yyyy
+    wbc: cellText_(row, col.wbc, "Chưa có", displayRow, "."),
+    bili: cellText_(row, col.bili, "Chưa có", displayRow, "/"),
+    clskhac: cellText_(row, col.clskhac, "", displayRow),
+    hinhanh: cellText_(row, col.hinhanh, "Chưa có", displayRow),
+    chandoan: cellText_(row, col.chandoan, "", displayRow),
+    dieutri: cellText_(row, col.dieutri, "", displayRow),
+    bacsi: cellText_(row, col.bacsi, "", displayRow),
   };
 }
 
@@ -664,38 +706,25 @@ function getShiftData_(shiftDateInput) {
   const doctorSet = {};
   const ercpDoctors = [];
 
-  ercpData.rows.forEach((row) => {
-    const ten = cellText_(row, ercpData.col.ten, "");
+  ercpData.rows.forEach((row, rowIdx) => {
+    const displayRow =
+      ercpData.displayRows && rowIdx < ercpData.displayRows.length
+        ? ercpData.displayRows[rowIdx]
+        : null;
+    const ten = cellText_(row, ercpData.col.ten, "", displayRow);
     if (!ten) return;
     if (!isInShiftWindow_(row, ercpData.col, win)) return;
 
-    const loai = cellText_(row, ercpData.col.loai, "").toLowerCase();
+    const loai = cellText_(row, ercpData.col.loai, "", displayRow).toLowerCase();
     if (!loai.includes("cấp cứu")) return;
 
-    const namsinh = cellText_(row, ercpData.col.namsinh, "");
-    const tuoi = computeAge_(namsinh, cellText_(row, ercpData.col.tuoi, ""));
-    const bacsi = cellText_(row, ercpData.col.bacsi, "");
-    if (bacsi && !doctorSet[bacsi]) {
-      doctorSet[bacsi] = true;
-      ercpDoctors.push(bacsi);
+    const caInfo = buildErcpCaseInfo_(row, displayRow, ercpData.col, ten);
+    if (caInfo.bacsi && !doctorSet[caInfo.bacsi]) {
+      doctorSet[caInfo.bacsi] = true;
+      ercpDoctors.push(caInfo.bacsi);
     }
 
-    ercpEmergency.push({
-      thoiGian: formatTimeHmDm_(row, ercpData.col),
-      ten: ten.toUpperCase(),
-      namsinh,
-      tuoi,
-      mahs: cellText_(row, ercpData.col.mahs, ""),
-      lamsang: cellText_(row, ercpData.col.lamsang, "Không ghi nhận"),
-      tiencan: cellText_(row, ercpData.col.tiencan, "Chưa ghi nhận"),
-      wbc: cellText_(row, ercpData.col.wbc, "Chưa có"),
-      bili: cellText_(row, ercpData.col.bili, "Chưa có"),
-      clskhac: cellText_(row, ercpData.col.clskhac, ""),
-      hinhanh: cellText_(row, ercpData.col.hinhanh, "Chưa có"),
-      chandoan: cellText_(row, ercpData.col.chandoan, ""),
-      dieutri: cellText_(row, ercpData.col.dieutri, ""),
-      bacsi,
-    });
+    ercpEmergency.push(caInfo);
   });
 
   // 2. Đọc Nội soi can thiệp cấp cứu trong tua 07:00 D -> 07:00 D+1
@@ -780,29 +809,18 @@ function exportErcpReports_(shiftDateInput, mode) {
   const capCuuList = [];
   const chuongTrinhList = [];
 
-  ercpData.rows.forEach((row) => {
-    const ten = cellText_(row, col.ten, "");
+  ercpData.rows.forEach((row, rowIdx) => {
+    const displayRow =
+      ercpData.displayRows && rowIdx < ercpData.displayRows.length
+        ? ercpData.displayRows[rowIdx]
+        : null;
+    const ten = cellText_(row, col.ten, "", displayRow);
     if (!ten) return;
 
-    const loai = cellText_(row, col.loai, "").toLowerCase();
+    const loai = cellText_(row, col.loai, "", displayRow).toLowerCase();
     const isEmergency = loai.includes("cấp cứu");
 
-    const namsinh = cellText_(row, col.namsinh, "");
-    const caInfo = {
-      thoiGian: formatTimeHmDm_(row, col),
-      ten: ten.toUpperCase(),
-      namsinh,
-      tuoi: computeAge_(namsinh, cellText_(row, col.tuoi, "")),
-      mahs: cellText_(row, col.mahs, ""),
-      lamsang: cellText_(row, col.lamsang, "Không ghi nhận"),
-      tiencan: cellText_(row, col.tiencan, "Chưa ghi nhận"),
-      wbc: cellText_(row, col.wbc, "Chưa có"),
-      bili: cellText_(row, col.bili, "Chưa có"),
-      clskhac: cellText_(row, col.clskhac, ""),
-      hinhanh: cellText_(row, col.hinhanh, "Chưa có"),
-      chandoan: cellText_(row, col.chandoan, ""),
-      dieutri: cellText_(row, col.dieutri, ""),
-    };
+    const caInfo = buildErcpCaseInfo_(row, displayRow, col, ten);
 
     if (isEmergency) {
       if (isInShiftWindow_(row, col, win)) {
@@ -1895,14 +1913,21 @@ function submitCase_(payload) {
     }
 
     Object.keys(fields).forEach((fieldName) => {
-      const colIdx = headerMap[normalizeHeaderKey_(fieldName)];
+      const normalizedKey = normalizeHeaderKey_(fieldName);
+      const colIdx = headerMap[normalizedKey];
       if (!colIdx) return;
       const cell = sheet.getRange(targetRow, colIdx);
       if (cell.getFormula()) return;
-      if (normalizeHeaderKey_(fieldName) === "ngày làm thủ thuật") {
+      if (normalizedKey === "ngày làm thủ thuật") {
         cell.setValue(procDate);
       } else {
-        cell.setValue(fields[fieldName]);
+        const val = fields[fieldName];
+        const keepNumeric =
+          normalizedKey === "năm sinh" && /^\d{4}$/.test(val);
+        if (!keepNumeric && typeof cell.setNumberFormat === "function") {
+          cell.setNumberFormat("@");
+        }
+        cell.setValue(val);
       }
     });
 

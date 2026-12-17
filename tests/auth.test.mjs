@@ -218,4 +218,7 @@ test('index.html includes #auth-gate, Google Sign-In script, and hides portal un
   assert.match(html, /id="portal-root"[^>]*style="display:\s*none;?"/);
   assert.match(html, /function handleGoogleCredentialResponse/);
   assert.match(html, /function logoutPortal/);
+  assert.doesNotMatch(html, /Cấu hình Google OAuth Client ID/);
+  assert.doesNotMatch(html, /id="auth-client-id-input"/);
+  assert.doesNotMatch(html, /id="auth-gas-url-input"/);
 });

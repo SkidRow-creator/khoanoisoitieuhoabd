@@ -106,6 +106,7 @@ function createFakeSheet(headers, initialRows = [], initialFormulas = {}) {
   const grid = [headers.slice()];
   initialRows.forEach(r => grid.push(r.slice()));
   const formulas = { ...initialFormulas }; // key "r,c"
+  const formats = {}; // key "r,c"
 
   function ensureSize(r, c) {
     while (grid.length < r) grid.push(new Array(headers.length).fill(''));
@@ -115,6 +116,7 @@ function createFakeSheet(headers, initialRows = [], initialFormulas = {}) {
   return {
     _grid: grid,
     _formulas: formulas,
+    _formats: formats,
     getLastRow() {
       return grid.length;
     },
@@ -145,6 +147,10 @@ function createFakeSheet(headers, initialRows = [], initialFormulas = {}) {
         setValue(val) {
           ensureSize(row, col);
           grid[row - 1][col - 1] = val;
+        },
+        setNumberFormat(fmt) {
+          ensureSize(row, col);
+          formats[`${row},${col}`] = fmt;
         },
         setFormula(f) {
           ensureSize(row, col);
@@ -606,4 +612,53 @@ test('index.html supports stepping and choosing any earlier shift date in #case-
     onCaseShiftDateChange('2026-12-10');
   `, ctx);
   assert.equal(ctx._els['case-shift-date'].value, '2026-12-10');
+});
+
+test('Code.gs submitCase_ sets plain text format "@" on WBC and Bili cells to avoid date auto-coercion', () => {
+  const ercpHeaders = [
+    'Dấu thời gian',
+    'Ngày làm thủ thuật',
+    'Chương trình hay cấp cứu',
+    'Họ và Tên bệnh nhân',
+    'Năm sinh',
+    'Mã số hồ sơ/ Mã bệnh nhân',
+    'Triệu chứng lâm sàng',
+    'Tiền căn',
+    'Bạch cầu',
+    'Bili TP/TT',
+    'Kết quả MSCT/Siêu âm/MRI',
+    'Chẩn đoán',
+    'Phương pháp điều trị',
+    'Bác sĩ thực hiện'
+  ];
+  const ercpSheet = createFakeSheet(ercpHeaders);
+  const ctx = createAppsScriptContext({
+    sheetsById: {
+      '1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys': ercpSheet
+    }
+  });
+
+  const res = ctx.submitCase_({
+    procedureKey: 'ercp',
+    fields: {
+      'Ngày làm thủ thuật': '2026-12-17',
+      'Chương trình hay cấp cứu': 'Chương trình',
+      'Họ và Tên bệnh nhân': 'Nguyen Van Test',
+      'Năm sinh': '1965',
+      'Mã số hồ sơ/ Mã bệnh nhân': '00261234',
+      'Triệu chứng lâm sàng': 'Đau HSP',
+      'Tiền căn': 'Không',
+      'Bạch cầu': '11.8',
+      'Bili TP/TT': '7/2',
+      'Kết quả MSCT/Siêu âm/MRI': 'Giãn OMC',
+      'Chẩn đoán': 'Sỏi OMC',
+      'Phương pháp điều trị': 'ERCP - ES lấy sỏi ống mật chủ'
+    }
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(ercpSheet._formats[`${res.rowNumber},9`], '@', 'WBC cell must use plain text format "@"');
+  assert.equal(ercpSheet._formats[`${res.rowNumber},10`], '@', 'Bili cell must use plain text format "@"');
+  assert.equal(ercpSheet._formats[`${res.rowNumber},6`], '@', 'Ma HS cell must use plain text format "@"');
+  assert.notEqual(ercpSheet._formats[`${res.rowNumber},5`], '@', '4-digit Nam sinh stays numeric for Tuoi formula');
 });

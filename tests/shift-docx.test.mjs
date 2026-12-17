@@ -40,6 +40,9 @@ function createFakeDocBody() {
       getType: () => 'PARAGRAPH',
       asParagraph() { return this; },
       setAlignment(a) { this.alignment = a; return this; },
+      setFontSize(s) { this.fontSize = s; return this; },
+      setBold(b) { this.bold = b; return this; },
+      setFontFamily() { return this; },
       setSpacingBefore() { return this; },
       setSpacingAfter() { return this; },
       editAsText() { return makeTextEditor(this); },
@@ -109,7 +112,7 @@ function createFakeDocBody() {
   };
 }
 
-function createShiftDocxContext({ ercpRows = [], endoRows = [] } = {}) {
+function createShiftDocxContext({ ercpRows = [], ercpDisplayRows = null, endoRows = [] } = {}) {
   const ercpHeaders = [
     'Dấu thời gian',
     'Ngày làm thủ thuật',
@@ -137,6 +140,12 @@ function createShiftDocxContext({ ercpRows = [], endoRows = [] } = {}) {
     'Phương pháp điều trị',
   ];
 
+  const displayById = {
+    '1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys': ercpDisplayRows
+      ? [ercpHeaders, ...ercpDisplayRows]
+      : null,
+    '15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc': null,
+  };
   const sheetsById = {
     '1oWRURhpbdDEXiJZj_yePCMCA88LPKYpESyMQVqlYVys': [ercpHeaders, ...ercpRows],
     '15c1Wd-VS0VMQyuM_2bC7aQ9YwXfl8c1a3m1xRvijeFc': [endoHeaders, ...endoRows],
@@ -224,8 +233,13 @@ function createShiftDocxContext({ ercpRows = [], endoRows = [] } = {}) {
       openById(id) {
         const values = sheetsById[id];
         if (!values) throw new Error(`Unknown sheet ${id}`);
+        const dispValues = displayById[id];
         const sheet = {
-          getDataRange: () => ({ getValues: () => values }),
+          getDataRange: () => {
+            const range = { getValues: () => values };
+            if (dispValues) range.getDisplayValues = () => dispValues;
+            return range;
+          },
         };
         return {
           getSheetByName: () => sheet,
@@ -257,6 +271,16 @@ function createShiftDocxContext({ ercpRows = [], endoRows = [] } = {}) {
     DriveApp: {
       getFolderById(id) {
         if (id === '11EtXK6sHWeBV2mAIzb_qFhXnUU8G03_F') return rootFolder;
+        if (id === '1RX4g1P61gFmT7Dm8oMIK6T5qZ4kQZAoy') {
+          if (!subFolders[id]) {
+            subFolders[id] = {
+              _files: [],
+              getName: () => 'Báo cáo ERCP theo ngày',
+              getUrl: () => `https://drive.google.com/drive/folders/${id}`,
+            };
+          }
+          return subFolders[id];
+        }
         throw new Error(`Unknown folder ${id}`);
       },
       getFileById(docId) {
@@ -420,4 +444,136 @@ test('Code.gs guards against unsupported TableCell.getParagraphs() and colored h
   assert.ok(fnMatch, 'createShiftReportDoc_ must exist');
   assert.doesNotMatch(fnMatch[0], /\bcolor\s*:/, 'Shift DOCX must keep automatic black text without color overrides');
   assert.doesNotMatch(fnMatch[0], /setForegroundColor/, 'Shift DOCX must keep automatic black text without setForegroundColor');
+});
+
+test('Code.gs exportErcpReports_ and getShiftData_ recover date-coerced WBC and Bili values instead of dd/MM/yyyy', () => {
+  const ctxWithDisplay = createShiftDocxContext({
+    ercpRows: [
+      [
+        '17/12/2026 09:00:00',
+        new Date('2026-12-17T00:00:00+07:00'),
+        'Chương trình',
+        'nguyen van wbc',
+        '1965',
+        '26003001',
+        'Đau HSP',
+        'Không',
+        new Date('2026-08-11T00:00:00+07:00'),
+        new Date('2026-02-07T00:00:00+07:00'),
+        'Giãn OMC',
+        'Sỏi OMC',
+        'ERCP - ES lấy sỏi',
+        'BS Đức',
+      ],
+      [
+        '17/12/2026 21:15:00',
+        new Date('2026-12-17T00:00:00+07:00'),
+        'Cấp cứu',
+        'tran thi dd',
+        '1970',
+        '26003002',
+        'Sốt, vàng da',
+        'Không',
+        new Date('2026-07-04T00:00:00+07:00'),
+        '59/44',
+        'Sỏi kẹt đoạn cuối OMC',
+        'Nhiễm trùng đường mật',
+        'ERCP dẫn lưu',
+        'BS Hùng',
+      ],
+    ],
+    ercpDisplayRows: [
+      [
+        '17/12/2026 09:00:00',
+        '17/12/2026',
+        'Chương trình',
+        'nguyen van wbc',
+        '1965',
+        '26003001',
+        'Đau HSP',
+        'Không',
+        '11.8',
+        '7/2',
+        'Giãn OMC',
+        'Sỏi OMC',
+        'ERCP - ES lấy sỏi',
+        'BS Đức',
+      ],
+      [
+        '17/12/2026 21:15:00',
+        '17/12/2026',
+        'Cấp cứu',
+        'tran thi dd',
+        '1970',
+        '26003002',
+        'Sốt, vàng da',
+        'Không',
+        '04.07',
+        '59/44',
+        'Sỏi kẹt đoạn cuối OMC',
+        'Nhiễm trùng đường mật',
+        'ERCP dẫn lưu',
+        'BS Hùng',
+      ],
+    ],
+  });
+
+  const ercpRes = ctxWithDisplay.exportErcpReports_('2026-12-17', 'all');
+  assert.equal(ercpRes.ok, true);
+  assert.equal(ercpRes.files.length, 2);
+  const fullDocText = ctxWithDisplay._createdDocs.map((d) => d._body.getAllText()).join('\n');
+  assert.match(fullDocText, /- WBC: 11\.8/);
+  assert.match(fullDocText, /- Bilirubin TP\/TT: 7\/2/);
+  assert.match(fullDocText, /- WBC: 04\.07/);
+  assert.doesNotMatch(fullDocText, /11\/08\/2026/);
+  assert.doesNotMatch(fullDocText, /07\/02\/2026/);
+  assert.doesNotMatch(fullDocText, /04\/07\/2026/);
+
+  const shiftRes = ctxWithDisplay.getShiftData_('2026-12-17');
+  assert.equal(shiftRes.ercpEmergency[0].wbc, '04.07');
+
+  // Fallback when display shows full dd/MM/yyyy date format (e.g. mm-dd-yy cell) or getDisplayValues unavailable
+  const ctxFallback = createShiftDocxContext({
+    ercpRows: [
+      [
+        '17/12/2026 10:00:00',
+        new Date('2026-12-17T00:00:00+07:00'),
+        'Chương trình',
+        'pham van fallback',
+        '1960',
+        '26003003',
+        'Vàng da',
+        'Không',
+        new Date('2026-09-12T00:00:00+07:00'),
+        new Date('2026-05-08T00:00:00+07:00'),
+        'Giãn OMC',
+        'Sỏi OMC',
+        'ERCP',
+        'BS Đức',
+      ],
+    ],
+    ercpDisplayRows: [
+      [
+        '17/12/2026 10:00:00',
+        '17/12/2026',
+        'Chương trình',
+        'pham van fallback',
+        '1960',
+        '26003003',
+        'Vàng da',
+        'Không',
+        '12/09/2026',
+        '08/05/2026',
+        'Giãn OMC',
+        'Sỏi OMC',
+        'ERCP',
+        'BS Đức',
+      ],
+    ],
+  });
+  const fbRes = ctxFallback.exportErcpReports_('2026-12-17', 'chuongtrinh');
+  assert.equal(fbRes.files.length, 1);
+  const fbText = ctxFallback._createdDocs[0]._body.getAllText();
+  assert.match(fbText, /- WBC: 12\.9/);
+  assert.match(fbText, /- Bilirubin TP\/TT: 8\/5/);
 });
